@@ -1,0 +1,310 @@
+/* ==========================================================================
+   SOQL Visual Mastery — Design Tokens & Theme System
+   High-legibility Editorial Light default + Deep Slate Dark Mode
+   Consistent semantic color coding across queries, tables, badges & SVGs
+   ========================================================================== */
+
+:root {
+  /* Fonts */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Fira Code', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+
+  /* Surface & Text — Light Theme (Default) */
+  --bg-page: #f8fafc;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1f5f9;
+  --bg-elevated: #ffffff;
+  --bg-code: #0f172a;
+  --bg-code-light: #f8fafc;
+
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #64748b;
+  --text-inverse: #f8fafc;
+
+  --border-subtle: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  /* Brand & Accent */
+  --brand: #2563eb;
+  --brand-hover: #1d4ed8;
+  --brand-soft: #eff6ff;
+  --brand-border: #bfdbfe;
+
+  /* Semantic SOQL Token Colors (Used on BOTH queries & anatomy breakdowns!) */
+  --tok-keyword: #4f46e5;
+  --tok-keyword-bg: #eef2ff;
+  --tok-keyword-border: #c7d2fe;
+
+  --tok-object: #7c3aed;
+  --tok-object-bg: #f5f3ff;
+  --tok-object-border: #ddd6fe;
+
+  --tok-field: #0d9488;
+  --tok-field-bg: #f0fdfa;
+  --tok-field-border: #99f6e4;
+
+  --tok-rel: #db2777;
+  --tok-rel-bg: #fdf2f8;
+  --tok-rel-border: #fbcfe8;
+
+  --tok-op: #d97706;
+  --tok-op-bg: #fffbeb;
+  --tok-op-border: #fde68a;
+
+  --tok-val: #059669;
+  --tok-val-bg: #ecfdf5;
+  --tok-val-border: #a7f3d0;
+
+  --tok-fn: #0284c7;
+  --tok-fn-bg: #f0f9ff;
+  --tok-fn-border: #bae6fd;
+
+  --tok-apex: #dc2626;
+  --tok-apex-bg: #fef2f2;
+  --tok-apex-border: #fecaca;
+
+  --tok-punct: #64748b;
+  --tok-punct-bg: #f1f5f9;
+  --tok-punct-border: #cbd5e1;
+
+  /* Dark Code Block Token Colors (High contrast on #0f172a) */
+  --code-keyword: #818cf8;
+  --code-object: #c084fc;
+  --code-field: #2dd4bf;
+  --code-rel: #f472b6;
+  --code-op: #fbbf24;
+  --code-val: #34d399;
+  --code-fn: #38bdf8;
+  --code-apex: #f87171;
+  --code-punct: #94a3b8;
+  --code-comment: #64748b;
+  --code-text: #e2e8f0;
+
+  /* Row Evaluation Status Colors */
+  --pass-bg: #ecfdf5;
+  --pass-border: #10b981;
+  --pass-text: #065f46;
+
+  --fail-bg: #fef2f2;
+  --fail-border: #f87171;
+  --fail-text: #991b1b;
+
+  --warn-bg: #fffbeb;
+  --warn-border: #f59e0b;
+  --warn-text: #92400e;
+
+  --info-bg: #eff6ff;
+  --info-border: #3b82f6;
+  --info-text: #1e40af;
+
+  --null-bg: #f1f5f9;
+  --null-border: #94a3b8;
+  --null-text: #64748b;
+
+  /* Shadows & Radii */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 48px rgba(15, 23, 42, 0.16);
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 9999px;
+
+  /* Layout Dimensions */
+  --sidebar-width: 280px;
+  --topbar-height: 60px;
+  --content-max: 1120px;
+
+  /* Transitions */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="dark"] {
+  --bg-page: #0b1120;
+  --bg-surface: #111827;
+  --bg-subtle: #1e293b;
+  --bg-elevated: #172033;
+  --bg-code: #060b16;
+  --bg-code-light: #0f172a;
+
+  --text-primary: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-inverse: #0f172a;
+
+  --border-subtle: #1f2d42;
+  --border-strong: #334155;
+
+  --brand: #60a5fa;
+  --brand-hover: #93c5fd;
+  --brand-soft: rgba(59, 130, 246, 0.14);
+  --brand-border: rgba(96, 165, 250, 0.35);
+
+  --tok-keyword: #a5b4fc;
+  --tok-keyword-bg: rgba(99, 102, 241, 0.16);
+  --tok-keyword-border: rgba(129, 140, 248, 0.35);
+
+  --tok-object: #d8b4fe;
+  --tok-object-bg: rgba(168, 85, 247, 0.16);
+  --tok-object-border: rgba(192, 132, 252, 0.35);
+
+  --tok-field: #5eead4;
+  --tok-field-bg: rgba(20, 184, 166, 0.15);
+  --tok-field-border: rgba(45, 212, 191, 0.35);
+
+  --tok-rel: #f9a8d4;
+  --tok-rel-bg: rgba(236, 72, 153, 0.15);
+  --tok-rel-border: rgba(244, 114, 182, 0.35);
+
+  --tok-op: #fcd34d;
+  --tok-op-bg: rgba(245, 158, 11, 0.15);
+  --tok-op-border: rgba(251, 191, 36, 0.35);
+
+  --tok-val: #6ee7b7;
+  --tok-val-bg: rgba(16, 185, 129, 0.15);
+  --tok-val-border: rgba(52, 211, 153, 0.35);
+
+  --tok-fn: #7dd3fc;
+  --tok-fn-bg: rgba(14, 165, 233, 0.15);
+  --tok-fn-border: rgba(56, 189, 248, 0.35);
+
+  --tok-apex: #fca5a5;
+  --tok-apex-bg: rgba(239, 68, 68, 0.15);
+  --tok-apex-border: rgba(248, 113, 113, 0.35);
+
+  --tok-punct: #cbd5e1;
+  --tok-punct-bg: rgba(148, 163, 184, 0.12);
+  --tok-punct-border: rgba(148, 163, 184, 0.3);
+
+  --pass-bg: rgba(16, 185, 129, 0.12);
+  --pass-border: #10b981;
+  --pass-text: #6ee7b7;
+
+  --fail-bg: rgba(239, 68, 68, 0.10);
+  --fail-border: #ef4444;
+  --fail-text: #fca5a5;
+
+  --warn-bg: rgba(245, 158, 11, 0.12);
+  --warn-border: #f59e0b;
+  --warn-text: #fcd34d;
+
+  --info-bg: rgba(59, 130, 246, 0.13);
+  --info-border: #3b82f6;
+  --info-text: #93c5fd;
+
+  --null-bg: rgba(148, 163, 184, 0.14);
+  --null-border: #64748b;
+  --null-text: #94a3b8;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.65);
+}
+
+/* Base Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--topbar-height) + 20px);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--text-primary);
+  background-color: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1, h2, h3, h4, h5 {
+  margin-top: 0;
+  color: var(--text-primary);
+  line-height: 1.25;
+  letter-spacing: -0.018em;
+}
+
+h1 { font-size: clamp(1.75rem, 3vw, 2.35rem); font-weight: 800; }
+h2 { font-size: clamp(1.32rem, 2.2vw, 1.65rem); font-weight: 750; margin-top: 2.6rem; margin-bottom: 0.9rem; }
+h3 { font-size: 1.15rem; font-weight: 700; margin-top: 1.8rem; margin-bottom: 0.65rem; }
+h4 { font-size: 1rem; font-weight: 700; margin-bottom: 0.45rem; }
+
+p {
+  margin: 0 0 1rem;
+  color: var(--text-secondary);
+}
+
+a {
+  color: var(--brand);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+code, pre {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.87em;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  padding: 0.1em 0.38em;
+  border-radius: var(--radius-xs);
+  color: var(--text-primary);
+}
+
+strong {
+  color: var(--text-primary);
+  font-weight: 650;
+}
+
+ul, ol {
+  margin: 0 0 1rem;
+  padding-left: 1.4rem;
+  color: var(--text-secondary);
+}
+
+li {
+  margin-bottom: 0.4rem;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* Accessibility skip link */
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  background: var(--brand);
+  color: #fff;
+  padding: 0.5rem 1rem;
+  z-index: 9999;
+  border-radius: var(--radius-sm);
+}
+
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+}

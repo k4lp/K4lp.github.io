@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOQL Visual Mastery — Beginner to Architect Guide &amp; Reference</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="index.html">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" class="page-content">
+    <!-- Hero -->
+    <section class="chapter-hero">
+      <div class="hero-eyebrow">Zero-to-Architect Visual Reference &bull; Static Learning Site</div>
+      <h1>SOQL Visual Mastery: From Absolute Zero to Salesforce Architect</h1>
+      <p class="hero-lead">
+        Never learned databases before? Struggle to picture tables, foreign keys, subqueries, or <code>GROUP BY</code> in your head?
+        This guide assumes <strong>zero prior knowledge</strong>. Every single word in every query is explained, every concept is drawn visually,
+        and <strong>every operator, clause, and function has at least 2 complete Input &rarr; Trace &rarr; Output demos</strong>.
+      </p>
+      <div class="hero-meta-row">
+        <a class="complete-btn" href="01-database-basics.html" style="text-decoration:none;">Start Chapter 1: Database Basics &rarr;</a>
+        <a class="topbar-btn" href="10-playground.html" style="text-decoration:none;height:40px;">Launch Live Visual Playground</a>
+        <a class="topbar-btn" href="11-cheatsheet.html" style="text-decoration:none;height:40px;">Open Master Cheat Sheet</a>
+        <button type="button" class="topbar-btn db-btn" data-open-db="Account" style="height:40px;">Inspect Sample Database (10 Objects)</button>
+      </div>
+    </section>
+
+    <!-- How This Guide Teaches Visually -->
+    <h2 id="how-it-works">1. How Every Page Works (Read This First!)</h2>
+    <p>
+      Traditional tutorials dump syntax rules on you and say <em>"the other operators work the same way."</em> That never happens here.
+      Instead, every single feature follows the exact same <strong>4-part visual rhythm</strong>, plus a consistent color code your eyes will memorize in minutes:
+    </p>
+
+    <div class="token-legend" aria-label="Color coding legend">
+      <span class="token-legend-title">Universal Color Code:</span>
+      <span class="tok tok-kw">SELECT / FROM / WHERE</span>
+      <span class="tok tok-obj">Object (Table)</span>
+      <span class="tok tok-fld">Field (Column)</span>
+      <span class="tok tok-rel">Relationship (. / __r)</span>
+      <span class="tok tok-op">Operator (=, !=, LIKE, AND)</span>
+      <span class="tok tok-val">'Value' / 5000 / TODAY / null</span>
+      <span class="tok tok-fn">Function (COUNT, SUM, FORMAT)</span>
+      <span class="tok tok-apex">Apex / :bindVar</span>
+    </div>
+
+    <div class="grid-3">
+      <div class="concept-card">
+        <h4>1. Every Word Explained</h4>
+        <p style="margin:0;font-size:0.88rem;">Under every SOQL query sits a <strong>Word-by-Word Anatomy</strong> box explaining every keyword, field name, comma, single quote, dot, and suffix in plain English.</p>
+      </div>
+      <div class="concept-card">
+        <h4>2. Input &rarr; Trace &rarr; Output</h4>
+        <p style="margin:0;font-size:0.88rem;">You see the exact <strong>BEFORE</strong> table with <span class="badge-pass">&#10003; PASS</span> and <span class="badge-fail">&#10007; FAIL</span> badges on each row, what Salesforce did step-by-step, and the exact <strong>AFTER</strong> result table.</p>
+      </div>
+      <div class="concept-card">
+        <h4>3. Minimum 2 Cases Each</h4>
+        <p style="margin:0;font-size:0.88rem;">Never just one happy-path example. Every operator and clause shows normal matches, boundary cases, <span class="badge-null">NULL</span> traps, empty results, and custom object <code>__c</code>/<code>__r</code> examples.</p>
+      </div>
+    </div>
+
+    <!-- Meet the NovaTech CRM Visual Database -->
+    <h2 id="sample-database">2. Meet Our Shared Database: "NovaTech CRM"</h2>
+    <p>
+      Instead of confusing abstract names like <code>Foo__c</code> or <code>TableA</code>, <strong>every chapter and the Interactive Playground share one concrete Salesforce org</strong> called <strong>NovaTech CRM</strong>.
+      Click <strong>Sample DB</strong> in the top-right bar at any time to peek at every row while studying. Here is the entire map of how our 10 objects connect:
+    </p>
+
+    <div class="visual-diagram">
+      <div class="visual-diagram-caption">
+        <span>Entity-Relationship (ER) Map &mdash; Arrows point from Child Foreign Key (FK) UP to Parent Primary Key (PK)</span>
+        <button type="button" class="topbar-btn db-btn" data-open-db="Account" style="height:28px;font-size:0.74rem;">View Live Tables &rarr;</button>
+      </div>
+      <svg viewBox="0 0 960 470" width="960" height="470" role="img" aria-label="NovaTech CRM Entity Relationship Diagram showing Account, Contact, Opportunity, Case, Task, Lead, User, Group, Project__c and Milestone__c">
+        <defs>
+          <marker id="arrow-rel" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#db2777"/>
+          </marker>
+          <marker id="arrow-poly" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706"/>
+          </marker>
+        </defs>
+
+        <!-- Account (Center Hub) -->
+        <rect x="360" y="160" width="220" height="122" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2.5"/>
+        <rect x="360" y="160" width="220" height="30" rx="10" fill="#7c3aed"/>
+        <text x="470" y="180" text-anchor="middle" fill="#fff" font-family="monospace" font-weight="700" font-size="13">Account (001) &bull; 8+1 rows</text>
+        <text x="374" y="209" fill="#0f172a" font-family="monospace" font-size="11.5">PK Id (001A01..)</text>
+        <text x="374" y="226" fill="#334155" font-family="monospace" font-size="11.5">Name, Industry, Rating</text>
+        <text x="374" y="243" fill="#334155" font-family="monospace" font-size="11.5">AnnualRevenue, BillingCountry</text>
+        <text x="374" y="260" fill="#db2777" font-family="monospace" font-size="11.5">FK ParentId &rarr; Account (Self!)</text>
+        <text x="374" y="275" fill="#db2777" font-family="monospace" font-size="11.5">FK OwnerId &rarr; User</text>
+
+        <!-- Self-lookup loop on Account -->
+        <path d="M 580 185 C 626 185, 626 132, 548 132 L 548 158" fill="none" stroke="#db2777" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#arrow-rel)"/>
+        <text x="598" y="126" fill="#db2777" font-family="monospace" font-size="10.5" font-weight="700">Parent / ChildAccounts</text>
+
+        <!-- User & Group (Top) -->
+        <rect x="370" y="16" width="200" height="84" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+        <rect x="370" y="16" width="200" height="28" rx="10" fill="#0284c7"/>
+        <text x="470" y="35" text-anchor="middle" fill="#fff" font-family="monospace" font-weight="700" font-size="12.5">User (005) &amp; Group (00G)</text>
+        <text x="384" y="61" fill="#0f172a" font-family="monospace" font-size="11">PK Id (005U01 / 00GQ01)</text>
+        <text x="384" y="78" fill="#334155" font-family="monospace" font-size="11">Name, Department, IsActive</text>
+        <text x="384" y="93" fill="#64748b" font-family="monospace" font-size="10.5">Owned via OwnerId</text>
+        <line x1="470" y1="160" x2="470" y2="103" stroke="#db2777" stroke-width="2" marker-end="url(#arrow-rel)"/>
+
+        <!-- Contact (Top Left) -->
+        <rect x="20" y="34" width="225" height="106" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <rect x="20" y="34" width="225" height="28" rx="10" fill="#0d9488"/>
+        <text x="132" y="53" text-anchor="middle" fill="#fff" font-family="monospace" font-weight="700" font-size="12.5">Contact (003) &bull; 9+1 rows</text>
+        <text x="34" y="80" fill="#0f172a" font-family="monospace" font-size="11">PK Id (003C01..)</text>
+        <text x="34" y="96" fill="#334155" font-family="monospace" font-size="11">Name, Email, Department</text>
+        <text x="34" y="112" fill="#334155" font-family="monospace" font-size="11">Skills__c (Multi-Select!)</text>
+        <text x="34" y="128" fill="#db2777" font-family="monospace" font-size="11">FK AccountId &rarr; Account</text>
+        <path d="M 245 110 C 300 110, 300 190, 358 190" fill="none" stroke="#db2777" stroke-width="2" marker-end="url(#arrow-rel)"/>
+        <text x="255" y="138" fill="#db2777" font-family="monospace" font-size="10.5" font-weight="700">Contacts</text>
+
+        <!-- Case (Middle Left) -->
+        <rect x="20" y="190" width="225" height="106" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <rect x="20" y="190" width="225" height="28" rx="10" fill="#0d9488"/>
+        <text x="132" y="209" text-anchor="middle" fill="#fff" font-family="monospace" font-weight="700" font-size="12.5">Case (500) &bull; 6 rows</text>
+        <text x="34" y="236" fill="#0f172a" font-family="monospace" font-size="11">PK Id (500K01..)</text>
+        <text x="34" y="252" fill="#334155" font-family="monospace" font-size="11">Subject, Status, Priority</text>
+        <text x="34" y="268" fill="#db2777" font-family="monospace" font-size="11">FK AccountId, ContactId</text>
+        <text x="34" y="284" fill="#d97706" font-family="monospace" font-size="11">POLY OwnerId (User|Group)</text>
+        <line x1="245" y1="235" x2="358" y2="235" stroke="#db2777" stroke-width="2" marker-end="url(#arrow-rel)"/>
+        <line x1="132" y1="190" x2="132" y2="143" stroke="#db2777" stroke-width="1.8" marker-end="url(#arrow-rel)"/>
+        <text x="280" y="228" fill="#db2777" font-family="monospace" font-size="10.5" font-weight="700">Cases</text>
+
+        <!-- Opportunity (Top Right) -->
+        <rect x="705" y="34" width="235" height="106" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <rect x="705" y="34" width="235" height="28" rx="10" fill="#059669"/>
+        <text x="822" y="53" text-anchor="middle" fill="#fff" font-family="monospace" font-weight="700" font-size="12.5">Opportunity (006) &bull; 9 rows</text>
+        <text x="719" y="80" fill="#0f172a" font-family="monospace" font-size="11">PK Id (006O01..)</text>
+        <text x="719" y="96" fill="#334155" font-family="monospace" font-size="11">Name, StageName, Amount</text>
+        <text x="719" y="112" fill="#334155" font-family="monospace" font-size="11">CloseDate, IsWon, Currency</text>
+        <text x="719" y="128" fill="#db2777" font-family="monospace" font-size="11">FK AccountId &rarr; Account</text>
+        <path d="M 705 110 C 650 110, 645 205, 583 205" fill="none" stroke="#db2777" stroke-width="2" marker-end="url(#arrow-rel)"/>
+        <text x="615" y="170" fill="#db2777" font-family="monospace" font-size="10.5" font-weight="700">Opportunities</text>
+
+        <!-- Task (Middle Right - Polymorphic) -->
+        <rect x="705" y="190" width="235" height="106" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+        <rect x="705" y="190" width="235" height="28" rx="10" fill="#d97706"/>
+        <text x="822" y="209" text-anchor="middle" fill="#fff" font-family="monospace" font-weight="700" font-size="12.5">Task (00T) &bull; Polymorphic</text>
+        <text x="719" y="236" fill="#0f172a" font-family="monospace" font-size="11">PK Id (00TT01..)</text>
+        <text x="719" y="252" fill="#334155" font-family="monospace" font-size="11">Subject, Status, ActivityDate</text>
+        <text x="719" y="268" fill="#d97706" font-family="monospace" font-size="11">POLY WhoId (Contact|Lead)</text>
+        <text x="719" y="284" fill="#d97706" font-family="monospace" font-size="11">POLY WhatId (Account|Opp)</text>
+        <line x1="705" y1="242" x2="583" y2="242" stroke="#d97706" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-poly)"/>
+        <line x1="822" y1="190" x2="822" y2="143" stroke="#d97706" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-poly)"/>
+
+        <!-- Lead (Bottom Right) -->
+        <rect x="705" y="348" width="235" height="96" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+        <rect x="705" y="348" width="235" height="28" rx="10" fill="#b45309"/>
+        <text x="822" y="367" text-anchor="middle" fill="#fff" font-family="monospace" font-weight="700" font-size="12.5">Lead (00Q) &bull; 4 rows</text>
+        <text x="719" y="393" fill="#0f172a" font-family="monospace" font-size="11">PK Id (00QL01..)</text>
+        <text x="719" y="409" fill="#334155" font-family="monospace" font-size="11">Name, Company, Status, City</text>
+        <text x="719" y="425" fill="#334155" font-family="monospace" font-size="11">Location__Latitude/Longitude</text>
+        <line x1="822" y1="296" x2="822" y2="345" stroke="#d97706" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#arrow-poly)"/>
+
+        <!-- Project__c (Bottom Center - Custom Object) -->
+        <rect x="350" y="348" width="240" height="98" rx="10" fill="#fdf2f8" stroke="#db2777" stroke-width="2.2"/>
+        <rect x="350" y="348" width="240" height="28" rx="10" fill="#db2777"/>
+        <text x="470" y="367" text-anchor="middle" fill="#fff" font-family="monospace" font-weight="700" font-size="12.5">Project__c (a01) &bull; Custom</text>
+        <text x="364" y="394" fill="#0f172a" font-family="monospace" font-size="11">PK Id (a01P01..)</text>
+        <text x="364" y="410" fill="#334155" font-family="monospace" font-size="11">Name, Budget__c, Status__c</text>
+        <text x="364" y="426" fill="#db2777" font-family="monospace" font-size="11">FK Account__c &rarr; Account__r</text>
+        <line x1="470" y1="348" x2="470" y2="285" stroke="#db2777" stroke-width="2" marker-end="url(#arrow-rel)"/>
+        <text x="478" y="322" fill="#db2777" font-family="monospace" font-size="10.5" font-weight="700">Projects__r</text>
+
+        <!-- Milestone__c (Bottom Left - Custom Master-Detail) -->
+        <rect x="20" y="348" width="245" height="98" rx="10" fill="#fdf2f8" stroke="#db2777" stroke-width="2.2"/>
+        <rect x="20" y="348" width="245" height="28" rx="10" fill="#be185d"/>
+        <text x="142" y="367" text-anchor="middle" fill="#fff" font-family="monospace" font-weight="700" font-size="12.5">Milestone__c (a02) &bull; Custom</text>
+        <text x="34" y="394" fill="#0f172a" font-family="monospace" font-size="11">PK Id (a02M01..)</text>
+        <text x="34" y="410" fill="#334155" font-family="monospace" font-size="11">Name, Hours__c, Due_Date__c</text>
+        <text x="34" y="426" fill="#db2777" font-family="monospace" font-size="11">MD Project__c &rarr; Project__r</text>
+        <line x1="265" y1="398" x2="347" y2="398" stroke="#db2777" stroke-width="2.2" marker-end="url(#arrow-rel)"/>
+        <text x="272" y="388" fill="#db2777" font-family="monospace" font-size="10" font-weight="700">Milestones__r</text>
+      </svg>
+    </div>
+
+    <!-- Complete Curriculum Map -->
+    <h2 id="roadmap">3. Complete Learning Roadmap (Beginner &rarr; Advanced)</h2>
+    <p>Follow the chapters in order from <strong>01 to 09</strong>, or jump directly to any reference topic using the cards below or <code>Ctrl+K</code> instant search.</p>
+
+    <div class="grid-3">
+      <a class="chapter-card" href="01-database-basics.html">
+        <span class="chapter-card-num">CHAPTER 01 &bull; ZERO ASSUMPTION</span>
+        <h3>Database &amp; Salesforce Basics</h3>
+        <p>What is a database, table/sObject, row/record, column/field, data types, NULL vs 0, Primary Keys (Id), Foreign Keys, __c/__r, and SOQL vs SQL vs SOSL.</p>
+        <div class="chapter-card-tags"><span class="tag-chip">sObject</span><span class="tag-chip">PK / FK</span><span class="tag-chip">NULL</span><span class="tag-chip">__c / __r</span></div>
+      </a>
+
+      <a class="chapter-card" href="02-select-and-from.html">
+        <span class="chapter-card-num">CHAPTER 02 &bull; FOUNDATIONS</span>
+        <h3>SELECT, FROM &amp; Execution Order</h3>
+        <p>Your first queries dissected word-by-word, write order vs Salesforce execution order, why SELECT * doesn't exist, auto-returned Id, system fields, and aliases.</p>
+        <div class="chapter-card-tags"><span class="tag-chip">SELECT</span><span class="tag-chip">FROM</span><span class="tag-chip">Pipeline</span><span class="tag-chip">Aliases</span></div>
+      </a>
+
+      <a class="chapter-card" href="03-where-and-operators.html">
+        <span class="chapter-card-num">CHAPTER 03 &bull; EVERY OPERATOR</span>
+        <h3>WHERE &amp; Every Filter Operator</h3>
+        <p>Minimum 2 full Input &rarr; Trace &rarr; Output demos EACH for =, != (NULL trap!), &lt;, &lt;=, &gt;, &gt;=, LIKE (%/_), IN, NOT IN, INCLUDES, EXCLUDES, AND, OR, NOT, and NULL.</p>
+        <div class="chapter-card-tags"><span class="tag-chip">WHERE</span><span class="tag-chip">LIKE</span><span class="tag-chip">INCLUDES</span><span class="tag-chip">AND/OR</span></div>
+      </a>
+
+      <a class="chapter-card" href="04-sorting-and-slicing.html">
+        <span class="chapter-card-num">CHAPTER 04 &bull; ORDER &amp; CONTROL</span>
+        <h3>ORDER BY, LIMIT, OFFSET &amp; FOR</h3>
+        <p>Sorting ASC/DESC, tie-breakers, NULLS FIRST vs NULLS LAST, Top-N LIMIT, pagination OFFSET (and the 2,000 cap!), FOR VIEW, FOR REFERENCE, FOR UPDATE, ALL ROWS.</p>
+        <div class="chapter-card-tags"><span class="tag-chip">ORDER BY</span><span class="tag-chip">NULLS LAST</span><span class="tag-chip">OFFSET</span><span class="tag-chip">ALL ROWS</span></div>
+      </a>
+
+      <a class="chapter-card" href="05-relationships.html">
+        <span class="chapter-card-num">CHAPTER 05 &bull; VISUAL JOINS</span>
+        <h3>Relationships (Dot &amp; Subqueries)</h3>
+        <p>Lookup vs Master-Detail visually, Child-to-Parent dot notation up to 5 levels, Parent-to-Child nested subqueries, custom __r paths, Self-Hierarchies, and Junction Objects.</p>
+        <div class="chapter-card-tags"><span class="tag-chip">Account.Name</span><span class="tag-chip">(SELECT...)</span><span class="tag-chip">__r</span><span class="tag-chip">Junction</span></div>
+      </a>
+
+      <a class="chapter-card" href="06-aggregates-and-grouping.html">
+        <span class="chapter-card-num">CHAPTER 06 &bull; ANALYTICS</span>
+        <h3>Aggregates, GROUP BY &amp; HAVING</h3>
+        <p>Visual bucket diagrams for COUNT() vs COUNT(field) vs COUNT_DISTINCT(), SUM, AVG, MIN, MAX, GROUP BY, WHERE vs HAVING battle, ROLLUP, CUBE, and GROUPING().</p>
+        <div class="chapter-card-tags"><span class="tag-chip">COUNT</span><span class="tag-chip">GROUP BY</span><span class="tag-chip">HAVING</span><span class="tag-chip">ROLLUP/CUBE</span></div>
+      </a>
+
+      <a class="chapter-card" href="07-dates-and-functions.html">
+        <span class="chapter-card-num">CHAPTER 07 &bull; TIME &amp; FORMAT</span>
+        <h3>Dates, Literals &amp; Built-In Functions</h3>
+        <p>ISO dates without quotes, visual calendar windows for TODAY, YESTERDAY, LAST_N_DAYS:n, Fiscal literals, CALENDAR_YEAR/MONTH, convertTimezone, FORMAT, toLabel, DISTANCE.</p>
+        <div class="chapter-card-tags"><span class="tag-chip">TODAY</span><span class="tag-chip">LAST_N_DAYS</span><span class="tag-chip">FORMAT()</span><span class="tag-chip">DISTANCE()</span></div>
+      </a>
+
+      <a class="chapter-card" href="08-advanced-queries.html">
+        <span class="chapter-card-num">CHAPTER 08 &bull; ADVANCED SOQL</span>
+        <h3>Semi-Joins, TYPEOF &amp; Security</h3>
+        <p>Semi-joins (Id IN subquery), Anti-joins (Id NOT IN subquery), Polymorphic TYPEOF...WHEN...END, WITH USER_MODE vs SECURITY_ENFORCED, DATA CATEGORY, USING SCOPE, FIELDS().</p>
+        <div class="chapter-card-tags"><span class="tag-chip">Semi-Join</span><span class="tag-chip">TYPEOF</span><span class="tag-chip">USER_MODE</span><span class="tag-chip">FIELDS()</span></div>
+      </a>
+
+      <a class="chapter-card" href="09-apex-and-performance.html">
+        <span class="chapter-card-num">CHAPTER 09 &bull; PRODUCTION APEX</span>
+        <h3>SOQL in Apex, Limits &amp; Tuning</h3>
+        <p>List/Map/SObject returns, Bind Variables (:var), Dynamic SOQL &amp; Injection defense, SOQL For Loops, Bulkification (no SOQL in loops!), Governor Limits, Query Plan &amp; Selectivity.</p>
+        <div class="chapter-card-tags"><span class="tag-chip">:bindVar</span><span class="tag-chip">Injection</span><span class="tag-chip">Bulkify</span><span class="tag-chip">Indexes</span></div>
+      </a>
+
+      <a class="chapter-card" href="10-playground.html">
+        <span class="chapter-card-num">INTERACTIVE LAB</span>
+        <h3>Visual SOQL Playground</h3>
+        <p>Write or pick from 30+ real queries and watch NovaTech CRM execute them live with step-by-step FROM &rarr; WHERE &rarr; GROUP BY &rarr; ORDER BY &rarr; LIMIT visual tracing!</p>
+        <div class="chapter-card-tags"><span class="tag-chip">Live Engine</span><span class="tag-chip">30+ Presets</span><span class="tag-chip">Step Trace</span></div>
+      </a>
+
+      <a class="chapter-card" href="11-cheatsheet.html">
+        <span class="chapter-card-num">QUICK REFERENCE</span>
+        <h3>Master Structured Cheat Sheet</h3>
+        <p>One structured, filterable, print-friendly reference page covering every clause, operator, date literal, function, relationship rule, and Governor Limit.</p>
+        <div class="chapter-card-tags"><span class="tag-chip">Filterable</span><span class="tag-chip">Printable</span><span class="tag-chip">All Clauses</span></div>
+      </a>
+
+      <a class="chapter-card" href="12-glossary.html">
+        <span class="chapter-card-num">A&ndash;Z DICTIONARY</span>
+        <h3>Zero-Assumption Glossary</h3>
+        <p>Forgot what "Polymorphic", "Foreign Key", "Selectivity", "NULL", or "Semi-Join" means? Every single term explained in plain everyday English with mini examples.</p>
+        <div class="chapter-card-tags"><span class="tag-chip">50+ Terms</span><span class="tag-chip">Plain English</span><span class="tag-chip">Instant Filter</span></div>
+      </a>
+    </div>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script src="js/soql-engine.js"></script>
+  <script src="js/search-index.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

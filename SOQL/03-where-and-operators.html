@@ -1,0 +1,1521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 3: WHERE &amp; Every Filter Operator — SOQL Visual Mastery</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="03-where-and-operators.html">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" class="page-content">
+    <section class="chapter-hero">
+      <div class="hero-eyebrow">Chapter 03 &bull; Complete Filtering Mastery</div>
+      <h1>WHERE &amp; Every Single Comparison, List, Picklist &amp; Logical Operator</h1>
+      <p class="hero-lead">
+        The <span class="tok tok-kw">WHERE</span> clause is your database bouncer: Salesforce walks down the table <strong>one row at a time</strong>, tests your rule against that row, and ONLY lets rows that evaluate to <strong>TRUE</strong> walk into the output.
+        <strong>Zero shortcuts here:</strong> EVERY operator (<code>=</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>LIKE</code>, <code>IN</code>, <code>NOT IN</code>, <code>INCLUDES</code>, <code>EXCLUDES</code>, <code>AND</code>, <code>OR</code>, <code>NOT</code>, <code>= null</code>, <code>!= null</code>) gets <strong>at least 2 complete Input &rarr; Trace &rarr; Output demos</strong>!
+      </p>
+      <div class="hero-meta-row">
+        <span class="meta-pill">25+ Full Input &rarr; Trace &rarr; Output Demos</span>
+        <span class="meta-pill">Zero Hand-Waving</span>
+        <span class="meta-pill">Every NULL &amp; Boundary Trap Exposed</span>
+      </div>
+    </section>
+
+    <div class="jump-strip">
+      <span class="jump-strip-label">Operators:</span>
+      <a class="jump-pill" href="#op-equals">= (Equals)</a>
+      <a class="jump-pill" href="#op-not-equals">!= (Not Equals + NULL Trap)</a>
+      <a class="jump-pill" href="#op-lt">&lt; (Less Than)</a>
+      <a class="jump-pill" href="#op-lte">&lt;= (Less or Equal)</a>
+      <a class="jump-pill" href="#op-gt">&gt; (Greater Than)</a>
+      <a class="jump-pill" href="#op-gte">&gt;= (Greater or Equal)</a>
+      <a class="jump-pill" href="#op-like">LIKE (% &amp; _)</a>
+      <a class="jump-pill" href="#op-in-notin">IN &amp; NOT IN</a>
+      <a class="jump-pill" href="#op-includes-excludes">INCLUDES &amp; EXCLUDES</a>
+      <a class="jump-pill" href="#op-logical">AND, OR, NOT &amp; ( )</a>
+      <a class="jump-pill" href="#op-null">= null &amp; != null</a>
+    </div>
+
+    <!-- ================================================================
+         1. EQUALS (=) — 3 CASES
+         ================================================================ -->
+    <h2 id="op-equals">1. Equals (<code>=</code>) &mdash; Exact Match</h2>
+    <div class="syntax-ref">
+      <div class="syntax-ref-title">Syntax &amp; Rule</div>
+      <pre>WHERE FieldName = 'TextValue'   -- Text/Picklist/ID: single quotes, CASE-INSENSITIVE!
+WHERE NumberField = 5000000     -- Numbers: NO quotes, NO commas
+WHERE CheckboxField = true      -- Booleans: true or false, NO quotes</pre>
+    </div>
+
+    <!-- = CASE 1: TEXT -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">= Case 1 of 3 &bull; Text / Picklist Match</span>
+          <h3 class="demo-title">Find All Accounts in the Technology Industry</h3>
+          <p class="demo-question">Tests each row's <code>Industry</code> cell against <code>'Technology'</code> (also works identically if typed <code>'technology'</code>!).</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Industry, AnnualRevenue FROM Account WHERE Industry = 'Technology'">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Industry</span><span class="q-punct">,</span> <span class="q-fld">AnnualRevenue</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Industry</span> <span class="q-op">=</span> <span class="q-val">'Technology'</span></pre>
+        </div>
+        <div class="word-breakdown">
+          <div class="word-breakdown-title">Every Word Explained</div>
+          <div class="word-list">
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-kw">WHERE</span><span class="word-role">Filter Clause</span></div><div class="word-meaning">Introduces the condition every row must pass.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fld">Industry</span><span class="word-role">Left Side (Column)</span></div><div class="word-meaning">The cell value being inspected on the current row.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-op">=</span><span class="word-role">Equals Operator</span></div><div class="word-meaning">Checks exact equality (case-insensitive for text in SOQL).</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-val">'Technology'</span><span class="word-role">String Literal</span></div><div class="word-meaning">Target text wrapped in mandatory single quotes.</div></div>
+          </div>
+        </div>
+        <div class="io-flow">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Account (8 active rows) — Row-by-Row Evaluation</span><span class="io-count-pill">3 PASS / 5 FAIL</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th class="col-selected">Name</th><th class="col-filter">Industry (Tested)</th><th class="col-selected">AnnualRevenue</th><th>WHERE Check</th></tr></thead>
+                <tbody>
+                  <tr class="row-pass"><td>Acme Corp</td><td class="cell-match">Technology</td><td>5000000</td><td><span class="badge-pass">&#10003; PASS: 'Technology' = 'Technology'</span></td></tr>
+                  <tr class="row-fail"><td>Globex Inc</td><td>Finance</td><td>12000000</td><td><span class="badge-fail">&#10007; FAIL: 'Finance' != 'Technology'</span></td></tr>
+                  <tr class="row-pass"><td>Initech Labs</td><td class="cell-match">Technology</td><td>1500000</td><td><span class="badge-pass">&#10003; PASS: 'Technology' = 'Technology'</span></td></tr>
+                  <tr class="row-fail"><td>Umbrella Bio</td><td>Healthcare</td><td>8500000</td><td><span class="badge-fail">&#10007; FAIL: 'Healthcare'</span></td></tr>
+                  <tr class="row-fail"><td>Stark Energy</td><td>Energy</td><td>25000000</td><td><span class="badge-fail">&#10007; FAIL: 'Energy'</span></td></tr>
+                  <tr class="row-fail"><td>Wayne Retail</td><td>Retail</td><td><span class="badge-null">NULL</span></td><td><span class="badge-fail">&#10007; FAIL: 'Retail'</span></td></tr>
+                  <tr class="row-fail"><td>Soylent Foods</td><td>Food</td><td>900000</td><td><span class="badge-fail">&#10007; FAIL: 'Food'</span></td></tr>
+                  <tr class="row-pass"><td>Acme Europe</td><td class="cell-match">Technology</td><td>2200000</td><td><span class="badge-pass">&#10003; PASS: 'Technology' = 'Technology'</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT: Surviving Rows</span><span class="io-count-pill">3 records returned</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Industry</th><th>AnnualRevenue</th></tr></thead>
+                <tbody>
+                  <tr><td>Acme Corp</td><td>Technology</td><td>5000000</td></tr>
+                  <tr><td>Initech Labs</td><td>Technology</td><td>1500000</td></tr>
+                  <tr><td>Acme Europe</td><td>Technology</td><td>2200000</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- = CASE 2: NUMBER -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">= Case 2 of 3 &bull; Exact Number Match</span>
+          <h3 class="demo-title">Find Accounts With Exact Revenue of 5,000,000</h3>
+          <p class="demo-question">Shows unquoted number comparison and how <code>NULL</code> fails <code>=</code>.</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, AnnualRevenue FROM Account WHERE AnnualRevenue = 5000000">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">AnnualRevenue</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">AnnualRevenue</span> <span class="q-op">=</span> <span class="q-val">5000000</span></pre>
+        </div>
+        <div class="word-breakdown">
+          <div class="word-breakdown-title">Every Word Explained</div>
+          <div class="word-list">
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fld">AnnualRevenue</span><span class="word-role">Currency Field</span></div><div class="word-meaning">Numeric revenue stored on each Account.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-op">=</span><span class="word-role">Operator</span></div><div class="word-meaning">Exact numeric equality.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-val">5000000</span><span class="word-role">Number Literal</span></div><div class="word-meaning">Plain digits ONLY — writing <code>'5000000'</code> or <code>5,000,000</code> causes an error!</div></div>
+          </div>
+        </div>
+        <div class="io-split">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Account (Key Rows)</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th class="col-filter">AnnualRevenue</th><th>Check</th></tr></thead>
+                <tbody>
+                  <tr class="row-pass"><td>Acme Corp</td><td class="cell-match">5000000</td><td><span class="badge-pass">&#10003; Exact match</span></td></tr>
+                  <tr class="row-fail"><td>Globex Inc</td><td>12000000</td><td><span class="badge-fail">&#10007; 12M != 5M</span></td></tr>
+                  <tr class="row-fail"><td>Wayne Retail</td><td><span class="badge-null">NULL</span></td><td><span class="badge-fail">&#10007; NULL != 5M</span></td></tr>
+                  <tr class="row-fail"><td><em>(5 other rows)</em></td><td>900K..25M</td><td><span class="badge-fail">&#10007; Not 5M</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div style="align-self:center;font-weight:800;font-size:1.3rem;color:var(--text-muted);">&rarr;</div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">1 record</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>AnnualRevenue</th></tr></thead>
+                <tbody><tr><td>Acme Corp</td><td>5000000</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- = CASE 3: BOOLEAN -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">= Case 3 of 3 &bull; Checkbox (Boolean) Match</span>
+          <h3 class="demo-title">Find All Won Deals Using <code>IsWon = true</code></h3>
+          <p class="demo-question">Tests a Salesforce Checkbox field on <code>Opportunity</code> — notice NO quotes around <code>true</code>.</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, StageName, Amount, IsWon FROM Opportunity WHERE IsWon = true">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">StageName</span><span class="q-punct">,</span> <span class="q-fld">Amount</span><span class="q-punct">,</span> <span class="q-fld">IsWon</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">IsWon</span> <span class="q-op">=</span> <span class="q-val">true</span></pre>
+        </div>
+        <div class="io-split">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Opportunity (9 rows)</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th class="col-filter">IsWon</th><th>Check</th></tr></thead>
+                <tbody>
+                  <tr class="row-pass"><td>Acme Cloud Upgrade</td><td><code>true</code></td><td><span class="badge-pass">&#10003;</span></td></tr>
+                  <tr class="row-fail"><td>Acme AI Add-On</td><td><code>false</code></td><td><span class="badge-fail">&#10007;</span></td></tr>
+                  <tr class="row-pass"><td>Globex Analytics</td><td><code>true</code></td><td><span class="badge-pass">&#10003;</span></td></tr>
+                  <tr class="row-fail"><td>Globex Renewal</td><td><code>false</code></td><td><span class="badge-fail">&#10007;</span></td></tr>
+                  <tr class="row-fail"><td>Initech Starter</td><td><code>false</code></td><td><span class="badge-fail">&#10007;</span></td></tr>
+                  <tr class="row-pass"><td>Umbrella Lab Suite</td><td><code>true</code></td><td><span class="badge-pass">&#10003;</span></td></tr>
+                  <tr class="row-fail"><td>Stark Grid Platform</td><td><code>false</code></td><td><span class="badge-fail">&#10007;</span></td></tr>
+                  <tr class="row-pass"><td>Stark Support Pack</td><td><code>true</code></td><td><span class="badge-pass">&#10003;</span></td></tr>
+                  <tr class="row-fail"><td>Wayne Discovery Pilot</td><td><code>false</code></td><td><span class="badge-fail">&#10007;</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div style="align-self:center;font-weight:800;font-size:1.3rem;color:var(--text-muted);">&rarr;</div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">4 records</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Amount</th><th>IsWon</th></tr></thead>
+                <tbody>
+                  <tr><td>Acme Cloud Upgrade</td><td>120000</td><td><code>true</code></td></tr>
+                  <tr><td>Globex Analytics</td><td>250000</td><td><code>true</code></td></tr>
+                  <tr><td>Umbrella Lab Suite</td><td>310000</td><td><code>true</code></td></tr>
+                  <tr><td>Stark Support Pack</td><td>95000</td><td><code>true</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         2. NOT EQUALS (!= / <>) — 2 CASES (INCLUDING THE NULL TRAP!)
+         ================================================================ -->
+    <h2 id="op-not-equals">2. Not Equals (<code>!=</code> or <code>&lt;&gt;</code>) &amp; The Famous SOQL NULL Trap!</h2>
+    <p>
+      Both <code>!=</code> and <code>&lt;&gt;</code> mean "is NOT equal to." Most Salesforce developers prefer <code>!=</code> because it matches Apex and JavaScript.
+      <strong>WATCH OUT FOR CASE 2 BELOW</strong> &mdash; SOQL treats <code>NULL</code> differently from standard SQL!
+    </p>
+
+    <!-- != CASE 1 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">!= Case 1 of 2 &bull; Standard Exclusion</span>
+          <h3 class="demo-title">Exclude Closed Cases From Support Queue</h3>
+          <p class="demo-question">Plain-English question: "Show me every Case whose Status is NOT 'Closed'."</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT CaseNumber, Subject, Status FROM Case WHERE Status != 'Closed'">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">CaseNumber</span><span class="q-punct">,</span> <span class="q-fld">Subject</span><span class="q-punct">,</span> <span class="q-fld">Status</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Case</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Status</span> <span class="q-op">!=</span> <span class="q-val">'Closed'</span></pre>
+        </div>
+        <div class="io-split">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Case (6 rows)</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>CaseNumber</th><th class="col-filter">Status</th><th>Check</th></tr></thead>
+                <tbody>
+                  <tr class="row-pass"><td>00001001</td><td>Escalated</td><td><span class="badge-pass">&#10003; != Closed</span></td></tr>
+                  <tr class="row-pass"><td>00001002</td><td>Working</td><td><span class="badge-pass">&#10003; != Closed</span></td></tr>
+                  <tr class="row-pass"><td>00001003</td><td>New</td><td><span class="badge-pass">&#10003; != Closed</span></td></tr>
+                  <tr class="row-fail"><td>00001004</td><td>Closed</td><td><span class="badge-fail">&#10007; IS Closed</span></td></tr>
+                  <tr class="row-pass"><td>00001005</td><td>Working</td><td><span class="badge-pass">&#10003; != Closed</span></td></tr>
+                  <tr class="row-fail"><td>00001006</td><td>Closed</td><td><span class="badge-fail">&#10007; IS Closed</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div style="align-self:center;font-weight:800;font-size:1.3rem;color:var(--text-muted);">&rarr;</div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">4 records</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>CaseNumber</th><th>Subject</th><th>Status</th></tr></thead>
+                <tbody>
+                  <tr><td>00001001</td><td>Login SSO timeout</td><td>Escalated</td></tr>
+                  <tr><td>00001002</td><td>Invoice PDF mismatch</td><td>Working</td></tr>
+                  <tr><td>00001003</td><td>API rate limit question</td><td>New</td></tr>
+                  <tr><td>00001005</td><td>Dashboard slow loading</td><td>Working</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- != CASE 2: NULL TRAP -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge gotcha">!= Case 2 of 2 &bull; CRITICAL SOQL NULL QUIRK!</span>
+          <h3 class="demo-title"><code>Rating != 'Hot'</code> INCLUDES Rows Where Rating Is <code>NULL</code>!</h3>
+          <p class="demo-question">Watch what happens to <strong>Wayne Retail</strong> (whose <code>Rating</code> is blank/NULL)!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Rating FROM Account WHERE Rating != 'Hot'">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Rating</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Rating</span> <span class="q-op">!=</span> <span class="q-val">'Hot'</span></pre>
+        </div>
+        <div class="io-split">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Account (8 active rows)</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th class="col-filter">Rating</th><th>SOQL Verdict</th></tr></thead>
+                <tbody>
+                  <tr class="row-fail"><td>Acme Corp</td><td>Hot</td><td><span class="badge-fail">&#10007; Is 'Hot'</span></td></tr>
+                  <tr class="row-pass"><td>Globex Inc</td><td>Warm</td><td><span class="badge-pass">&#10003; Warm != Hot</span></td></tr>
+                  <tr class="row-fail"><td>Initech Labs</td><td>Hot</td><td><span class="badge-fail">&#10007; Is 'Hot'</span></td></tr>
+                  <tr class="row-pass"><td>Umbrella Bio</td><td>Cold</td><td><span class="badge-pass">&#10003; Cold != Hot</span></td></tr>
+                  <tr class="row-fail"><td>Stark Energy</td><td>Hot</td><td><span class="badge-fail">&#10007; Is 'Hot'</span></td></tr>
+                  <tr class="row-warn"><td><strong>Wayne Retail</strong></td><td><span class="badge-null">NULL</span></td><td><span class="badge-warn">&#10003; PASSES IN SOQL!</span></td></tr>
+                  <tr class="row-pass"><td>Soylent Foods</td><td>Warm</td><td><span class="badge-pass">&#10003; Warm != Hot</span></td></tr>
+                  <tr class="row-pass"><td>Acme Europe</td><td>Warm</td><td><span class="badge-pass">&#10003; Warm != Hot</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div style="align-self:center;font-weight:800;font-size:1.3rem;color:var(--text-muted);">&rarr;</div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">5 records</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Rating</th></tr></thead>
+                <tbody>
+                  <tr><td>Globex Inc</td><td>Warm</td></tr>
+                  <tr><td>Umbrella Bio</td><td>Cold</td></tr>
+                  <tr class="row-warn"><td><strong>Wayne Retail</strong></td><td><span class="badge-null">NULL</span></td></tr>
+                  <tr><td>Soylent Foods</td><td>Warm</td></tr>
+                  <tr><td>Acme Europe</td><td>Warm</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="demo-takeaway danger">
+          <strong>Huge SOQL vs SQL Difference!</strong> In standard SQL, <code>NULL != 'Hot'</code> is excluded. In <strong>SOQL</strong>, <code>Rating != 'Hot'</code> <strong>RETURNS NULL rows too!</strong> If you do NOT want blank ratings, you must write: <code>WHERE Rating != 'Hot' AND Rating != null</code>.
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         3. LESS THAN (<) — 2 CASES
+         ================================================================ -->
+    <h2 id="op-lt">3. Less Than (<code>&lt;</code>) &mdash; Strictly Smaller</h2>
+    <p>
+      <code>&lt;</code> returns rows where the field is <strong>strictly smaller</strong> than the target. Exact ties are <strong>REJECTED</strong>, and <code>NULL</code> rows are ALWAYS <strong>REJECTED</strong>!
+    </p>
+
+    <!-- < CASE 1: NUMBERS -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">&lt; Case 1 of 2 &bull; Numeric Boundary &amp; NULL Exclusion</span>
+          <h3 class="demo-title">Accounts With AnnualRevenue Strictly Under 2,200,000</h3>
+          <p class="demo-question">Watch what happens to <strong>Acme Europe (exact tie: 2,200,000)</strong> and <strong>Wayne Retail (NULL)</strong>!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, AnnualRevenue FROM Account WHERE AnnualRevenue < 2200000">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">AnnualRevenue</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">AnnualRevenue</span> <span class="q-op">&lt;</span> <span class="q-val">2200000</span></pre>
+        </div>
+        <div class="io-split">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Account</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th class="col-filter">AnnualRevenue</th><th>Check (&lt; 2.2M)</th></tr></thead>
+                <tbody>
+                  <tr class="row-fail"><td>Acme Corp</td><td>5000000</td><td><span class="badge-fail">&#10007; Bigger</span></td></tr>
+                  <tr class="row-fail"><td>Globex Inc</td><td>12000000</td><td><span class="badge-fail">&#10007; Bigger</span></td></tr>
+                  <tr class="row-pass"><td>Initech Labs</td><td class="cell-match">1500000</td><td><span class="badge-pass">&#10003; 1.5M &lt; 2.2M</span></td></tr>
+                  <tr class="row-fail"><td>Umbrella Bio</td><td>8500000</td><td><span class="badge-fail">&#10007; Bigger</span></td></tr>
+                  <tr class="row-fail"><td>Stark Energy</td><td>25000000</td><td><span class="badge-fail">&#10007; Bigger</span></td></tr>
+                  <tr class="row-fail"><td>Wayne Retail</td><td><span class="badge-null">NULL</span></td><td><span class="badge-fail">&#10007; NULL excluded!</span></td></tr>
+                  <tr class="row-pass"><td>Soylent Foods</td><td class="cell-match">900000</td><td><span class="badge-pass">&#10003; 900K &lt; 2.2M</span></td></tr>
+                  <tr class="row-fail"><td><strong>Acme Europe</strong></td><td>2200000</td><td><span class="badge-fail">&#10007; Equal! Not &lt;</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div style="align-self:center;font-weight:800;font-size:1.3rem;color:var(--text-muted);">&rarr;</div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">2 records</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>AnnualRevenue</th></tr></thead>
+                <tbody>
+                  <tr><td>Initech Labs</td><td>1500000</td></tr>
+                  <tr><td>Soylent Foods</td><td>900000</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- < CASE 2: DATES -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">&lt; Case 2 of 2 &bull; Comparing Dates (Earlier Than)</span>
+          <h3 class="demo-title">Opportunities Closing BEFORE June 1, 2026</h3>
+          <p class="demo-question">With dates, <code>&lt;</code> means <strong>earlier on the calendar</strong>. Notice ISO date has NO quotes!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, CloseDate, Amount FROM Opportunity WHERE CloseDate < 2026-06-01">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">CloseDate</span><span class="q-punct">,</span> <span class="q-fld">Amount</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">CloseDate</span> <span class="q-op">&lt;</span> <span class="q-val">2026-06-01</span></pre>
+        </div>
+        <div class="io-split">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Opportunity (Key Rows)</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th class="col-filter">CloseDate</th><th>Check</th></tr></thead>
+                <tbody>
+                  <tr class="row-pass"><td>Acme Cloud Upgrade</td><td class="cell-match">2026-05-20</td><td><span class="badge-pass">&#10003; May &lt; Jun 1</span></td></tr>
+                  <tr class="row-pass"><td>Globex Analytics</td><td class="cell-match">2025-11-10</td><td><span class="badge-pass">&#10003; 2025 &lt; Jun 1</span></td></tr>
+                  <tr class="row-fail"><td>Stark Support Pack</td><td>2026-06-05</td><td><span class="badge-fail">&#10007; After Jun 1</span></td></tr>
+                  <tr class="row-fail"><td><em>(6 other deals)</em></td><td>Jun 14..2027</td><td><span class="badge-fail">&#10007; After Jun 1</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div style="align-self:center;font-weight:800;font-size:1.3rem;color:var(--text-muted);">&rarr;</div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">2 records</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>CloseDate</th><th>Amount</th></tr></thead>
+                <tbody>
+                  <tr><td>Acme Cloud Upgrade</td><td>2026-05-20</td><td>120000</td></tr>
+                  <tr><td>Globex Analytics</td><td>2025-11-10</td><td>250000</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         4. LESS THAN OR EQUAL (<=) — 2 CASES
+         ================================================================ -->
+    <h2 id="op-lte">4. Less Than or Equal To (<code>&lt;=</code>) &mdash; Includes the Exact Boundary!</h2>
+
+    <!-- <= CASE 1 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">&lt;= Case 1 of 2 &bull; Exact Boundary INCLUDED</span>
+          <h3 class="demo-title">Accounts With 160 or Fewer Employees</h3>
+          <p class="demo-question">Compare directly to <code>&lt;</code>: here <strong>Acme Europe (exactly 160)</strong> PASSES!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, NumberOfEmployees FROM Account WHERE NumberOfEmployees <= 160">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">NumberOfEmployees</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">NumberOfEmployees</span> <span class="q-op">&lt;=</span> <span class="q-val">160</span></pre>
+        </div>
+        <div class="io-split">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Account</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th class="col-filter">NumberOfEmployees</th><th>Check (&lt;= 160)</th></tr></thead>
+                <tbody>
+                  <tr class="row-fail"><td>Acme Corp</td><td>420</td><td><span class="badge-fail">&#10007; 420 &gt; 160</span></td></tr>
+                  <tr class="row-fail"><td>Globex Inc</td><td>950</td><td><span class="badge-fail">&#10007; 950 &gt; 160</span></td></tr>
+                  <tr class="row-pass"><td>Initech Labs</td><td class="cell-match">85</td><td><span class="badge-pass">&#10003; 85 &lt;= 160</span></td></tr>
+                  <tr class="row-fail"><td>Umbrella Bio</td><td>610</td><td><span class="badge-fail">&#10007; 610 &gt; 160</span></td></tr>
+                  <tr class="row-fail"><td>Stark Energy</td><td>1800</td><td><span class="badge-fail">&#10007; 1800 &gt; 160</span></td></tr>
+                  <tr class="row-pass"><td>Wayne Retail</td><td class="cell-match">140</td><td><span class="badge-pass">&#10003; 140 &lt;= 160</span></td></tr>
+                  <tr class="row-pass"><td>Soylent Foods</td><td class="cell-match">55</td><td><span class="badge-pass">&#10003; 55 &lt;= 160</span></td></tr>
+                  <tr class="row-pass"><td><strong>Acme Europe</strong></td><td class="cell-match"><strong>160</strong></td><td><span class="badge-pass">&#10003; Boundary INCLUDED!</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div style="align-self:center;font-weight:800;font-size:1.3rem;color:var(--text-muted);">&rarr;</div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">4 records</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>NumberOfEmployees</th></tr></thead>
+                <tbody>
+                  <tr><td>Initech Labs</td><td>85</td></tr>
+                  <tr><td>Wayne Retail</td><td>140</td></tr>
+                  <tr><td>Soylent Foods</td><td>55</td></tr>
+                  <tr><td><strong>Acme Europe</strong></td><td><strong>160</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- <= CASE 2 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge custom">&lt;= Case 2 of 2 &bull; Custom Object Hours Cap</span>
+          <h3 class="demo-title">Milestones Taking 60 Hours or Less</h3>
+          <p class="demo-question">Shows <code>&lt;=</code> on custom field <code>Hours__c</code> including exact <code>60</code>.</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Hours__c, Is_Completed__c FROM Milestone__c WHERE Hours__c <= 60">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Hours__c</span><span class="q-punct">,</span> <span class="q-fld">Is_Completed__c</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Milestone__c</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Hours__c</span> <span class="q-op">&lt;=</span> <span class="q-val">60</span></pre>
+        </div>
+        <div class="io-split">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Milestone__c (5 rows)</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th class="col-filter">Hours__c</th><th>Check</th></tr></thead>
+                <tbody>
+                  <tr class="row-pass"><td>Schema Discovery</td><td>40</td><td><span class="badge-pass">&#10003; 40 &lt;= 60</span></td></tr>
+                  <tr class="row-fail"><td>Data Cutover</td><td>85</td><td><span class="badge-fail">&#10007; 85 &gt; 60</span></td></tr>
+                  <tr class="row-fail"><td>ETL Pipelines</td><td>120</td><td><span class="badge-fail">&#10007; 120 &gt; 60</span></td></tr>
+                  <tr class="row-pass"><td><strong>Penetration Test</strong></td><td><strong>60</strong></td><td><span class="badge-pass">&#10003; 60 &lt;= 60</span></td></tr>
+                  <tr class="row-pass"><td>Final Sign-Off</td><td>15</td><td><span class="badge-pass">&#10003; 15 &lt;= 60</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div style="align-self:center;font-weight:800;font-size:1.3rem;color:var(--text-muted);">&rarr;</div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">3 records</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Hours__c</th><th>Is_Completed__c</th></tr></thead>
+                <tbody>
+                  <tr><td>Schema Discovery</td><td>40</td><td><code>true</code></td></tr>
+                  <tr><td>Penetration Test</td><td>60</td><td><code>true</code></td></tr>
+                  <tr><td>Final Sign-Off</td><td>15</td><td><code>true</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         5. GREATER THAN (>) — 2 CASES
+         ================================================================ -->
+    <h2 id="op-gt">5. Greater Than (<code>&gt;</code>) &mdash; Strictly Larger</h2>
+
+    <!-- > CASE 1 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">&gt; Case 1 of 2 &bull; Large Opportunities</span>
+          <h3 class="demo-title">Deals Strictly Bigger Than $200,000</h3>
+          <p class="demo-question">Excludes anything $200,000 or less AND excludes <code>NULL</code> amounts.</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, StageName, Amount FROM Opportunity WHERE Amount > 200000">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">StageName</span><span class="q-punct">,</span> <span class="q-fld">Amount</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Amount</span> <span class="q-op">&gt;</span> <span class="q-val">200000</span></pre>
+        </div>
+        <div class="io-split">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Opportunity (9 rows)</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th class="col-filter">Amount</th><th>Check</th></tr></thead>
+                <tbody>
+                  <tr class="row-fail"><td>Acme Cloud Upgrade</td><td>120000</td><td><span class="badge-fail">&#10007;</span></td></tr>
+                  <tr class="row-fail"><td>Acme AI Add-On</td><td>85000</td><td><span class="badge-fail">&#10007;</span></td></tr>
+                  <tr class="row-pass"><td>Globex Analytics</td><td class="cell-match">250000</td><td><span class="badge-pass">&#10003; 250K &gt; 200K</span></td></tr>
+                  <tr class="row-fail"><td>Globex Renewal</td><td>180000</td><td><span class="badge-fail">&#10007;</span></td></tr>
+                  <tr class="row-fail"><td>Initech Starter</td><td>45000</td><td><span class="badge-fail">&#10007;</span></td></tr>
+                  <tr class="row-pass"><td>Umbrella Lab Suite</td><td class="cell-match">310000</td><td><span class="badge-pass">&#10003; 310K &gt; 200K</span></td></tr>
+                  <tr class="row-pass"><td>Stark Grid Platform</td><td class="cell-match">500000</td><td><span class="badge-pass">&#10003; 500K &gt; 200K</span></td></tr>
+                  <tr class="row-fail"><td>Stark Support Pack</td><td>95000</td><td><span class="badge-fail">&#10007;</span></td></tr>
+                  <tr class="row-fail"><td>Wayne Discovery Pilot</td><td><span class="badge-null">NULL</span></td><td><span class="badge-fail">&#10007; NULL excluded</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div style="align-self:center;font-weight:800;font-size:1.3rem;color:var(--text-muted);">&rarr;</div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">3 records</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>StageName</th><th>Amount</th></tr></thead>
+                <tbody>
+                  <tr><td>Globex Analytics</td><td>Closed Won</td><td>250000</td></tr>
+                  <tr><td>Umbrella Lab Suite</td><td>Closed Won</td><td>310000</td></tr>
+                  <tr><td>Stark Grid Platform</td><td>Negotiation</td><td>500000</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- > CASE 2 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge custom">&gt; Case 2 of 2 &bull; Custom Object Budgets</span>
+          <h3 class="demo-title">Custom Projects With Budget Strictly Over $100,000</h3>
+          <p class="demo-question">Filters <code>Project__c.Budget__c</code> strictly above 100000.</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Budget__c, Status__c FROM Project__c WHERE Budget__c > 100000">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Budget__c</span><span class="q-punct">,</span> <span class="q-fld">Status__c</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Project__c</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Budget__c</span> <span class="q-op">&gt;</span> <span class="q-val">100000</span></pre>
+        </div>
+        <div class="io-split">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Project__c</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th class="col-filter">Budget__c</th><th>Check</th></tr></thead>
+                <tbody>
+                  <tr class="row-pass"><td>Acme Cloud Migration</td><td>150000</td><td><span class="badge-pass">&#10003; &gt; 100K</span></td></tr>
+                  <tr class="row-pass"><td>Globex Data Lake</td><td>280000</td><td><span class="badge-pass">&#10003; &gt; 100K</span></td></tr>
+                  <tr class="row-fail"><td>Stark Security Audit</td><td>95000</td><td><span class="badge-fail">&#10007; 95K &lt; 100K</span></td></tr>
+                  <tr class="row-fail"><td>Initech Prototype</td><td>40000</td><td><span class="badge-fail">&#10007; 40K &lt; 100K</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div style="align-self:center;font-weight:800;font-size:1.3rem;color:var(--text-muted);">&rarr;</div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">2 records</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Budget__c</th><th>Status__c</th></tr></thead>
+                <tbody>
+                  <tr><td>Acme Cloud Migration</td><td>150000</td><td>Active</td></tr>
+                  <tr><td>Globex Data Lake</td><td>280000</td><td>Active</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         6. GREATER THAN OR EQUAL (>=) — 2 CASES
+         ================================================================ -->
+    <h2 id="op-gte">6. Greater Than or Equal To (<code>&gt;=</code>) &mdash; At Least This Value</h2>
+
+    <!-- >= CASE 1 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">&gt;= Case 1 of 2 &bull; Exact Boundary Included</span>
+          <h3 class="demo-title">High-Confidence Deals (Probability &gt;= 80%)</h3>
+          <p class="demo-question">Includes <strong>Stark Grid Platform (exact 80%)</strong> plus all 100% won deals.</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Probability, StageName FROM Opportunity WHERE Probability >= 80">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Probability</span><span class="q-punct">,</span> <span class="q-fld">StageName</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Probability</span> <span class="q-op">&gt;=</span> <span class="q-val">80</span></pre>
+        </div>
+        <div class="io-split">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Opportunity</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th class="col-filter">Probability</th><th>Check</th></tr></thead>
+                <tbody>
+                  <tr class="row-pass"><td>Acme Cloud Upgrade</td><td>100</td><td><span class="badge-pass">&#10003; 100 &gt;= 80</span></td></tr>
+                  <tr class="row-fail"><td>Acme AI Add-On</td><td>70</td><td><span class="badge-fail">&#10007; 70 &lt; 80</span></td></tr>
+                  <tr class="row-pass"><td>Globex Analytics</td><td>100</td><td><span class="badge-pass">&#10003; 100 &gt;= 80</span></td></tr>
+                  <tr class="row-pass"><td>Umbrella Lab Suite</td><td>100</td><td><span class="badge-pass">&#10003; 100 &gt;= 80</span></td></tr>
+                  <tr class="row-pass"><td><strong>Stark Grid Platform</strong></td><td><strong>80</strong></td><td><span class="badge-pass">&#10003; Exact 80 INCLUDED!</span></td></tr>
+                  <tr class="row-pass"><td>Stark Support Pack</td><td>100</td><td><span class="badge-pass">&#10003; 100 &gt;= 80</span></td></tr>
+                  <tr class="row-fail"><td><em>(3 other deals)</em></td><td>0, 10, 20</td><td><span class="badge-fail">&#10007; &lt; 80</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div style="align-self:center;font-weight:800;font-size:1.3rem;color:var(--text-muted);">&rarr;</div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">5 records</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Probability</th><th>StageName</th></tr></thead>
+                <tbody>
+                  <tr><td>Acme Cloud Upgrade</td><td>100</td><td>Closed Won</td></tr>
+                  <tr><td>Globex Analytics</td><td>100</td><td>Closed Won</td></tr>
+                  <tr><td>Umbrella Lab Suite</td><td>100</td><td>Closed Won</td></tr>
+                  <tr><td><strong>Stark Grid Platform</strong></td><td><strong>80</strong></td><td>Negotiation</td></tr>
+                  <tr><td>Stark Support Pack</td><td>100</td><td>Closed Won</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- >= CASE 2: EMPTY RESULT EDGE CASE -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge edge">&gt;= Case 2 of 2 &bull; Zero-Match Empty Result</span>
+          <h3 class="demo-title">What Happens When NO Row Matches? (<code>AnnualRevenue &gt;= 50000000</code>)</h3>
+          <p class="demo-question">Does SOQL crash when 0 rows match? NO — it cleanly returns an empty list <code>[]</code>!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, AnnualRevenue FROM Account WHERE AnnualRevenue >= 50000000">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">AnnualRevenue</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">AnnualRevenue</span> <span class="q-op">&gt;=</span> <span class="q-val">50000000</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">0 records returned</span></div>
+          <div class="empty-result">Empty Result Set [ ] &mdash; Highest Account revenue is Stark Energy (25,000,000), so all 8 rows failed.</div>
+        </div>
+        <div class="demo-takeaway">
+          <strong>Remember for Apex (Chapter 9):</strong> Assigning a 0-row result to <code>List&lt;Account&gt;</code> safely gives an empty list (<code>size() == 0</code>), whereas assigning it to a single <code>Account a = [SELECT ...];</code> crashes with <code>QueryException: List has no rows</code>!
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         7. LIKE PATTERN MATCHING (% and _ and Escaping) — 5 CASES!
+         ================================================================ -->
+    <h2 id="op-like">7. Pattern Matching with <code>LIKE</code> (<code>%</code>, <code>_</code>, and Escaping)</h2>
+    <p>
+      <code>LIKE</code> searches inside <strong>text fields</strong> using two wildcard symbols (always <strong>case-insensitive</strong>!):
+    </p>
+    <ul>
+      <li><span class="tok tok-val">%</span> (Percent) = matches <strong>ZERO, ONE, or MANY</strong> characters (anything!).</li>
+      <li><span class="tok tok-val">_</span> (Underscore) = matches <strong>EXACTLY ONE</strong> single character.</li>
+    </ul>
+
+    <!-- LIKE CASE 1: STARTS WITH -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">LIKE Case 1 of 4 &bull; Starts With ('Acme%')</span>
+          <h3 class="demo-title">Find Every Account Whose Name Starts With "Acme"</h3>
+          <p class="demo-question"><code>'Acme%'</code> means: MUST begin with <code>Acme</code>, followed by anything (or nothing).</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, BillingCountry FROM Account WHERE Name LIKE 'Acme%'">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">BillingCountry</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Name</span> <span class="q-op">LIKE</span> <span class="q-val">'Acme%'</span></pre>
+        </div>
+        <div class="io-split">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Account</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th class="col-filter">Name</th><th>Pattern Match</th></tr></thead>
+                <tbody>
+                  <tr class="row-pass"><td><strong>Acme</strong> Corp</td><td><span class="badge-pass">&#10003; % = ' Corp'</span></td></tr>
+                  <tr class="row-fail"><td>Globex Inc</td><td><span class="badge-fail">&#10007; Starts with 'G'</span></td></tr>
+                  <tr class="row-pass"><td><strong>Acme</strong> Europe</td><td><span class="badge-pass">&#10003; % = ' Europe'</span></td></tr>
+                  <tr class="row-fail"><td><em>(5 others)</em></td><td><span class="badge-fail">&#10007; Don't start w/ Acme</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div style="align-self:center;font-weight:800;font-size:1.3rem;color:var(--text-muted);">&rarr;</div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">2 records</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>BillingCountry</th></tr></thead>
+                <tbody>
+                  <tr><td>Acme Corp</td><td>USA</td></tr>
+                  <tr><td>Acme Europe</td><td>UK</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="demo-takeaway">
+          <strong>Performance Tip:</strong> Trailing wildcards like <code>'Acme%'</code> CAN use Salesforce's database index (fast!). Leading wildcards like <code>'%Acme'</code> force a full table scan (slower on huge tables).
+        </div>
+      </div>
+    </article>
+
+    <!-- LIKE CASE 2: ENDS WITH -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">LIKE Case 2 of 4 &bull; Ends With ('%.com')</span>
+          <h3 class="demo-title">Find Contacts With <code>.com</code> Email Addresses</h3>
+          <p class="demo-question"><code>'%.com'</code> means: anything at the start, MUST end with <code>.com</code>. Notice <code>NULL</code> email fails cleanly.</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Email FROM Contact WHERE Email LIKE '%.com'">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Email</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Contact</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Email</span> <span class="q-op">LIKE</span> <span class="q-val">'%.com'</span></pre>
+        </div>
+        <div class="io-split">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Contact (9 active rows)</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th class="col-filter">Email</th><th>Check</th></tr></thead>
+                <tbody>
+                  <tr class="row-pass"><td>Aarav Patel</td><td>aarav@acme<strong>.com</strong></td><td><span class="badge-pass">&#10003; Ends .com</span></td></tr>
+                  <tr class="row-pass"><td>Maya Lin</td><td>maya@acme<strong>.com</strong></td><td><span class="badge-pass">&#10003; Ends .com</span></td></tr>
+                  <tr class="row-fail"><td>Liam OConnor</td><td>liam@globex.co.uk</td><td><span class="badge-fail">&#10007; Ends .uk</span></td></tr>
+                  <tr class="row-fail"><td>Sofia Reyes</td><td>sofia@initech.io</td><td><span class="badge-fail">&#10007; Ends .io</span></td></tr>
+                  <tr class="row-fail"><td>Lukas Weber</td><td>lukas@umbrella.de</td><td><span class="badge-fail">&#10007; Ends .de</span></td></tr>
+                  <tr class="row-pass"><td>Priya Nair</td><td>priya@stark<strong>.com</strong></td><td><span class="badge-pass">&#10003; Ends .com</span></td></tr>
+                  <tr class="row-fail"><td>Noah Brooks</td><td><span class="badge-null">NULL</span></td><td><span class="badge-fail">&#10007; NULL fails</span></td></tr>
+                  <tr class="row-fail"><td>Elena Vance</td><td>elena@freelance.org</td><td><span class="badge-fail">&#10007; Ends .org</span></td></tr>
+                  <tr class="row-fail"><td>Oliver Grant</td><td>oliver@acme.eu</td><td><span class="badge-fail">&#10007; Ends .eu</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div style="align-self:center;font-weight:800;font-size:1.3rem;color:var(--text-muted);">&rarr;</div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">3 records</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Email</th></tr></thead>
+                <tbody>
+                  <tr><td>Aarav Patel</td><td>aarav@acme.com</td></tr>
+                  <tr><td>Maya Lin</td><td>maya@acme.com</td></tr>
+                  <tr><td>Priya Nair</td><td>priya@stark.com</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- LIKE CASE 3: CONTAINS -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">LIKE Case 3 of 4 &bull; Contains Anywhere ('%load%' / '%Lab%')</span>
+          <h3 class="demo-title">Find Opportunities Mentioning "Cloud" or "Lab" Anywhere Inside Name</h3>
+          <p class="demo-question">Wrapping with <code>%</code> on BOTH sides (<code>'%Lab%'</code>) finds the word at the start, middle, OR end!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Amount FROM Opportunity WHERE Name LIKE '%Lab%'">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Amount</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Name</span> <span class="q-op">LIKE</span> <span class="q-val">'%Lab%'</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">1 record returned</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Amount</th><th>Why It Matched</th></tr></thead>
+              <tbody><tr><td>Umbrella <strong>Lab</strong> Suite</td><td>310000</td><td>Left <code>%</code> = <code>'Umbrella '</code>, Right <code>%</code> = <code>' Suite'</code></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- LIKE CASE 4: SINGLE CHAR UNDERSCORE _ & ESCAPING -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge edge">LIKE Case 4 of 4 &bull; Exact Single-Character Wildcard (<code>_</code>) &amp; Escaping</span>
+          <h3 class="demo-title">Match 2-Letter Countries Starting With "U" (<code>'U_'</code>)</h3>
+          <p class="demo-question"><code>_</code> matches <strong>EXACTLY ONE</strong> character — so <code>'U_'</code> matches <code>'UK'</code> (2 chars) and REJECTS <code>'USA'</code> (3 chars)!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, BillingCountry FROM Account WHERE BillingCountry LIKE 'U_'">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">BillingCountry</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">BillingCountry</span> <span class="q-op">LIKE</span> <span class="q-val">'U_'</span></pre>
+        </div>
+        <div class="io-split">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Distinct Countries in Account</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th class="col-filter">BillingCountry</th><th>Length</th><th>Matches 'U_'?</th></tr></thead>
+                <tbody>
+                  <tr class="row-fail"><td>USA</td><td>3 chars</td><td><span class="badge-fail">&#10007; 2 chars after U (too long!)</span></td></tr>
+                  <tr class="row-pass"><td><strong>UK</strong></td><td>2 chars</td><td><span class="badge-pass">&#10003; U + 1 char ('K')</span></td></tr>
+                  <tr class="row-fail"><td>Germany</td><td>7 chars</td><td><span class="badge-fail">&#10007; Doesn't start with U</span></td></tr>
+                  <tr class="row-fail"><td>India</td><td>5 chars</td><td><span class="badge-fail">&#10007; Doesn't start with U</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div style="align-self:center;font-weight:800;font-size:1.3rem;color:var(--text-muted);">&rarr;</div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">2 records</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>BillingCountry</th></tr></thead>
+                <tbody>
+                  <tr><td>Globex Inc</td><td>UK</td></tr>
+                  <tr><td>Acme Europe</td><td>UK</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="demo-takeaway">
+          <strong>Escaping Literal Wildcards:</strong> Need to search for an actual percent sign like <code>"50% Off"</code> or an actual underscore like <code>"Q1_Plan"</code>? Put a backslash before it: <code>WHERE Name LIKE '%50\%%'</code> or <code>WHERE Name LIKE '%Q1\_Plan%'</code>!
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         8. IN & NOT IN — 4 CASES (2 EACH!)
+         ================================================================ -->
+    <h2 id="op-in-notin">8. List Membership: <code>IN</code> &amp; <code>NOT IN</code></h2>
+    <p>
+      Instead of repeating <code>Industry = 'Technology' OR Industry = 'Finance' OR Industry = 'Energy'</code>, use <code>IN ('Technology', 'Finance', 'Energy')</code>! It's cleaner, shorter, and much easier to verify.
+    </p>
+
+    <!-- IN CASE 1 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">IN Case 1 of 2 &bull; Multiple Text Choices</span>
+          <h3 class="demo-title">Accounts in Technology OR Finance</h3>
+          <p class="demo-question">Passes if the row's <code>Industry</code> appears ANYWHERE inside the parentheses list.</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Industry FROM Account WHERE Industry IN ('Technology', 'Finance')">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Industry</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Industry</span> <span class="q-op">IN</span> <span class="q-punct">(</span><span class="q-val">'Technology'</span><span class="q-punct">,</span> <span class="q-val">'Finance'</span><span class="q-punct">)</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT (Matched 3 Technology + 1 Finance)</span><span class="io-count-pill">4 records returned</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Industry</th></tr></thead>
+              <tbody>
+                <tr><td>Acme Corp</td><td>Technology</td></tr>
+                <tr><td>Globex Inc</td><td>Finance</td></tr>
+                <tr><td>Initech Labs</td><td>Technology</td></tr>
+                <tr><td>Acme Europe</td><td>Technology</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- IN CASE 2: IDS -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">IN Case 2 of 2 &bull; Fetching Specific Record IDs</span>
+          <h3 class="demo-title">Fetch Two Exact Accounts by Primary Key <code>Id</code></h3>
+          <p class="demo-question">This exact pattern (<code>WHERE Id IN (...)</code>) is the #1 pattern used in bulkified Salesforce Apex triggers!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Id, Name, Rating FROM Account WHERE Id IN ('001A01', '001A05')">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Rating</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Id</span> <span class="q-op">IN</span> <span class="q-punct">(</span><span class="q-val">'001A01'</span><span class="q-punct">,</span> <span class="q-val">'001A05'</span><span class="q-punct">)</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">2 records returned</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Id</th><th>Name</th><th>Rating</th></tr></thead>
+              <tbody>
+                <tr><td><span class="badge-pk">001A01</span></td><td>Acme Corp</td><td>Hot</td></tr>
+                <tr><td><span class="badge-pk">001A05</span></td><td>Stark Energy</td><td>Hot</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- NOT IN CASE 1 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">NOT IN Case 1 of 2 &bull; Finding Open Deals</span>
+          <h3 class="demo-title">Exclude Both Closed Stages to Show Only Active Pipeline</h3>
+          <p class="demo-question">Passes ONLY if <code>StageName</code> is NEITHER <code>'Closed Won'</code> NOR <code>'Closed Lost'</code>.</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, StageName, Amount FROM Opportunity WHERE StageName NOT IN ('Closed Won', 'Closed Lost')">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">StageName</span><span class="q-punct">,</span> <span class="q-fld">Amount</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">StageName</span> <span class="q-op">NOT IN</span> <span class="q-punct">(</span><span class="q-val">'Closed Won'</span><span class="q-punct">,</span> <span class="q-val">'Closed Lost'</span><span class="q-punct">)</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT (All 5 Closed deals dropped; 4 Open deals kept!)</span><span class="io-count-pill">4 records returned</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>StageName</th><th>Amount</th></tr></thead>
+              <tbody>
+                <tr><td>Acme AI Add-On</td><td>Negotiation</td><td>85000</td></tr>
+                <tr><td>Globex Renewal</td><td>Prospecting</td><td>180000</td></tr>
+                <tr><td>Stark Grid Platform</td><td>Negotiation</td><td>500000</td></tr>
+                <tr><td>Wayne Discovery Pilot</td><td>Prospecting</td><td><span class="badge-null">NULL</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- NOT IN CASE 2: NULL BEHAVIOR -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge gotcha">NOT IN Case 2 of 2 &bull; NULLs Pass NOT IN in SOQL!</span>
+          <h3 class="demo-title"><code>Rating NOT IN ('Hot', 'Warm')</code> Returns BOTH Cold AND NULL!</h3>
+          <p class="demo-question">Just like <code>!=</code>, SOQL's <code>NOT IN</code> lets <code>NULL</code> rows pass through.</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Rating FROM Account WHERE Rating NOT IN ('Hot', 'Warm')">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Rating</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Rating</span> <span class="q-op">NOT IN</span> <span class="q-punct">(</span><span class="q-val">'Hot'</span><span class="q-punct">,</span> <span class="q-val">'Warm'</span><span class="q-punct">)</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">2 records returned</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Rating</th><th>Why It Passed</th></tr></thead>
+              <tbody>
+                <tr><td>Umbrella Bio</td><td>Cold</td><td>'Cold' is not in ('Hot', 'Warm')</td></tr>
+                <tr class="row-warn"><td><strong>Wayne Retail</strong></td><td><span class="badge-null">NULL</span></td><td>NULL is not in ('Hot', 'Warm') &mdash; SOQL includes NULL!</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         9. INCLUDES & EXCLUDES (MULTI-SELECT PICKLISTS) — 4 CASES!
+         ================================================================ -->
+    <h2 id="op-includes-excludes">9. Multi-Select Picklists: <code>INCLUDES</code> &amp; <code>EXCLUDES</code></h2>
+    <p>
+      A <strong>Multi-Select Picklist</strong> (like <code>Contact.Skills__c</code>) lets a user check multiple tags on one record, stored inside one cell separated by semicolons: e.g. <code>'Apex;SOQL;LWC'</code>.
+      You CANNOT use <code>LIKE</code> on a multi-select picklist! Instead, Salesforce gives you <code>INCLUDES</code> and <code>EXCLUDES</code> with ONE super-important punctuation rule:
+    </p>
+    <div class="callout warn">
+      <div class="callout-title">Semicolon (<code>;</code>) = AND &nbsp;|&nbsp; Comma (<code>,</code>) = OR</div>
+      <p>
+        <code>INCLUDES ('Apex;SOQL')</code> &rarr; Must have <strong>BOTH</strong> Apex <strong>AND</strong> SOQL.<br>
+        <code>INCLUDES ('Apex', 'Flow')</code> &rarr; Must have <strong>EITHER</strong> Apex <strong>OR</strong> Flow (or both!).
+      </p>
+    </div>
+
+    <!-- INCLUDES CASE 1: SEMICOLON (AND) -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">INCLUDES Case 1 of 2 &bull; Semicolon = AND</span>
+          <h3 class="demo-title">Contacts Who Know BOTH Apex AND SOQL (<code>'Apex;SOQL'</code>)</h3>
+          <p class="demo-question">Notice <code>Priya Nair</code> (Apex;LWC) and <code>Maya Lin</code> (SOQL;Flow) FAIL because each only has ONE of the two!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Skills__c FROM Contact WHERE Skills__c INCLUDES ('Apex;SOQL')">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Skills__c</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Contact</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Skills__c</span> <span class="q-op">INCLUDES</span> <span class="q-punct">(</span><span class="q-val">'Apex;SOQL'</span><span class="q-punct">)</span></pre>
+        </div>
+        <div class="io-split">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Contact (9 active rows)</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th class="col-filter">Skills__c</th><th>Has BOTH Apex &amp; SOQL?</th></tr></thead>
+                <tbody>
+                  <tr class="row-pass"><td>Aarav Patel</td><td><strong>Apex;SOQL</strong>;LWC</td><td><span class="badge-pass">&#10003; Has both!</span></td></tr>
+                  <tr class="row-fail"><td>Maya Lin</td><td>SOQL;Flow</td><td><span class="badge-fail">&#10007; Missing Apex</span></td></tr>
+                  <tr class="row-fail"><td>Liam OConnor</td><td>Admin;Reports</td><td><span class="badge-fail">&#10007; Neither</span></td></tr>
+                  <tr class="row-pass"><td>Sofia Reyes</td><td><strong>Apex;SOQL</strong>;LWC;Flow</td><td><span class="badge-pass">&#10003; Has both!</span></td></tr>
+                  <tr class="row-fail"><td>Lukas Weber</td><td>Admin</td><td><span class="badge-fail">&#10007; Neither</span></td></tr>
+                  <tr class="row-fail"><td>Priya Nair</td><td>Apex;LWC</td><td><span class="badge-fail">&#10007; Missing SOQL</span></td></tr>
+                  <tr class="row-fail"><td>Noah Brooks</td><td>SOQL</td><td><span class="badge-fail">&#10007; Missing Apex</span></td></tr>
+                  <tr class="row-pass"><td>Elena Vance</td><td><strong>Apex;SOQL</strong></td><td><span class="badge-pass">&#10003; Has both!</span></td></tr>
+                  <tr class="row-fail"><td>Oliver Grant</td><td><span class="badge-null">NULL</span></td><td><span class="badge-fail">&#10007; Empty</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div style="align-self:center;font-weight:800;font-size:1.3rem;color:var(--text-muted);">&rarr;</div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">3 records</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Skills__c</th></tr></thead>
+                <tbody>
+                  <tr><td>Aarav Patel</td><td>Apex;SOQL;LWC</td></tr>
+                  <tr><td>Sofia Reyes</td><td>Apex;SOQL;LWC;Flow</td></tr>
+                  <tr><td>Elena Vance</td><td>Apex;SOQL</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- INCLUDES CASE 2: COMMA (OR) -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">INCLUDES Case 2 of 2 &bull; Comma = OR</span>
+          <h3 class="demo-title">Contacts Who Know EITHER Apex OR Flow (<code>'Apex', 'Flow'</code>)</h3>
+          <p class="demo-question">Compare the output size! Separating with a <strong>comma</strong> turns it into OR — now <strong>5</strong> contacts match!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Skills__c FROM Contact WHERE Skills__c INCLUDES ('Apex', 'Flow')">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Skills__c</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Contact</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Skills__c</span> <span class="q-op">INCLUDES</span> <span class="q-punct">(</span><span class="q-val">'Apex'</span><span class="q-punct">,</span> <span class="q-val">'Flow'</span><span class="q-punct">)</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT (Anyone with Apex OR Flow passes!)</span><span class="io-count-pill">5 records returned</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Skills__c</th><th>Why Matched</th></tr></thead>
+              <tbody>
+                <tr><td>Aarav Patel</td><td><strong>Apex</strong>;SOQL;LWC</td><td>Has Apex</td></tr>
+                <tr><td>Maya Lin</td><td>SOQL;<strong>Flow</strong></td><td>Has Flow</td></tr>
+                <tr><td>Sofia Reyes</td><td><strong>Apex</strong>;SOQL;LWC;<strong>Flow</strong></td><td>Has both</td></tr>
+                <tr><td>Priya Nair</td><td><strong>Apex</strong>;LWC</td><td>Has Apex</td></tr>
+                <tr><td>Elena Vance</td><td><strong>Apex</strong>;SOQL</td><td>Has Apex</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- EXCLUDES CASE 1: COMMA -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">EXCLUDES Case 1 of 2 &bull; Comma = Exclude EITHER</span>
+          <h3 class="demo-title">Contacts With NEITHER Apex NOR SOQL (<code>EXCLUDES ('Apex', 'SOQL')</code>)</h3>
+          <p class="demo-question">Drops anyone who has Apex OR SOQL. Notice <code>Oliver Grant (NULL)</code> survives!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Skills__c FROM Contact WHERE Skills__c EXCLUDES ('Apex', 'SOQL')">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Skills__c</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Contact</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Skills__c</span> <span class="q-op">EXCLUDES</span> <span class="q-punct">(</span><span class="q-val">'Apex'</span><span class="q-punct">,</span> <span class="q-val">'SOQL'</span><span class="q-punct">)</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT (Dropped all 6 devs who had Apex or SOQL)</span><span class="io-count-pill">3 records returned</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Skills__c</th></tr></thead>
+              <tbody>
+                <tr><td>Liam OConnor</td><td>Admin;Reports</td></tr>
+                <tr><td>Lukas Weber</td><td>Admin</td></tr>
+                <tr><td>Oliver Grant</td><td><span class="badge-null">NULL</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- EXCLUDES CASE 2: SEMICOLON -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge edge">EXCLUDES Case 2 of 2 &bull; Semicolon = Exclude Only If BOTH Present!</span>
+          <h3 class="demo-title"><code>EXCLUDES ('Apex;SOQL')</code> Keeps People Who Have Only One of Them!</h3>
+          <p class="demo-question">Only rejects records having BOTH Apex AND SOQL together — so Maya (SOQL only) and Priya (Apex only) PASS!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Skills__c FROM Contact WHERE Skills__c EXCLUDES ('Apex;SOQL')">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Skills__c</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Contact</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Skills__c</span> <span class="q-op">EXCLUDES</span> <span class="q-punct">(</span><span class="q-val">'Apex;SOQL'</span><span class="q-punct">)</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT (Only Aarav, Sofia, Elena were dropped!)</span><span class="io-count-pill">6 records returned</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Skills__c</th><th>Why Kept?</th></tr></thead>
+              <tbody>
+                <tr><td>Maya Lin</td><td>SOQL;Flow</td><td>Does NOT have both Apex &amp; SOQL</td></tr>
+                <tr><td>Liam OConnor</td><td>Admin;Reports</td><td>Has neither</td></tr>
+                <tr><td>Lukas Weber</td><td>Admin</td><td>Has neither</td></tr>
+                <tr><td>Priya Nair</td><td>Apex;LWC</td><td>Does NOT have both Apex &amp; SOQL</td></tr>
+                <tr><td>Noah Brooks</td><td>SOQL</td><td>Does NOT have both Apex &amp; SOQL</td></tr>
+                <tr><td>Oliver Grant</td><td><span class="badge-null">NULL</span></td><td>Has neither</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         10. LOGICAL OPERATORS: AND, OR, NOT & PARENTHESES PRECEDENCE!
+         ================================================================ -->
+    <h2 id="op-logical">10. Combining Conditions: <code>AND</code>, <code>OR</code>, <code>NOT</code> &amp; Parentheses Precedence</h2>
+
+    <!-- AND DEMO -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Logical Case 1 of 4 &bull; AND (Both Must Be True)</span>
+          <h3 class="demo-title">Technology Accounts Located Specifically in the USA</h3>
+          <p class="demo-question"><code>Acme Europe</code> is Technology (TRUE), but in UK (FALSE) &rarr; TRUE AND FALSE = <strong>FALSE</strong>!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Industry, BillingCountry FROM Account WHERE Industry = 'Technology' AND BillingCountry = 'USA'">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Industry</span><span class="q-punct">,</span> <span class="q-fld">BillingCountry</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Industry</span> <span class="q-op">=</span> <span class="q-val">'Technology'</span>
+  <span class="q-op">AND</span> <span class="q-fld">BillingCountry</span> <span class="q-op">=</span> <span class="q-val">'USA'</span></pre>
+        </div>
+        <div class="io-split">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Tech &amp; USA Rows Evaluated</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Industry='Tech'?</th><th>Country='USA'?</th><th>AND Result</th></tr></thead>
+                <tbody>
+                  <tr class="row-pass"><td>Acme Corp</td><td>TRUE</td><td>TRUE</td><td><span class="badge-pass">&#10003; TRUE</span></td></tr>
+                  <tr class="row-pass"><td>Initech Labs</td><td>TRUE</td><td>TRUE</td><td><span class="badge-pass">&#10003; TRUE</span></td></tr>
+                  <tr class="row-fail"><td>Acme Europe</td><td>TRUE</td><td>FALSE (UK)</td><td><span class="badge-fail">&#10007; FALSE</span></td></tr>
+                  <tr class="row-fail"><td>Stark Energy</td><td>FALSE</td><td>TRUE</td><td><span class="badge-fail">&#10007; FALSE</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div style="align-self:center;font-weight:800;font-size:1.3rem;color:var(--text-muted);">&rarr;</div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">2 records</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Industry</th><th>BillingCountry</th></tr></thead>
+                <tbody>
+                  <tr><td>Acme Corp</td><td>Technology</td><td>USA</td></tr>
+                  <tr><td>Initech Labs</td><td>Technology</td><td>USA</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- OR DEMO -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Logical Case 2 of 4 &bull; OR (Either Side Can Be True)</span>
+          <h3 class="demo-title">Accounts That Are Hot OR Located in Germany</h3>
+          <p class="demo-question"><code>Umbrella Bio</code> is Cold, yet still passes because its country is Germany!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Rating, BillingCountry FROM Account WHERE Rating = 'Hot' OR BillingCountry = 'Germany'">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Rating</span><span class="q-punct">,</span> <span class="q-fld">BillingCountry</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Rating</span> <span class="q-op">=</span> <span class="q-val">'Hot'</span>
+   <span class="q-op">OR</span> <span class="q-fld">BillingCountry</span> <span class="q-op">=</span> <span class="q-val">'Germany'</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT (3 Hot + 1 Germany = 4 records!)</span><span class="io-count-pill">4 records returned</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Rating</th><th>BillingCountry</th><th>Matched Because</th></tr></thead>
+              <tbody>
+                <tr><td>Acme Corp</td><td>Hot</td><td>USA</td><td>Left side TRUE</td></tr>
+                <tr><td>Initech Labs</td><td>Hot</td><td>USA</td><td>Left side TRUE</td></tr>
+                <tr><td>Umbrella Bio</td><td>Cold</td><td>Germany</td><td>Right side TRUE</td></tr>
+                <tr><td>Stark Energy</td><td>Hot</td><td>USA</td><td>Left side TRUE</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- PARENTHESES PRECEDENCE BATTLE! -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge gotcha">Logical Case 3 of 4 &bull; THE PARENTHESES PRECEDENCE TRAP!</span>
+          <h3 class="demo-title"><code>AND</code> Always Runs BEFORE <code>OR</code>! (Side-by-Side Proof)</h3>
+          <p class="demo-question">Goal: "Tech OR Finance companies, <strong>and ONLY in the UK</strong>." Look what happens if you forget parentheses!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="grid-2">
+          <div class="io-panel error">
+            <div class="io-panel-head"><span>WITHOUT Parentheses (BUG! Returns 4 rows!)</span></div>
+            <div class="query-box" data-query="SELECT Name, Industry, BillingCountry FROM Account WHERE Industry = 'Technology' OR Industry = 'Finance' AND BillingCountry = 'UK'" style="margin:0;border-radius:0;border:none;">
+              <div class="query-box-bar"><span class="query-box-label">Evaluated as: Tech OR (Finance AND UK)</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Industry</span><span class="q-punct">,</span> <span class="q-fld">BillingCountry</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Industry</span> <span class="q-op">=</span> <span class="q-val">'Technology'</span>
+   <span class="q-op">OR</span> <span class="q-fld">Industry</span> <span class="q-op">=</span> <span class="q-val">'Finance'</span>
+  <span class="q-op">AND</span> <span class="q-fld">BillingCountry</span> <span class="q-op">=</span> <span class="q-val">'UK'</span></pre>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Industry</th><th>Country</th></tr></thead>
+                <tbody>
+                  <tr class="row-warn"><td>Acme Corp</td><td>Technology</td><td><strong>USA (LEAKED!)</strong></td></tr>
+                  <tr><td>Globex Inc</td><td>Finance</td><td>UK</td></tr>
+                  <tr class="row-warn"><td>Initech Labs</td><td>Technology</td><td><strong>USA (LEAKED!)</strong></td></tr>
+                  <tr><td>Acme Europe</td><td>Technology</td><td>UK</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>WITH Parentheses (CORRECT! Returns 2 UK rows!)</span></div>
+            <div class="query-box" data-query="SELECT Name, Industry, BillingCountry FROM Account WHERE (Industry = 'Technology' OR Industry = 'Finance') AND BillingCountry = 'UK'" style="margin:0;border-radius:0;border:none;">
+              <div class="query-box-bar"><span class="query-box-label">Evaluated as: (Tech OR Finance) AND UK</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Industry</span><span class="q-punct">,</span> <span class="q-fld">BillingCountry</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-punct">(</span><span class="q-fld">Industry</span> <span class="q-op">=</span> <span class="q-val">'Technology'</span>
+    <span class="q-op">OR</span> <span class="q-fld">Industry</span> <span class="q-op">=</span> <span class="q-val">'Finance'</span><span class="q-punct">)</span>
+  <span class="q-op">AND</span> <span class="q-fld">BillingCountry</span> <span class="q-op">=</span> <span class="q-val">'UK'</span></pre>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Industry</th><th>Country</th></tr></thead>
+                <tbody>
+                  <tr><td>Globex Inc</td><td>Finance</td><td>UK</td></tr>
+                  <tr><td>Acme Europe</td><td>Technology</td><td>UK</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="demo-takeaway danger">
+          <strong>Golden Rule:</strong> Whenever you mix <code>AND</code> and <code>OR</code> in the same <code>WHERE</code> clause, <strong>ALWAYS wrap the <code>OR</code> group in parentheses <code>(...)</code></strong>! Think of <code>AND</code> like multiplication (&times;) and <code>OR</code> like addition (+).
+        </div>
+      </div>
+    </article>
+
+    <!-- NOT DEMO -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Logical Case 4 of 4 &bull; NOT (Inverting a Condition)</span>
+          <h3 class="demo-title">Invert an Entire Expression With <code>NOT (...)</code></h3>
+          <p class="demo-question">Plain-English question: "Find every Account that is NOT in the USA and NOT in Technology."</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Industry, BillingCountry FROM Account WHERE NOT (Industry = 'Technology' OR BillingCountry = 'USA')">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Industry</span><span class="q-punct">,</span> <span class="q-fld">BillingCountry</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-op">NOT</span> <span class="q-punct">(</span><span class="q-fld">Industry</span> <span class="q-op">=</span> <span class="q-val">'Technology'</span> <span class="q-op">OR</span> <span class="q-fld">BillingCountry</span> <span class="q-op">=</span> <span class="q-val">'USA'</span><span class="q-punct">)</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">3 records returned</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Industry</th><th>BillingCountry</th></tr></thead>
+              <tbody>
+                <tr><td>Globex Inc</td><td>Finance</td><td>UK</td></tr>
+                <tr><td>Umbrella Bio</td><td>Healthcare</td><td>Germany</td></tr>
+                <tr><td>Wayne Retail</td><td>Retail</td><td>India</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         11. NULL HANDLING (= null, != null) — 2 CASES!
+         ================================================================ -->
+    <h2 id="op-null">11. Checking Blank Cells: <code>= null</code> &amp; <code>!= null</code></h2>
+    <p>
+      Remember: in standard SQL you write <code>IS NULL</code> and <code>IS NOT NULL</code>.
+      <strong>In SOQL, <code>IS NULL</code> is a SYNTAX ERROR!</strong> Always write <code>= null</code> and <code>!= null</code> (unquoted!).
+    </p>
+
+    <!-- NULL CASE 1 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">NULL Case 1 of 2 &bull; Finding Orphan Records (<code>= null</code>)</span>
+          <h3 class="demo-title">Find Contacts Not Linked to Any Account (<code>AccountId = null</code>)</h3>
+          <p class="demo-question">Data-cleanup classic: discover orphan Contacts whose Foreign Key is empty!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Email, AccountId FROM Contact WHERE AccountId = null">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Email</span><span class="q-punct">,</span> <span class="q-fld">AccountId</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Contact</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">AccountId</span> <span class="q-op">=</span> <span class="q-val">null</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">1 record returned</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Email</th><th>AccountId</th></tr></thead>
+              <tbody>
+                <tr><td>Elena Vance</td><td>elena@freelance.org</td><td><span class="badge-null">NULL</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- NULL CASE 2 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">NULL Case 2 of 2 &bull; Requiring a Non-Empty Field (<code>!= null</code>)</span>
+          <h3 class="demo-title">Find Contacts Who Actually Have an Email Address</h3>
+          <p class="demo-question">Filters out <strong>Noah Brooks</strong> (whose Email is <code>NULL</code>) so your email campaign won't crash!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Email FROM Contact WHERE Email != null">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Email</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Contact</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Email</span> <span class="q-op">!=</span> <span class="q-val">null</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT (8 of 9 Contacts — Noah Brooks excluded!)</span><span class="io-count-pill">8 records returned</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Email</th></tr></thead>
+              <tbody>
+                <tr><td>Aarav Patel</td><td>aarav@acme.com</td></tr>
+                <tr><td>Maya Lin</td><td>maya@acme.com</td></tr>
+                <tr><td>Liam OConnor</td><td>liam@globex.co.uk</td></tr>
+                <tr><td>Sofia Reyes</td><td>sofia@initech.io</td></tr>
+                <tr><td>Lukas Weber</td><td>lukas@umbrella.de</td></tr>
+                <tr><td>Priya Nair</td><td>priya@stark.com</td></tr>
+                <tr><td>Elena Vance</td><td>elena@freelance.org</td></tr>
+                <tr><td>Oliver Grant</td><td>oliver@acme.eu</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="demo-takeaway">
+          <strong>Bonus Tip:</strong> In Salesforce, an empty string <code>''</code> in a text field is treated identically to <code>null</code>! Both <code>Email = null</code> and <code>Email = ''</code> work for text fields, while <code>= null</code> works on EVERY field type (numbers, dates, lookups, picklists).
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script src="js/soql-engine.js"></script>
+  <script src="js/search-index.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

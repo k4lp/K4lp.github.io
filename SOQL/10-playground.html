@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive Visual SOQL Playground — SOQL Visual Mastery</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="10-playground.html">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" class="page-content">
+    <section class="chapter-hero">
+      <div class="hero-eyebrow">Interactive Lab &bull; Live Visual SOQL Engine</div>
+      <h1>Interactive Visual SOQL Playground</h1>
+      <p class="hero-lead">
+        Type any SOQL query below (or pick from <strong>31 guided presets</strong>) to run it live against <strong>NovaTech CRM</strong> (Reference <code>TODAY = 2026-06-15</code>).
+        Watch the <strong>Word-by-Word Breakdown</strong>, inspect the <strong>Row-by-Row WHERE Trace</strong> (<span class="badge-pass">&#10003; PASS</span> / <span class="badge-fail">&#10007; FAIL</span>),
+        see <strong>GROUP BY Buckets</strong>, and view the exact <strong>Final Output</strong>!
+      </p>
+      <div class="hero-meta-row">
+        <button type="button" class="topbar-btn db-btn" data-open-db="Account" style="height:36px;">Peek at All 10 Tables (Sample DB)</button>
+        <span class="meta-pill">Shortcut: Ctrl + Enter to Run</span>
+      </div>
+    </section>
+
+    <div class="playground-shell">
+      <!-- Left Preset Library -->
+      <aside class="preset-sidebar" aria-label="Preset SOQL Queries">
+        <div style="font-weight:800;font-size:0.88rem;margin-bottom:0.4rem;">Guided Query Presets</div>
+        <div style="font-size:0.76rem;color:var(--text-muted);margin-bottom:0.5rem;">Click any example to load and visualize immediately.</div>
+        <div id="preset-list"></div>
+      </aside>
+
+      <!-- Right Editor & Live Visual Results -->
+      <div>
+        <div class="concept-card" style="padding:1rem 1.1rem;margin-bottom:1rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.55rem;">
+            <label for="soql-input" style="font-weight:800;font-size:0.88rem;">SOQL Query Editor</label>
+            <div style="display:flex;gap:0.45rem;">
+              <button type="button" class="topbar-btn" id="clear-query-btn" style="height:32px;font-size:0.78rem;">Clear</button>
+              <button type="button" class="complete-btn" id="run-query-btn" style="padding:0.35rem 0.95rem;font-size:0.83rem;">&#9654; Run &amp; Visualize</button>
+            </div>
+          </div>
+          <textarea id="soql-input" class="soql-editor-textarea" spellcheck="false" aria-label="SOQL query input">SELECT Name, Industry, AnnualRevenue, Rating
+FROM Account
+WHERE Industry = 'Technology'
+ORDER BY AnnualRevenue DESC</textarea>
+          <div id="pg-error" class="callout danger" style="display:none;margin-top:0.75rem;margin-bottom:0;"></div>
+        </div>
+
+        <!-- Step View Tabs -->
+        <div class="step-tabs" id="pg-tabs" role="tablist">
+          <button type="button" class="step-tab active" data-tab="output">1. Final Output Table</button>
+          <button type="button" class="step-tab" data-tab="trace">2. Step-by-Step Visual Trace</button>
+          <button type="button" class="step-tab" data-tab="words">3. Word-by-Word Breakdown</button>
+          <button type="button" class="step-tab" data-tab="json">4. Raw JSON / Apex View</button>
+        </div>
+
+        <!-- Dynamic Stage Output -->
+        <div id="pg-stage"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script src="js/soql-engine.js"></script>
+  <script src="js/search-index.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var PRESETS = [
+        { group: 'Ch 2: Basics', label: 'Select 3 columns from Account', q: "SELECT Id, Name, Industry FROM Account" },
+        { group: 'Ch 2: Basics', label: 'Custom Object Project__c', q: "SELECT Name, Budget__c, Status__c, Start_Date__c FROM Project__c" },
+        { group: 'Ch 3: WHERE & Operators', label: '= Exact match (Technology)', q: "SELECT Name, Industry, AnnualRevenue FROM Account WHERE Industry = 'Technology'" },
+        { group: 'Ch 3: WHERE & Operators', label: '!= NULL Trap (Rating != Hot)', q: "SELECT Name, Rating FROM Account WHERE Rating != 'Hot'" },
+        { group: 'Ch 3: WHERE & Operators', label: '< Numeric & NULL excluded', q: "SELECT Name, AnnualRevenue FROM Account WHERE AnnualRevenue < 2200000" },
+        { group: 'Ch 3: WHERE & Operators', label: '<= Exact boundary (<= 160)', q: "SELECT Name, NumberOfEmployees FROM Account WHERE NumberOfEmployees <= 160" },
+        { group: 'Ch 3: WHERE & Operators', label: 'LIKE Starts with (Acme%)', q: "SELECT Name, BillingCountry FROM Account WHERE Name LIKE 'Acme%'" },
+        { group: 'Ch 3: WHERE & Operators', label: 'LIKE Single char (U_ -> UK)', q: "SELECT Name, BillingCountry FROM Account WHERE BillingCountry LIKE 'U_'" },
+        { group: 'Ch 3: WHERE & Operators', label: 'IN list (Tech or Finance)', q: "SELECT Name, Industry FROM Account WHERE Industry IN ('Technology', 'Finance')" },
+        { group: 'Ch 3: WHERE & Operators', label: 'NOT IN (Open Deals)', q: "SELECT Name, StageName, Amount FROM Opportunity WHERE StageName NOT IN ('Closed Won', 'Closed Lost')" },
+        { group: 'Ch 3: WHERE & Operators', label: 'INCLUDES Semicolon (AND)', q: "SELECT Name, Skills__c FROM Contact WHERE Skills__c INCLUDES ('Apex;SOQL')" },
+        { group: 'Ch 3: WHERE & Operators', label: 'INCLUDES Comma (OR)', q: "SELECT Name, Skills__c FROM Contact WHERE Skills__c INCLUDES ('Apex', 'Flow')" },
+        { group: 'Ch 3: WHERE & Operators', label: 'EXCLUDES Semicolon vs Comma', q: "SELECT Name, Skills__c FROM Contact WHERE Skills__c EXCLUDES ('Apex;SOQL')" },
+        { group: 'Ch 3: WHERE & Operators', label: 'Parentheses (A OR B) AND C', q: "SELECT Name, Industry, BillingCountry FROM Account WHERE (Industry = 'Technology' OR Industry = 'Finance') AND BillingCountry = 'UK'" },
+        { group: 'Ch 3: WHERE & Operators', label: 'Orphan Contacts (AccountId = null)', q: "SELECT Name, Email, AccountId FROM Contact WHERE AccountId = null" },
+        { group: 'Ch 4: Sort & Slice', label: 'ORDER BY DESC NULLS LAST LIMIT 3', q: "SELECT Name, AnnualRevenue FROM Account ORDER BY AnnualRevenue DESC NULLS LAST LIMIT 3" },
+        { group: 'Ch 4: Sort & Slice', label: 'Pagination Page 2 (LIMIT 3 OFFSET 3)', q: "SELECT Name, Industry FROM Account ORDER BY Name ASC LIMIT 3 OFFSET 3" },
+        { group: 'Ch 4: Sort & Slice', label: 'ALL ROWS (Show Recycle Bin!)', q: "SELECT Id, Name, IsDeleted FROM Account ALL ROWS" },
+        { group: 'Ch 5: Relationships', label: 'Child -> Parent (Contact -> Account)', q: "SELECT Name, Title, Account.Name, Account.Industry FROM Contact" },
+        { group: 'Ch 5: Relationships', label: 'Custom Child -> Parent (Account__r)', q: "SELECT Name, Account__c, Account__r.Name, Account__r.Rating FROM Project__c" },
+        { group: 'Ch 5: Relationships', label: '4-Level Hop (Case -> HQ Owner!)', q: "SELECT CaseNumber, Contact.Name, Contact.Account.Name, Contact.Account.Parent.Name, Contact.Account.Parent.Owner.Name FROM Case WHERE CaseNumber = '00001003'" },
+        { group: 'Ch 5: Relationships', label: 'Parent -> Child Subquery (Contacts)', q: "SELECT Name, (SELECT Name, Email FROM Contacts) FROM Account" },
+        { group: 'Ch 5: Relationships', label: 'Custom Child Subquery (Milestones__r)', q: "SELECT Name, Status__c, (SELECT Name, Hours__c, Is_Completed__c FROM Milestones__r) FROM Project__c" },
+        { group: 'Ch 6: Aggregates', label: 'GROUP BY StageName (COUNT, SUM, AVG)', q: "SELECT StageName, COUNT(Id) deals, SUM(Amount) total, AVG(Amount) avgAmt FROM Opportunity GROUP BY StageName" },
+        { group: 'Ch 6: Aggregates', label: 'GROUP BY + HAVING SUM > 200K', q: "SELECT StageName, COUNT(Id) deals, SUM(Amount) total FROM Opportunity GROUP BY StageName HAVING SUM(Amount) > 200000" },
+        { group: 'Ch 7: Dates & Functions', label: 'Date Literal: THIS_MONTH', q: "SELECT Name, CloseDate, Amount FROM Opportunity WHERE CloseDate = THIS_MONTH ORDER BY CloseDate ASC" },
+        { group: 'Ch 7: Dates & Functions', label: 'Date Function: CALENDAR_YEAR', q: "SELECT CALENDAR_YEAR(CloseDate) yr, COUNT(Id) deals, SUM(Amount) total FROM Opportunity GROUP BY CALENDAR_YEAR(CloseDate)" },
+        { group: 'Ch 8: Advanced', label: 'Semi-Join (Accounts w/ Won Deals)', q: "SELECT Id, Name, Industry FROM Account WHERE Id IN (SELECT AccountId FROM Opportunity WHERE StageName = 'Closed Won')" },
+        { group: 'Ch 8: Advanced', label: 'Anti-Join (Accounts w/ 0 Contacts)', q: "SELECT Id, Name FROM Account WHERE Id NOT IN (SELECT AccountId FROM Contact WHERE AccountId != null)" },
+        { group: 'Ch 8: Advanced', label: 'Polymorphic TYPEOF What (Task)', q: "SELECT Subject, What.Type, TYPEOF What WHEN Account THEN Name, Industry WHEN Opportunity THEN Name, Amount ELSE Name END FROM Task" },
+        { group: 'Ch 8: Advanced', label: 'FIELDS(CUSTOM) on Project__c', q: "SELECT FIELDS(CUSTOM) FROM Project__c LIMIT 4" }
+      ];
+
+      var inputEl = document.getElementById('soql-input');
+      var errEl = document.getElementById('pg-error');
+      var stageEl = document.getElementById('pg-stage');
+      var presetListEl = document.getElementById('preset-list');
+      var activeTab = 'output';
+      var lastResult = null;
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function renderCell(val) {
+        if (val === null || val === undefined) return '<span class="badge-null">NULL</span>';
+        if (typeof val === 'object' && val.__isSubqueryResult) {
+          if (!val.records.length) return '<span class="nested-child-empty">[ ] 0 ' + esc(val.relation) + '</span>';
+          var items = val.records.map(function (r) {
+            var kv = Object.keys(r).map(function (k) { return k + ': ' + (r[k] === null ? 'NULL' : r[k]); }).join(' &bull; ');
+            return '<div class="nested-child-item">' + esc(kv) + '</div>';
+          }).join('');
+          return '<div class="nested-child-box"><div class="nested-child-title">' + esc(val.relation) + ' (' + val.records.length + ')</div>' + items + '</div>';
+        }
+        if (typeof val === 'boolean') return '<code>' + String(val) + '</code>';
+        return esc(val);
+      }
+
+      function renderPresets() {
+        var html = '';
+        var lastGroup = '';
+        for (var i = 0; i < PRESETS.length; i++) {
+          var p = PRESETS[i];
+          if (p.group !== lastGroup) {
+            html += '<div class="preset-group-title">' + esc(p.group) + '</div>';
+            lastGroup = p.group;
+          }
+          html += '<button type="button" class="preset-btn" data-idx="' + i + '">' + esc(p.label) + '</button>';
+        }
+        presetListEl.innerHTML = html;
+      }
+
+      function renderStage() {
+        if (!lastResult) return;
+
+        if (activeTab === 'output') {
+          var cols = lastResult.columns;
+          var rows = lastResult.rows;
+          if (!rows.length) {
+            stageEl.innerHTML = '<div class="io-panel output"><div class="io-panel-head"><span>OUTPUT: ' + esc(lastResult.objectName) + '</span><span class="io-count-pill">0 records returned</span></div><div class="empty-result">Empty Result Set [ ] &mdash; 0 rows matched your query criteria.</div></div>';
+            return;
+          }
+          var th = cols.map(function (c) { return '<th>' + esc(c) + '</th>'; }).join('');
+          var tb = rows.map(function (r) {
+            return '<tr>' + cols.map(function (c) { return '<td>' + renderCell(r[c]) + '</td>'; }).join('') + '</tr>';
+          }).join('');
+          stageEl.innerHTML = '<div class="io-panel output"><div class="io-panel-head"><span>OUTPUT: ' + esc(lastResult.objectName) + '</span><span class="io-count-pill">' + rows.length + ' record(s) returned</span></div><div class="table-wrap"><table class="data-table"><thead><tr>' + th + '</tr></thead><tbody>' + tb + '</tbody></table></div></div>';
+        }
+        else if (activeTab === 'trace') {
+          var parts = [];
+          for (var i = 0; i < lastResult.trace.length; i++) {
+            var st = lastResult.trace[i];
+            var body = '';
+            if (st.step === 'WHERE' && st.evaluations) {
+              var evRows = st.evaluations.map(function (ev) {
+                var r = ev.record;
+                var label = r.Name || r.Subject || r.CaseNumber || r.Id;
+                return '<tr class="' + (ev.pass ? 'row-pass' : 'row-fail') + '"><td><span class="badge-pk">' + esc(r.Id) + '</span></td><td>' + esc(label) + '</td><td>' + (ev.pass ? '<span class="badge-pass">&#10003; PASS</span>' : '<span class="badge-fail">&#10007; FAIL</span>') + '</td><td class="wrap-cell" style="font-family:var(--font-mono);font-size:0.76rem;">' + esc(ev.reason) + '</td></tr>';
+              }).join('');
+              body = '<div class="table-wrap"><table class="data-table"><thead><tr><th>Id</th><th>Record</th><th>Verdict</th><th>Evaluation Reason</th></tr></thead><tbody>' + evRows + '</tbody></table></div>';
+            } else if (st.step === 'GROUP_BY' && st.buckets) {
+              var cards = st.buckets.map(function (b) {
+                var summaryText = Object.keys(b.summary).map(function (k) { return k + '=' + (b.summary[k] === null ? 'NULL' : b.summary[k]); }).join(' | ');
+                return '<div class="bucket-card ' + (b.pass ? 'pass-bucket' : 'fail-bucket') + '"><div class="bucket-head">' + esc(b.key) + ' (' + b.count + ' rows)</div><div class="bucket-summary">' + (b.pass ? '&#10003; ' : '&#10007; ') + esc(summaryText) + '</div></div>';
+              }).join('');
+              body = '<div style="padding:0.75rem;"><div class="bucket-grid">' + cards + '</div></div>';
+            }
+            parts.push('<div class="io-panel" style="margin-bottom:0.85rem;"><div class="io-panel-head"><span>' + esc(st.title) + '</span><span class="io-count-pill">' + esc(st.summary) + '</span></div>' + body + '</div>');
+          }
+          stageEl.innerHTML = parts.join('');
+        }
+        else if (activeTab === 'words') {
+          var cards = lastResult.tokens.map(function (t) {
+            return '<div class="word-item"><div class="word-item-top"><span class="tok ' + esc(t.cls) + '">' + esc(t.raw) + '</span><span class="word-role">' + esc(t.role) + '</span></div><div class="word-meaning">' + esc(t.meaning) + '</div></div>';
+          }).join('');
+          stageEl.innerHTML = '<div class="word-breakdown" style="margin-top:0;"><div class="word-breakdown-title">Automatic Every-Word Breakdown (' + lastResult.tokens.length + ' tokens)</div><div class="word-list">' + cards + '</div></div>';
+        }
+        else if (activeTab === 'json') {
+          stageEl.innerHTML = '<div class="query-box" data-playground="false" style="margin-top:0;"><div class="query-box-bar"><span class="query-box-label">JSON / REST API Representation</span></div><pre class="query-pre">' + esc(JSON.stringify({ totalSize: lastResult.rows.length, done: true, records: lastResult.rows }, null, 2)) + '</pre></div>';
+        }
+      }
+
+      function execute() {
+        errEl.style.display = 'none';
+        try {
+          lastResult = window.SOQLEngine.run(inputEl.value);
+          renderStage();
+        } catch (err) {
+          lastResult = null;
+          errEl.innerHTML = '<div class="callout-title">SOQL Parse / Execution Error</div><p>' + esc(err.message) + '</p>';
+          errEl.style.display = 'block';
+          stageEl.innerHTML = '';
+        }
+      }
+
+      renderPresets();
+
+      presetListEl.addEventListener('click', function (e) {
+        var btn = e.target.closest('.preset-btn');
+        if (!btn) return;
+        var idx = parseInt(btn.getAttribute('data-idx'), 10);
+        inputEl.value = PRESETS[idx].q;
+        var all = presetListEl.querySelectorAll('.preset-btn');
+        for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
+        btn.classList.add('active');
+        execute();
+      });
+
+      document.getElementById('pg-tabs').addEventListener('click', function (e) {
+        var tab = e.target.closest('.step-tab');
+        if (!tab) return;
+        activeTab = tab.getAttribute('data-tab');
+        var all = document.querySelectorAll('#pg-tabs .step-tab');
+        for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
+        tab.classList.add('active');
+        renderStage();
+      });
+
+      document.getElementById('run-query-btn').addEventListener('click', execute);
+      document.getElementById('clear-query-btn').addEventListener('click', function () {
+        inputEl.value = '';
+        inputEl.focus();
+      });
+      inputEl.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          execute();
+        }
+      });
+
+      // Check ?q= query parameter from "Run Live" links across chapters!
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var passedQ = params.get('q');
+        if (passedQ) {
+          inputEl.value = passedQ;
+        }
+      } catch (e) { /* ignore */ }
+
+      execute();
+    })();
+  </script>
+</body>
+</html>

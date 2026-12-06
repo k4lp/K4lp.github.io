@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 2: SELECT, FROM &amp; Execution Order — SOQL Visual Mastery</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="02-select-and-from.html">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" class="page-content">
+    <section class="chapter-hero">
+      <div class="hero-eyebrow">Chapter 02 &bull; Core Query Anatomy</div>
+      <h1>SELECT, FROM &amp; How Salesforce Actually Executes a Query</h1>
+      <p class="hero-lead">
+        Every SOQL query in existence starts with two mandatory words: <span class="tok tok-kw">SELECT</span> (which columns to grab) and <span class="tok tok-kw">FROM</span> (which table to grab them from).
+        Here you will dissect your first real queries <strong>word-by-word</strong>, see exact Input &rarr; Output tables, and learn the single most important secret in databases: <strong>Write Order vs Execution Order</strong>.
+      </p>
+      <div class="hero-meta-row">
+        <span class="meta-pill">6 Full Input &rarr; Output Demos</span>
+        <span class="meta-pill">Word-by-Word Token Anatomy</span>
+        <span class="meta-pill">Execution Pipeline Visual</span>
+      </div>
+    </section>
+
+    <div class="jump-strip">
+      <span class="jump-strip-label">Jump to:</span>
+      <a class="jump-pill" href="#basic-anatomy">1. Basic SELECT &amp; FROM (2 Cases)</a>
+      <a class="jump-pill" href="#execution-order">2. Write Order vs Execution Order</a>
+      <a class="jump-pill" href="#no-select-star">3. No SELECT * &amp; Auto-Id Rule (2 Cases)</a>
+      <a class="jump-pill" href="#aliases-formatting">4. System Fields, Aliases &amp; Rules (2 Cases)</a>
+    </div>
+
+    <div class="token-legend">
+      <span class="token-legend-title">Color Key:</span>
+      <span class="tok tok-kw">Keyword</span>
+      <span class="tok tok-fld">Field (Column)</span>
+      <span class="tok tok-obj">Object (Table)</span>
+      <span class="tok tok-punct">Punctuation</span>
+    </div>
+
+    <!-- ================================================================
+         SECTION 1: BASIC SELECT & FROM
+         ================================================================ -->
+    <h2 id="basic-anatomy">1. Your First SOQL Queries — SELECT &amp; FROM</h2>
+
+    <div class="syntax-ref">
+      <div class="syntax-ref-title">Quick Reference Syntax</div>
+      <pre>SELECT Field1, Field2, Field3
+FROM ObjectApiName</pre>
+    </div>
+
+    <p>
+      Think of <span class="tok tok-kw">SELECT</span> as picking which vertical <strong>columns</strong> you want to copy onto your report, and <span class="tok tok-kw">FROM</span> as picking which <strong>table (object)</strong> to pull rows from.
+      If you don't add a <code>WHERE</code> filter yet, Salesforce returns <strong>every active (non-deleted) row</strong> in that object!
+    </p>
+
+    <!-- DEMO 1A -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Case 1 of 2 &bull; Standard Object</span>
+          <h3 class="demo-title">Pick 3 Specific Columns from Account</h3>
+          <p class="demo-question">Plain-English question: "Show me the Id, Name, and Industry for every active company in Account."</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Id, Name, Industry FROM Account">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Industry</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span></pre>
+        </div>
+
+        <div class="word-breakdown">
+          <div class="word-breakdown-title">Every Single Word &amp; Symbol Explained</div>
+          <div class="word-list">
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-kw">SELECT</span><span class="word-role">Clause Keyword</span></div><div class="word-meaning">Required opening keyword. Tells Salesforce: "Fetch the following columns."</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fld">Id</span><span class="word-role">Standard Field</span></div><div class="word-meaning">Requests each company's unique Primary Key ID column.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-punct">,</span><span class="word-role">Comma Separator</span></div><div class="word-meaning">Separates one column name from the next. <strong>Never put a trailing comma</strong> before <code>FROM</code>!</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fld">Name</span><span class="word-role">Standard Field</span></div><div class="word-meaning">Requests the company Name column.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fld">Industry</span><span class="word-role">Standard Field</span></div><div class="word-meaning">Requests the Industry picklist column.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-kw">FROM</span><span class="word-role">Clause Keyword</span></div><div class="word-meaning">Tells Salesforce which table (object) holds those columns.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-obj">Account</span><span class="word-role">Standard Object</span></div><div class="word-meaning">The exact API Name of the Account table (singular, never <code>Accounts</code>!).</div></div>
+          </div>
+        </div>
+
+        <div class="io-flow">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Account Table (Teal Columns = Selected, Dimmed Columns = Ignored)</span><span class="io-count-pill">9 stored (1 deleted)</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="col-selected">Id</th>
+                    <th class="col-selected">Name</th>
+                    <th class="col-selected">Industry</th>
+                    <th class="col-dim">AnnualRevenue</th>
+                    <th class="col-dim">Rating</th>
+                    <th class="col-dim">IsDeleted</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-pass"><td><span class="badge-pk">001A01</span></td><td class="cell-hi">Acme Corp</td><td class="cell-hi">Technology</td><td class="cell-dim">5000000</td><td class="cell-dim">Hot</td><td class="cell-dim">false</td></tr>
+                  <tr class="row-pass"><td><span class="badge-pk">001A02</span></td><td class="cell-hi">Globex Inc</td><td class="cell-hi">Finance</td><td class="cell-dim">12000000</td><td class="cell-dim">Warm</td><td class="cell-dim">false</td></tr>
+                  <tr class="row-pass"><td><span class="badge-pk">001A03</span></td><td class="cell-hi">Initech Labs</td><td class="cell-hi">Technology</td><td class="cell-dim">1500000</td><td class="cell-dim">Hot</td><td class="cell-dim">false</td></tr>
+                  <tr class="row-pass"><td><span class="badge-pk">001A04</span></td><td class="cell-hi">Umbrella Bio</td><td class="cell-hi">Healthcare</td><td class="cell-dim">8500000</td><td class="cell-dim">Cold</td><td class="cell-dim">false</td></tr>
+                  <tr class="row-pass"><td><span class="badge-pk">001A05</span></td><td class="cell-hi">Stark Energy</td><td class="cell-hi">Energy</td><td class="cell-dim">25000000</td><td class="cell-dim">Hot</td><td class="cell-dim">false</td></tr>
+                  <tr class="row-pass"><td><span class="badge-pk">001A06</span></td><td class="cell-hi">Wayne Retail</td><td class="cell-hi">Retail</td><td class="cell-dim"><span class="badge-null">NULL</span></td><td class="cell-dim"><span class="badge-null">NULL</span></td><td class="cell-dim">false</td></tr>
+                  <tr class="row-pass"><td><span class="badge-pk">001A07</span></td><td class="cell-hi">Soylent Foods</td><td class="cell-hi">Food</td><td class="cell-dim">900000</td><td class="cell-dim">Warm</td><td class="cell-dim">false</td></tr>
+                  <tr class="row-pass"><td><span class="badge-pk">001A08</span></td><td class="cell-hi">Acme Europe</td><td class="cell-hi">Technology</td><td class="cell-dim">2200000</td><td class="cell-dim">Warm</td><td class="cell-dim">false</td></tr>
+                  <tr class="row-fail"><td>001A99</td><td>OldCo Legacy</td><td>Retail</td><td>300000</td><td>Cold</td><td><span class="badge-fail">true (Recycle Bin)</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="flow-connector">
+            <span class="flow-step-chip">1. FROM Account</span> &rarr; skips deleted row <code>001A99</code> (8 active rows)
+            <span class="flow-step-chip">2. SELECT Id, Name, Industry</span> &rarr; drops all unrequested columns
+          </div>
+
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT: Returned Records</span><span class="io-count-pill">8 records returned</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Id</th><th>Name</th><th>Industry</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="badge-pk">001A01</span></td><td>Acme Corp</td><td>Technology</td></tr>
+                  <tr><td><span class="badge-pk">001A02</span></td><td>Globex Inc</td><td>Finance</td></tr>
+                  <tr><td><span class="badge-pk">001A03</span></td><td>Initech Labs</td><td>Technology</td></tr>
+                  <tr><td><span class="badge-pk">001A04</span></td><td>Umbrella Bio</td><td>Healthcare</td></tr>
+                  <tr><td><span class="badge-pk">001A05</span></td><td>Stark Energy</td><td>Energy</td></tr>
+                  <tr><td><span class="badge-pk">001A06</span></td><td>Wayne Retail</td><td>Retail</td></tr>
+                  <tr><td><span class="badge-pk">001A07</span></td><td>Soylent Foods</td><td>Food</td></tr>
+                  <tr><td><span class="badge-pk">001A08</span></td><td>Acme Europe</td><td>Technology</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-takeaway">
+          <strong>Key Takeaway:</strong> Notice two automatic rules! (1) Columns you did NOT list (<code>AnnualRevenue</code>, <code>Rating</code>) are excluded from the result. (2) Soft-deleted records in the Recycle Bin (<code>001A99</code>) are automatically hidden unless you explicitly add <code>ALL ROWS</code> (Chapter 4).
+        </div>
+      </div>
+    </article>
+
+    <!-- DEMO 1B -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge custom">Case 2 of 2 &bull; Custom Object (__c)</span>
+          <h3 class="demo-title">Querying Custom Fields on a Custom Object (<code>Project__c</code>)</h3>
+          <p class="demo-question">Plain-English question: "Show me every custom Project's Name, Budget, Status, and Start Date."</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Budget__c, Status__c, Start_Date__c FROM Project__c">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Budget__c</span><span class="q-punct">,</span> <span class="q-fld">Status__c</span><span class="q-punct">,</span> <span class="q-fld">Start_Date__c</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Project__c</span></pre>
+        </div>
+
+        <div class="word-breakdown">
+          <div class="word-breakdown-title">Every Single Word &amp; Symbol Explained</div>
+          <div class="word-list">
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-kw">SELECT</span><span class="word-role">Keyword</span></div><div class="word-meaning">Start selecting columns.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fld">Name</span><span class="word-role">Standard Field</span></div><div class="word-meaning">Even custom objects have built-in standard fields (<code>Id</code>, <code>Name</code>, <code>CreatedDate</code>) with NO <code>__c</code>!</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fld">Budget__c</span><span class="word-role">Custom Field</span></div><div class="word-meaning">Custom currency column — MUST include the exact <code>__c</code> suffix!</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fld">Status__c</span><span class="word-role">Custom Field</span></div><div class="word-meaning">Custom picklist column.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fld">Start_Date__c</span><span class="word-role">Custom Field</span></div><div class="word-meaning">Multi-word custom fields use single underscores between words and double underscore before <code>c</code>.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-kw">FROM</span><span class="word-role">Keyword</span></div><div class="word-meaning">Specifies source table.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-obj">Project__c</span><span class="word-role">Custom Object</span></div><div class="word-meaning">Custom object API name — writing <code>FROM Project</code> without <code>__c</code> will throw an error!</div></div>
+          </div>
+        </div>
+
+        <div class="io-flow">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Project__c Table</span><span class="io-count-pill">4 records</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th class="col-dim">Id</th><th class="col-selected">Name</th><th class="col-dim">Account__c</th><th class="col-selected">Budget__c</th><th class="col-selected">Status__c</th><th class="col-selected">Start_Date__c</th></tr></thead>
+                <tbody>
+                  <tr class="row-pass"><td class="cell-dim">a01P01</td><td class="cell-hi">Acme Cloud Migration</td><td class="cell-dim">001A01</td><td class="cell-hi">150000</td><td class="cell-hi">Active</td><td class="cell-hi">2026-04-01</td></tr>
+                  <tr class="row-pass"><td class="cell-dim">a01P02</td><td class="cell-hi">Globex Data Lake</td><td class="cell-dim">001A02</td><td class="cell-hi">280000</td><td class="cell-hi">Active</td><td class="cell-hi">2026-05-10</td></tr>
+                  <tr class="row-pass"><td class="cell-dim">a01P03</td><td class="cell-hi">Stark Security Audit</td><td class="cell-dim">001A05</td><td class="cell-hi">95000</td><td class="cell-hi">Completed</td><td class="cell-hi">2026-02-01</td></tr>
+                  <tr class="row-pass"><td class="cell-dim">a01P04</td><td class="cell-hi">Initech Prototype</td><td class="cell-dim">001A03</td><td class="cell-hi">40000</td><td class="cell-hi">Planning</td><td class="cell-hi">2026-06-20</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT: Returned Project__c Records</span><span class="io-count-pill">4 records returned</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>Budget__c</th><th>Status__c</th><th>Start_Date__c</th></tr></thead>
+                <tbody>
+                  <tr><td>Acme Cloud Migration</td><td>150000</td><td>Active</td><td>2026-04-01</td></tr>
+                  <tr><td>Globex Data Lake</td><td>280000</td><td>Active</td><td>2026-05-10</td></tr>
+                  <tr><td>Stark Security Audit</td><td>95000</td><td>Completed</td><td>2026-02-01</td></tr>
+                  <tr><td>Initech Prototype</td><td>40000</td><td>Planning</td><td>2026-06-20</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-takeaway">
+          <strong>Key Takeaway:</strong> Always use the <strong>API Name</strong> (not the UI Field Label!). If a field's screen label is "Start Date", its API name is <code>Start_Date__c</code> — spaces are never allowed in API names!
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         SECTION 2: WRITE ORDER VS EXECUTION ORDER
+         ================================================================ -->
+    <h2 id="execution-order">2. Write Order vs Execution Order (The Secret That Unlocks All of SOQL!)</h2>
+    <p>
+      Humans write SOQL starting with <code>SELECT</code>, because in English we say <em>"Give me X from Y where Z"</em>.
+      <strong>HOWEVER, Salesforce does NOT run your query top-to-bottom!</strong> Look at the exact order you MUST write clauses vs the exact order Salesforce actually executes them inside its engine:
+    </p>
+
+    <div class="visual-diagram">
+      <div class="visual-diagram-caption"><span>Compare Top (Order You Type) vs Bottom (Order Salesforce Executes)</span></div>
+
+      <div style="font-size:0.78rem;font-weight:800;text-transform:uppercase;color:var(--tok-keyword);margin-bottom:0.35rem;">A. Order You MUST WRITE Clauses (Syntax Order):</div>
+      <div class="pipeline">
+        <div class="pipe-step"><span class="pipe-step-num">Write #1</span><span class="pipe-step-name">SELECT</span><span class="pipe-step-desc">Pick columns</span></div>
+        <span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step"><span class="pipe-step-num">Write #2</span><span class="pipe-step-name">FROM</span><span class="pipe-step-desc">Pick table</span></div>
+        <span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step"><span class="pipe-step-num">Write #3</span><span class="pipe-step-name">WHERE</span><span class="pipe-step-desc">Filter rows</span></div>
+        <span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step"><span class="pipe-step-num">Write #4</span><span class="pipe-step-name">GROUP BY</span><span class="pipe-step-desc">Make buckets</span></div>
+        <span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step"><span class="pipe-step-num">Write #5</span><span class="pipe-step-name">HAVING</span><span class="pipe-step-desc">Filter buckets</span></div>
+        <span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step"><span class="pipe-step-num">Write #6</span><span class="pipe-step-name">ORDER BY</span><span class="pipe-step-desc">Sort rows</span></div>
+        <span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step"><span class="pipe-step-num">Write #7</span><span class="pipe-step-name">LIMIT / OFFSET</span><span class="pipe-step-desc">Slice window</span></div>
+      </div>
+
+      <div style="font-size:0.78rem;font-weight:800;text-transform:uppercase;color:var(--pass-text);margin:1.3rem 0 0.35rem;">B. Order Salesforce ACTUALLY EXECUTES Them (Runtime Pipeline):</div>
+      <div class="pipeline">
+        <div class="pipe-step" style="border-color:var(--pass-border);background:var(--pass-bg);"><span class="pipe-step-num">Run Step 1</span><span class="pipe-step-name">FROM</span><span class="pipe-step-desc">Open table</span></div>
+        <span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step" style="border-color:var(--pass-border);background:var(--pass-bg);"><span class="pipe-step-num">Run Step 2</span><span class="pipe-step-name">WHERE</span><span class="pipe-step-desc">Throw away non-matches</span></div>
+        <span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step" style="border-color:var(--pass-border);background:var(--pass-bg);"><span class="pipe-step-num">Run Step 3</span><span class="pipe-step-name">GROUP BY</span><span class="pipe-step-desc">Combine into buckets</span></div>
+        <span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step" style="border-color:var(--pass-border);background:var(--pass-bg);"><span class="pipe-step-num">Run Step 4</span><span class="pipe-step-name">HAVING</span><span class="pipe-step-desc">Throw away small buckets</span></div>
+        <span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step" style="border-color:var(--pass-border);background:var(--pass-bg);"><span class="pipe-step-num">Run Step 5</span><span class="pipe-step-name">SELECT</span><span class="pipe-step-desc">Extract chosen columns</span></div>
+        <span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step" style="border-color:var(--pass-border);background:var(--pass-bg);"><span class="pipe-step-num">Run Step 6</span><span class="pipe-step-name">ORDER BY</span><span class="pipe-step-desc">Sort surviving rows</span></div>
+        <span class="pipe-arrow">&rarr;</span>
+        <div class="pipe-step" style="border-color:var(--pass-border);background:var(--pass-bg);"><span class="pipe-step-num">Run Step 7</span><span class="pipe-step-name">LIMIT / OFFSET</span><span class="pipe-step-desc">Cut to top N</span></div>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <div class="callout-title">Why Knowing Execution Order Saves You From 3 Classic Mysteries!</div>
+      <p>
+        1. <strong>Can you filter on a field in <code>WHERE</code> without putting it in <code>SELECT</code>?</strong> YES! Because <code>WHERE</code> runs at Step 2 while ALL columns are still loaded, BEFORE <code>SELECT</code> trims columns at Step 5!<br>
+        2. <strong>Can you sort by a field in <code>ORDER BY</code> without selecting it?</strong> YES, Salesforce still knows the row's full record when sorting!<br>
+        3. <strong>Why can't you use a <code>SELECT</code> alias inside <code>WHERE</code>?</strong> Because <code>WHERE</code> (Step 2) runs BEFORE <code>SELECT</code> (Step 5), so the alias doesn't exist yet!
+      </p>
+    </div>
+
+    <!-- ================================================================
+         SECTION 3: NO SELECT * & AUTO-ID RULE
+         ================================================================ -->
+    <h2 id="no-select-star">3. Why There Is No <code>SELECT *</code> &amp; The Auto-Returned <code>Id</code> Rule</h2>
+    <p>
+      In standard SQL (MySQL/Postgres), people lazily write <code>SELECT * FROM Account</code> to grab every single column.
+      <strong>In SOQL, <code>SELECT *</code> is a SYNTAX ERROR!</strong>
+      Why? Because enterprise Salesforce orgs often have <strong>400+ fields</strong> on Account (including huge long-text fields). Fetching 400 unused columns wastes server memory, slows down network transfer, and eats up your Apex Heap Limit!
+    </p>
+
+    <!-- DEMO 2A -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge gotcha">Case 1 of 2 &bull; Syntax Error vs Correct SOQL</span>
+          <h3 class="demo-title">Trying <code>SELECT *</code> Fails — Always Name Explicit Fields (or use <code>FIELDS()</code>)</h3>
+          <p class="demo-question">Comparing an invalid SQL habit against valid SOQL.</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="grid-2">
+          <div class="io-panel error">
+            <div class="io-panel-head"><span>WRONG (Throws Malformed Query Error)</span></div>
+            <div class="query-box" data-playground="false" style="margin:0;border-radius:0;border:none;">
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-apex">*</span> <span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-cmt">// ERROR: unexpected token: '*'</span></pre>
+            </div>
+          </div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>RIGHT (Explicit Fields — Fast &amp; Clear!)</span></div>
+            <div class="query-box" data-query="SELECT Id, Name, Rating FROM Account" style="margin:0;border-radius:0;border:none;">
+              <div class="query-box-bar"><span class="query-box-label">Valid SOQL</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Rating</span> <span class="q-kw">FROM</span> <span class="q-obj">Account</span></pre>
+            </div>
+          </div>
+        </div>
+        <div class="demo-takeaway">
+          <strong>Modern Shortcut (Chapter 8):</strong> Salesforce added <code>SELECT FIELDS(STANDARD) FROM Account</code> and <code>SELECT FIELDS(ALL) FROM Account LIMIT 200</code> for quick ad-hoc inspection — we cover every rule of <code>FIELDS()</code> in Chapter 8!
+        </div>
+      </div>
+    </article>
+
+    <!-- DEMO 2B -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Case 2 of 2 &bull; The Automatic Id Behavior</span>
+          <h3 class="demo-title">Selecting Only <code>Name</code> Still Automatically Includes <code>Id</code> in Apex!</h3>
+          <p class="demo-question">Plain-English question: "What happens if I only write <code>SELECT Name FROM User</code> and forget to write <code>Id</code>?"</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name FROM User">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span> <span class="q-kw">FROM</span> <span class="q-obj">User</span></pre>
+        </div>
+
+        <div class="word-breakdown">
+          <div class="word-breakdown-title">Every Single Word Explained</div>
+          <div class="word-list">
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-kw">SELECT</span><span class="word-role">Keyword</span></div><div class="word-meaning">Start field list.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fld">Name</span><span class="word-role">Single Field</span></div><div class="word-meaning">Only 1 column requested explicitly (no comma needed for 1 column).</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-kw">FROM</span><span class="word-role">Keyword</span></div><div class="word-meaning">Source object indicator.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-obj">User</span><span class="word-role">Standard Object</span></div><div class="word-meaning">The Salesforce Users table.</div></div>
+          </div>
+        </div>
+
+        <div class="io-flow">
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT: In Developer Console vs Inside Apex Memory</span><span class="io-count-pill">3 records returned</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name (Requested)</th><th>Id (Auto-populated in Apex sObject!)</th><th>Department (NOT queried!)</th></tr></thead>
+                <tbody>
+                  <tr><td>Rohan Sharma</td><td><span class="badge-pk">005U01</span> (Always available!)</td><td><span class="badge-fail">SObjectException if read in Apex!</span></td></tr>
+                  <tr><td>Claire Bennett</td><td><span class="badge-pk">005U02</span> (Always available!)</td><td><span class="badge-fail">SObjectException if read in Apex!</span></td></tr>
+                  <tr><td>David Chen</td><td><span class="badge-pk">005U03</span> (Always available!)</td><td><span class="badge-fail">SObjectException if read in Apex!</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="demo-takeaway warn">
+          <strong>Crucial Apex Rule:</strong> For non-aggregate queries, Apex ALWAYS returns <code>Id</code> automatically even if you didn't write it (though writing <code>Id</code> explicitly is good practice). Reading ANY other unqueried field like <code>u.Department</code> crashes Apex with <code>System.SObjectException: SObject row was retrieved via SOQL without querying the requested field</code>!
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         SECTION 4: SYSTEM FIELDS, ALIASES & FORMATTING RULES
+         ================================================================ -->
+    <h2 id="aliases-formatting">4. System Fields, Object Aliases &amp; Case/Whitespace Rules</h2>
+    <p>
+      Every single Salesforce object (standard OR custom) automatically comes with built-in <strong>Audit / System Fields</strong> that Salesforce maintains for you:
+      <code>Id</code>, <code>CreatedDate</code>, <code>CreatedById</code>, <code>LastModifiedDate</code>, <code>LastModifiedById</code>, <code>SystemModstamp</code>, and <code>IsDeleted</code>.
+    </p>
+    <p>
+      You can also give a table a short nickname called an <strong>Object Alias</strong> right after <code>FROM ObjectName alias</code> (useful when readability matters, though optional).
+    </p>
+
+    <!-- DEMO 3A -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Case 1 of 2 &bull; System Audit Fields</span>
+          <h3 class="demo-title">Reading Built-in System Fields (<code>Id</code>, <code>CreatedDate</code>, <code>IsDeleted</code>)</h3>
+          <p class="demo-question">Plain-English question: "When was each Lead created, and is it deleted?"</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Id, Name, Company, CreatedDate, IsDeleted FROM Lead">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Company</span><span class="q-punct">,</span> <span class="q-fld">CreatedDate</span><span class="q-punct">,</span> <span class="q-fld">IsDeleted</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Lead</span></pre>
+        </div>
+
+        <div class="word-breakdown">
+          <div class="word-breakdown-title">Every Single Word Explained</div>
+          <div class="word-list">
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fld">CreatedDate</span><span class="word-role">System Audit Field</span></div><div class="word-meaning">Exact UTC DateTime when Salesforce saved this record. Read-only and indexed!</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fld">IsDeleted</span><span class="word-role">System Boolean</span></div><div class="word-meaning">Always <code>false</code> in normal queries; becomes <code>true</code> for Recycle Bin rows with <code>ALL ROWS</code>.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-obj">Lead</span><span class="word-role">Standard Object</span></div><div class="word-meaning">Unconverted prospects table.</div></div>
+          </div>
+        </div>
+
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Returned Lead Records</span><span class="io-count-pill">4 records returned</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Id</th><th>Name</th><th>Company</th><th>CreatedDate</th><th>IsDeleted</th></tr></thead>
+              <tbody>
+                <tr><td><span class="badge-pk">00QL01</span></td><td>Kiran Verma</td><td>Nimbus AI</td><td>2026-06-13T10:00:00Z</td><td><code>false</code></td></tr>
+                <tr><td><span class="badge-pk">00QL02</span></td><td>Hannah Kim</td><td>Pulse Health</td><td>2026-06-15T09:00:00Z</td><td><code>false</code></td></tr>
+                <tr><td><span class="badge-pk">00QL03</span></td><td>Mateo Silva</td><td>Solaris Grid</td><td>2026-06-08T14:30:00Z</td><td><code>false</code></td></tr>
+                <tr><td><span class="badge-pk">00QL04</span></td><td>Chloe Martin</td><td>Atelier Retail</td><td>2026-05-20T12:00:00Z</td><td><code>false</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- DEMO 3B -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Case 2 of 2 &bull; Object Aliasing &amp; Case-Insensitivity</span>
+          <h3 class="demo-title">Object Aliases (<code>FROM Account a</code>) &amp; Whitespace / Casing Rules</h3>
+          <p class="demo-question">Plain-English question: "Can I break a SOQL query across multiple lines and give the table a short nickname?"</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-playground="false">
+          <div class="query-box-bar"><span class="query-box-label">Valid Salesforce SOQL with Object Alias</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">a.Id</span><span class="q-punct">,</span>
+       <span class="q-fld">a.Name</span><span class="q-punct">,</span>
+       <span class="q-fld">a.BillingCountry</span>
+<span class="q-kw">FROM</span>   <span class="q-obj">Account</span> <span class="q-fld">a</span></pre>
+        </div>
+
+        <div class="word-breakdown">
+          <div class="word-breakdown-title">Every Single Word Explained</div>
+          <div class="word-list">
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-obj">Account</span> <span class="tok tok-fld">a</span><span class="word-role">Object + Alias</span></div><div class="word-meaning">Gives <code>Account</code> the nickname <code>a</code> for this query. Notice SOQL does <strong>NOT</strong> use the SQL keyword <code>AS</code>!</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fld">a.Name</span><span class="word-role">Aliased Field</span></div><div class="word-meaning">Refers to the <code>Name</code> column on table alias <code>a</code>.</div></div>
+          </div>
+        </div>
+
+        <div class="callout info" style="margin-bottom:0;">
+          <div class="callout-title">4 Golden Formatting Rules of SOQL</div>
+          <p>
+            1. <strong>Keywords &amp; Names are Case-Insensitive:</strong> <code>select name from account</code> works identically to <code>SELECT Name FROM Account</code> — best practice is UPPERCASE keywords and PascalCase API names.<br>
+            2. <strong>Whitespace &amp; Line Breaks are Ignored:</strong> Spread long queries across multiple lines for readability.<br>
+            3. <strong>NO Semicolon Inside Query String:</strong> Unlike SQL, raw SOQL does not end with <code>;</code> (in Apex, the <code>;</code> belongs to the Apex statement outside <code>[...]</code>).<br>
+            4. <strong>NO <code>AS</code> Keyword for Aliases:</strong> Write <code>SUM(Amount) totalAmount</code> or <code>FROM Account a</code> — NEVER <code>AS totalAmount</code>!
+          </p>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script src="js/soql-engine.js"></script>
+  <script src="js/search-index.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

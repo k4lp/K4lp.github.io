@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 7: Dates, Date Literals &amp; Built-In Functions — SOQL Visual Mastery</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="07-dates-and-functions.html">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" class="page-content">
+    <section class="chapter-hero">
+      <div class="hero-eyebrow">Chapter 07 &bull; Time Windows &amp; Built-In Functions</div>
+      <h1>Dates, Relative Date Literals &amp; SOQL Built-In Functions</h1>
+      <p class="hero-lead">
+        Dates are one of Salesforce's biggest superpowers! Instead of hardcoding dates every morning, SOQL gives you <strong>35+ dynamic Date Literals</strong>
+        (like <code>TODAY</code>, <code>THIS_MONTH</code>, <code>LAST_N_DAYS:10</code>, <code>THIS_FISCAL_QUARTER</code>),
+        <strong>Date-Extraction Functions</strong> (<code>CALENDAR_YEAR</code>, <code>DAY_ONLY</code>, <code>convertTimezone</code>),
+        <strong>Formatting Functions</strong> (<code>FORMAT</code>, <code>toLabel</code>, <code>convertCurrency</code>), and <strong>Geolocation Math</strong> (<code>DISTANCE</code>)!
+      </p>
+      <div class="hero-meta-row">
+        <span class="meta-pill">Reference TODAY = 2026-06-15</span>
+        <span class="meta-pill">Visual Calendar Timelines</span>
+        <span class="meta-pill">14 Full Input &rarr; Output Demos</span>
+      </div>
+    </section>
+
+    <div class="jump-strip">
+      <span class="jump-strip-label">Jump to:</span>
+      <a class="jump-pill" href="#date-formats">1. Date vs DateTime Formats</a>
+      <a class="jump-pill" href="#date-literals">2. Relative Date Literals (All Groups!)</a>
+      <a class="jump-pill" href="#date-functions">3. Date Functions &amp; convertTimezone()</a>
+      <a class="jump-pill" href="#formatting-functions">4. FORMAT(), toLabel(), convertCurrency()</a>
+      <a class="jump-pill" href="#geolocation">5. DISTANCE() &amp; GEOLOCATION()</a>
+    </div>
+
+    <!-- ================================================================
+         1. DATE VS DATETIME FORMATS
+         ================================================================ -->
+    <h2 id="date-formats">1. Exact Date vs DateTime Literals (NO Single Quotes!)</h2>
+    <p>
+      <strong>Rule #1 of SOQL Dates:</strong> NEVER wrap a Date, DateTime, or Date Literal in single quotes!
+      <code>WHERE CloseDate = '2026-06-15'</code> is a <strong>SYNTAX ERROR</strong>! Always write ISO-8601 format unquoted:
+    </p>
+    <ul>
+      <li><strong>Date field</strong> (e.g. <code>CloseDate</code>): <code>YYYY-MM-DD</code> &rarr; <code>2026-06-15</code></li>
+      <li><strong>DateTime field</strong> (e.g. <code>CreatedDate</code>): <code>YYYY-MM-DDThh:mm:ssZ</code> (UTC) or with timezone offset <code>2026-06-15T14:30:00+05:30</code></li>
+    </ul>
+
+    <div class="grid-2">
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Format Case 1 of 2 &bull; Exact Date</span><h3 class="demo-title">Deals Closing On/After June 15, 2026</h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-query="SELECT Name, CloseDate FROM Opportunity WHERE CloseDate >= 2026-06-15 ORDER BY CloseDate ASC">
+            <div class="query-box-bar"><span class="query-box-label">Date Comparison (No Quotes!)</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">CloseDate</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">CloseDate</span> <span class="q-op">&gt;=</span> <span class="q-val">2026-06-15</span>
+<span class="q-kw">ORDER BY</span> <span class="q-fld">CloseDate</span> <span class="q-kw">ASC</span></pre>
+          </div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">5 deals</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>CloseDate</th></tr></thead><tbody><tr><td>Umbrella Lab Suite</td><td>2026-06-15</td></tr><tr><td>Stark Grid Platform</td><td>2026-06-16</td></tr><tr><td>Acme AI Add-On</td><td>2026-06-28</td></tr><tr><td>Globex Renewal</td><td>2026-07-18</td></tr><tr><td>Wayne Discovery Pilot</td><td>2027-01-20</td></tr></tbody></table></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Format Case 2 of 2 &bull; Exact UTC DateTime</span><h3 class="demo-title">Cases Created After 09:00 UTC on June 15</h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-query="SELECT CaseNumber, Subject, CreatedDate FROM Case WHERE CreatedDate >= 2026-06-15T09:00:00Z">
+            <div class="query-box-bar"><span class="query-box-label">DateTime Comparison (T + Z)</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">CaseNumber</span><span class="q-punct">,</span> <span class="q-fld">Subject</span><span class="q-punct">,</span> <span class="q-fld">CreatedDate</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Case</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">CreatedDate</span> <span class="q-op">&gt;=</span> <span class="q-val">2026-06-15T09:00:00Z</span></pre>
+          </div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT (Case 1003 at 08:15Z excluded!)</span><span class="io-count-pill">1 case</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>CaseNumber</th><th>Subject</th><th>CreatedDate</th></tr></thead><tbody><tr><td>00001005</td><td>Dashboard slow loading</td><td>2026-06-15T11:45:00Z</td></tr></tbody></table></div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- ================================================================
+         2. RELATIVE DATE LITERALS (ALL CATEGORIES!)
+         ================================================================ -->
+    <h2 id="date-literals">2. Relative Date Literals (Dynamic Calendar Windows!)</h2>
+    <p>
+      In NovaTech CRM, imagine today's clock is <strong>Monday, June 15, 2026 (<code>2026-06-15</code>)</strong>.
+      A Date Literal automatically represents a <strong>full start-to-end time window</strong> (e.g., <code>THIS_MONTH</code> = <code>2026-06-01</code> through <code>2026-06-30</code>), so writing <code>CloseDate = THIS_MONTH</code> checks whether <code>CloseDate</code> falls anywhere INSIDE June 2026!
+    </p>
+
+    <div class="visual-diagram">
+      <div class="visual-diagram-caption"><span>Visual Calendar Strip Around Reference Date: TODAY = Mon 2026-06-15</span></div>
+      <div class="timeline-bar">
+        <div class="timeline-cell">Jun 12<br><small>LAST_WEEK</small></div>
+        <div class="timeline-cell">Jun 13<br><small>LAST_WEEK</small></div>
+        <div class="timeline-cell active-window">Jun 14 (Sun)<br><small>YESTERDAY</small></div>
+        <div class="timeline-cell today-cell">Jun 15 (Mon)<br><small>TODAY</small></div>
+        <div class="timeline-cell active-window">Jun 16 (Tue)<br><small>TOMORROW</small></div>
+        <div class="timeline-cell">Jun 17<br><small>THIS_WEEK</small></div>
+        <div class="timeline-cell">Jun 18<br><small>THIS_WEEK</small></div>
+      </div>
+    </div>
+
+    <!-- DATE LITERALS CASE 1: TODAY / YESTERDAY / TOMORROW -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Date Literal Case 1 of 3 &bull; Single-Day Windows (YESTERDAY / TODAY / TOMORROW)</span>
+          <h3 class="demo-title">Deals Closing YESTERDAY vs TODAY vs TOMORROW</h3>
+          <p class="demo-question">Watch each literal hit a different exact Opportunity in NovaTech CRM!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="grid-3">
+          <div>
+            <div class="query-box" data-query="SELECT Name, CloseDate FROM Opportunity WHERE CloseDate = YESTERDAY">
+              <div class="query-box-bar"><span class="query-box-label">YESTERDAY (Jun 14)</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">CloseDate</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">CloseDate</span> <span class="q-op">=</span> <span class="q-val">YESTERDAY</span></pre>
+            </div>
+            <div class="io-panel output"><div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>CloseDate</th></tr></thead><tbody><tr><td>Initech Starter</td><td>2026-06-14</td></tr></tbody></table></div></div>
+          </div>
+          <div>
+            <div class="query-box" data-query="SELECT Name, CloseDate FROM Opportunity WHERE CloseDate = TODAY">
+              <div class="query-box-bar"><span class="query-box-label">TODAY (Jun 15)</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">CloseDate</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">CloseDate</span> <span class="q-op">=</span> <span class="q-val">TODAY</span></pre>
+            </div>
+            <div class="io-panel output"><div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>CloseDate</th></tr></thead><tbody><tr><td>Umbrella Lab Suite</td><td>2026-06-15</td></tr></tbody></table></div></div>
+          </div>
+          <div>
+            <div class="query-box" data-query="SELECT Name, CloseDate FROM Opportunity WHERE CloseDate = TOMORROW">
+              <div class="query-box-bar"><span class="query-box-label">TOMORROW (Jun 16)</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">CloseDate</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">CloseDate</span> <span class="q-op">=</span> <span class="q-val">TOMORROW</span></pre>
+            </div>
+            <div class="io-panel output"><div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>CloseDate</th></tr></thead><tbody><tr><td>Stark Grid Platform</td><td>2026-06-16</td></tr></tbody></table></div></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- DATE LITERALS CASE 2: MONTH & YEAR WINDOWS -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Date Literal Case 2 of 3 &bull; Month &amp; Year Windows</span>
+          <h3 class="demo-title"><code>THIS_MONTH</code> (June 2026) vs <code>LAST_YEAR</code> (All of 2025)</h3>
+          <p class="demo-question">Using <code>=</code> with a range literal checks whether the date lies ANYWHERE inside that window!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="grid-2">
+          <div>
+            <div class="query-box" data-query="SELECT Name, CloseDate FROM Opportunity WHERE CloseDate = THIS_MONTH ORDER BY CloseDate ASC">
+              <div class="query-box-bar"><span class="query-box-label">THIS_MONTH (2026-06-01 .. 2026-06-30)</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">CloseDate</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">CloseDate</span> <span class="q-op">=</span> <span class="q-val">THIS_MONTH</span>
+<span class="q-kw">ORDER BY</span> <span class="q-fld">CloseDate</span> <span class="q-kw">ASC</span></pre>
+            </div>
+            <div class="io-panel output">
+              <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">5 deals in June</span></div>
+              <div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>CloseDate</th></tr></thead><tbody><tr><td>Stark Support Pack</td><td>2026-06-05</td></tr><tr><td>Initech Starter</td><td>2026-06-14</td></tr><tr><td>Umbrella Lab Suite</td><td>2026-06-15</td></tr><tr><td>Stark Grid Platform</td><td>2026-06-16</td></tr><tr><td>Acme AI Add-On</td><td>2026-06-28</td></tr></tbody></table></div>
+            </div>
+          </div>
+          <div>
+            <div class="query-box" data-query="SELECT Name, CloseDate, Amount FROM Opportunity WHERE CloseDate = LAST_YEAR">
+              <div class="query-box-bar"><span class="query-box-label">LAST_YEAR (2025-01-01 .. 2025-12-31)</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">CloseDate</span><span class="q-punct">,</span> <span class="q-fld">Amount</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">CloseDate</span> <span class="q-op">=</span> <span class="q-val">LAST_YEAR</span></pre>
+            </div>
+            <div class="io-panel output">
+              <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">1 deal in 2025</span></div>
+              <div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>CloseDate</th><th>Amount</th></tr></thead><tbody><tr><td>Globex Analytics</td><td>2025-11-10</td><td>250000</td></tr></tbody></table></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- DATE LITERALS CASE 3: ROLLING N-DAYS & REFERENCE TABLE -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge edge">Date Literal Case 3 of 3 &bull; Rolling Windows (<code>LAST_N_DAYS:n</code> vs <code>NEXT_N_DAYS:n</code>)</span>
+          <h3 class="demo-title">Deals Closed in the Last 10 Days vs Closing in the Next 35 Days</h3>
+          <p class="demo-question"><code>LAST_N_DAYS:10</code> covers <code>2026-06-05</code> through <code>2026-06-15</code> (includes TODAY!); <code>NEXT_N_DAYS:35</code> starts TOMORROW (<code>06-16</code> .. <code>07-20</code>)!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="grid-2">
+          <div>
+            <div class="query-box" data-query="SELECT Name, CloseDate FROM Opportunity WHERE CloseDate = LAST_N_DAYS:10">
+              <div class="query-box-bar"><span class="query-box-label">LAST_N_DAYS:10</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">CloseDate</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">CloseDate</span> <span class="q-op">=</span> <span class="q-val">LAST_N_DAYS:10</span></pre>
+            </div>
+            <div class="io-panel output"><div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>CloseDate</th></tr></thead><tbody><tr><td>Stark Support Pack</td><td>2026-06-05</td></tr><tr><td>Initech Starter</td><td>2026-06-14</td></tr><tr><td>Umbrella Lab Suite</td><td>2026-06-15</td></tr></tbody></table></div></div>
+          </div>
+          <div>
+            <div class="query-box" data-query="SELECT Name, CloseDate FROM Opportunity WHERE CloseDate = NEXT_N_DAYS:35">
+              <div class="query-box-bar"><span class="query-box-label">NEXT_N_DAYS:35</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">CloseDate</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">CloseDate</span> <span class="q-op">=</span> <span class="q-val">NEXT_N_DAYS:35</span></pre>
+            </div>
+            <div class="io-panel output"><div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>CloseDate</th></tr></thead><tbody><tr><td>Stark Grid Platform</td><td>2026-06-16</td></tr><tr><td>Acme AI Add-On</td><td>2026-06-28</td></tr><tr><td>Globex Renewal</td><td>2026-07-18</td></tr></tbody></table></div></div>
+          </div>
+        </div>
+        <div class="demo-takeaway">
+          <strong>Complete Family of Relative Date Literals:</strong>
+          <code>YESTERDAY</code>, <code>TODAY</code>, <code>TOMORROW</code> &bull;
+          <code>LAST_WEEK</code>, <code>THIS_WEEK</code>, <code>NEXT_WEEK</code> &bull;
+          <code>LAST_MONTH</code>, <code>THIS_MONTH</code>, <code>NEXT_MONTH</code> &bull;
+          <code>LAST_QUARTER</code>, <code>THIS_QUARTER</code>, <code>NEXT_QUARTER</code> &bull;
+          <code>LAST_YEAR</code>, <code>THIS_YEAR</code>, <code>NEXT_YEAR</code> &bull;
+          <code>LAST_90_DAYS</code>, <code>NEXT_90_DAYS</code> &bull;
+          <code>LAST_N_DAYS:n</code>, <code>NEXT_N_DAYS:n</code>, <code>N_DAYS_AGO:n</code>, <code>LAST_N_WEEKS:n</code>, <code>LAST_N_MONTHS:n</code>, <code>LAST_N_QUARTERS:n</code>, <code>LAST_N_YEARS:n</code> &bull;
+          <code>THIS_FISCAL_QUARTER</code>, <code>LAST_FISCAL_YEAR</code>, <code>LAST_N_FISCAL_YEARS:n</code>!
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         3. DATE FUNCTIONS & convertTimezone()
+         ================================================================ -->
+    <h2 id="date-functions">3. Extracting Parts of Dates: Date Functions &amp; <code>convertTimezone()</code></h2>
+    <p>
+      Want to group sales by <strong>year</strong> or <strong>month</strong> or find deals closing in Q2? SOQL gives you built-in extraction functions usable in <code>SELECT</code>, <code>WHERE</code>, and <code>GROUP BY</code>:
+      <code>CALENDAR_YEAR()</code>, <code>CALENDAR_MONTH()</code> (1&ndash;12), <code>CALENDAR_QUARTER()</code> (1&ndash;4), <code>DAY_IN_MONTH()</code> (1&ndash;31), <code>DAY_IN_WEEK()</code> (1=Sun..7=Sat), <code>DAY_ONLY()</code> (strips time from DateTime!), <code>HOUR_IN_DAY()</code> (0&ndash;23), <code>WEEK_IN_MONTH()</code>, <code>WEEK_IN_YEAR()</code>, <code>FISCAL_YEAR()</code>, <code>FISCAL_QUARTER()</code>!
+    </p>
+
+    <!-- DATE FN CASE 1 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Date Function Case 1 of 2 &bull; <code>CALENDAR_YEAR()</code> + <code>GROUP BY</code></span>
+          <h3 class="demo-title">Annual Opportunity Revenue Breakdown by Calendar Year</h3>
+          <p class="demo-question">Extracts the 4-digit year from <code>CloseDate</code> and groups every deal into 2025, 2026, and 2027 buckets!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT CALENDAR_YEAR(CloseDate) yr, COUNT(Id) deals, SUM(Amount) total FROM Opportunity GROUP BY CALENDAR_YEAR(CloseDate)">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fn">CALENDAR_YEAR</span><span class="q-punct">(</span><span class="q-fld">CloseDate</span><span class="q-punct">)</span> <span class="q-fld">yr</span><span class="q-punct">,</span>
+       <span class="q-fn">COUNT</span><span class="q-punct">(</span><span class="q-fld">Id</span><span class="q-punct">)</span> <span class="q-fld">deals</span><span class="q-punct">,</span>
+       <span class="q-fn">SUM</span><span class="q-punct">(</span><span class="q-fld">Amount</span><span class="q-punct">)</span> <span class="q-fld">total</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">GROUP BY</span> <span class="q-fn">CALENDAR_YEAR</span><span class="q-punct">(</span><span class="q-fld">CloseDate</span><span class="q-punct">)</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Yearly Rollup (Notice 2027's Only Deal Has NULL Amount!)</span><span class="io-count-pill">3 years</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>yr</th><th>deals</th><th>total</th></tr></thead>
+              <tbody>
+                <tr><td>2025</td><td>1</td><td>250000</td></tr>
+                <tr><td>2026</td><td>7</td><td>1335000</td></tr>
+                <tr><td>2027</td><td>1</td><td><span class="badge-null">NULL</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- DATE FN CASE 2: CALENDAR_MONTH + convertTimezone -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Date Function Case 2 of 2 &bull; <code>CALENDAR_MONTH()</code> &amp; <code>convertTimezone()</code></span>
+          <h3 class="demo-title">Monthly Deal Counts in 2026 + Handling User Time Zones</h3>
+          <p class="demo-question">By default, DateTime functions run in <strong>UTC</strong> — wrap a DateTime field in <code>convertTimezone(CreatedDate)</code> to shift it to the logged-in user's local timezone BEFORE extracting day/hour!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="grid-2">
+          <div>
+            <div class="query-box" data-query="SELECT CALENDAR_MONTH(CloseDate) mo, COUNT(Id) deals FROM Opportunity WHERE CloseDate = THIS_YEAR GROUP BY CALENDAR_MONTH(CloseDate)">
+              <div class="query-box-bar"><span class="query-box-label">Monthly Breakdown (2026)</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fn">CALENDAR_MONTH</span><span class="q-punct">(</span><span class="q-fld">CloseDate</span><span class="q-punct">)</span> <span class="q-fld">mo</span><span class="q-punct">,</span>
+       <span class="q-fn">COUNT</span><span class="q-punct">(</span><span class="q-fld">Id</span><span class="q-punct">)</span> <span class="q-fld">deals</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">CloseDate</span> <span class="q-op">=</span> <span class="q-val">THIS_YEAR</span>
+<span class="q-kw">GROUP BY</span> <span class="q-fn">CALENDAR_MONTH</span><span class="q-punct">(</span><span class="q-fld">CloseDate</span><span class="q-punct">)</span></pre>
+            </div>
+            <div class="io-panel output"><div class="table-wrap"><table class="data-table"><thead><tr><th>mo (5=May, 6=Jun, 7=Jul)</th><th>deals</th></tr></thead><tbody><tr><td>5</td><td>1</td></tr><tr><td>6</td><td>5</td></tr><tr><td>7</td><td>1</td></tr></tbody></table></div></div>
+          </div>
+          <div>
+            <div class="query-box" data-playground="false">
+              <div class="query-box-bar"><span class="query-box-label">User-Local Hour With convertTimezone()</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fn">HOUR_IN_DAY</span><span class="q-punct">(</span><span class="q-fn">convertTimezone</span><span class="q-punct">(</span><span class="q-fld">CreatedDate</span><span class="q-punct">))</span> <span class="q-fld">hr</span><span class="q-punct">,</span>
+       <span class="q-fn">COUNT</span><span class="q-punct">(</span><span class="q-fld">Id</span><span class="q-punct">)</span> <span class="q-fld">cases</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Case</span>
+<span class="q-kw">GROUP BY</span> <span class="q-fn">HOUR_IN_DAY</span><span class="q-punct">(</span><span class="q-fn">convertTimezone</span><span class="q-punct">(</span><span class="q-fld">CreatedDate</span><span class="q-punct">))</span></pre>
+            </div>
+            <div class="concept-card" style="font-size:0.83rem;">
+              <strong>Example Shift:</strong> Case <code>00001001</code> created at <code>09:00 UTC</code> becomes <code>14:30</code> for a user in India (UTC+5:30) &rarr; bucketed into Hour <code>14</code> instead of Hour <code>9</code>!
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- DATE FN CASE 3: DAY_ONLY() & DAY_IN_WEEK() -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge edge">Date Function Case 3 of 3 &bull; <code>DAY_ONLY()</code> &amp; <code>DAY_IN_WEEK()</code></span>
+          <h3 class="demo-title">Strip Clock Time With <code>DAY_ONLY(CreatedDate)</code> &amp; Find Weekday With <code>DAY_IN_WEEK()</code></h3>
+          <p class="demo-question"><code>DAY_ONLY()</code> turns a DateTime (<code>2026-06-15T11:45:00Z</code>) into a pure Date (<code>2026-06-15</code>) so you can group cases by calendar day! <code>DAY_IN_WEEK()</code> returns <code>1=Sun, 2=Mon ... 7=Sat</code>.</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="grid-2">
+          <div>
+            <div class="query-box" data-query="SELECT DAY_ONLY(CreatedDate) dayDate, COUNT(Id) cases FROM Case GROUP BY DAY_ONLY(CreatedDate)">
+              <div class="query-box-bar"><span class="query-box-label">Group Cases by Day (DAY_ONLY)</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fn">DAY_ONLY</span><span class="q-punct">(</span><span class="q-fld">CreatedDate</span><span class="q-punct">)</span> <span class="q-fld">dayDate</span><span class="q-punct">,</span>
+       <span class="q-fn">COUNT</span><span class="q-punct">(</span><span class="q-fld">Id</span><span class="q-punct">)</span> <span class="q-fld">cases</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Case</span>
+<span class="q-kw">GROUP BY</span> <span class="q-fn">DAY_ONLY</span><span class="q-punct">(</span><span class="q-fld">CreatedDate</span><span class="q-punct">)</span></pre>
+            </div>
+            <div class="io-panel output"><div class="table-wrap"><table class="data-table"><thead><tr><th>dayDate</th><th>cases</th></tr></thead><tbody><tr><td>2026-06-15</td><td><strong>2</strong> (Case 1003 + 1005)</td></tr><tr><td>2026-06-14</td><td>1</td></tr><tr><td>2026-06-12</td><td>1</td></tr><tr><td>2026-06-01</td><td>1</td></tr><tr><td>2026-05-28</td><td>1</td></tr></tbody></table></div></div>
+          </div>
+          <div>
+            <div class="query-box" data-query="SELECT Name, CloseDate, DAY_IN_WEEK(CloseDate) dow FROM Opportunity WHERE CloseDate = THIS_MONTH">
+              <div class="query-box-bar"><span class="query-box-label">Weekday Number (1=Sun .. 7=Sat)</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">CloseDate</span><span class="q-punct">,</span>
+       <span class="q-fn">DAY_IN_WEEK</span><span class="q-punct">(</span><span class="q-fld">CloseDate</span><span class="q-punct">)</span> <span class="q-fld">dow</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">CloseDate</span> <span class="q-op">=</span> <span class="q-val">THIS_MONTH</span></pre>
+            </div>
+            <div class="io-panel output"><div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>CloseDate</th><th>dow</th></tr></thead><tbody><tr><td>Initech Starter</td><td>2026-06-14</td><td><strong>1</strong> (Sun)</td></tr><tr><td>Umbrella Lab Suite</td><td>2026-06-15</td><td><strong>2</strong> (Mon)</td></tr><tr><td>Stark Grid Platform</td><td>2026-06-16</td><td><strong>3</strong> (Tue)</td></tr><tr><td>Stark Support Pack</td><td>2026-06-05</td><td><strong>6</strong> (Fri)</td></tr><tr><td>Acme AI Add-On</td><td>2026-06-28</td><td><strong>1</strong> (Sun)</td></tr></tbody></table></div></div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         4. FORMAT(), toLabel(), convertCurrency()
+         ================================================================ -->
+    <h2 id="formatting-functions">4. Presentation Functions: <code>FORMAT()</code>, <code>toLabel()</code> &amp; <code>convertCurrency()</code></h2>
+    <p>
+      These 3 built-in functions transform values right inside your query so your UI receives localized money, dates, translated picklists, and converted currencies automatically!
+    </p>
+
+    <div class="grid-3">
+      <div class="concept-card">
+        <h4><code>FORMAT(field)</code></h4>
+        <p style="font-size:0.84rem;">Formats numbers, currencies, and dates into the running user's locale string (e.g., <code>120000</code> &rarr; <code>"$120,000.00"</code> in US or <code>"120.000,00 &euro;"</code> in Germany!). Use an alias if querying both raw and formatted: <code>Amount, FORMAT(Amount) fmtAmt</code>.</p>
+      </div>
+      <div class="concept-card">
+        <h4><code>toLabel(picklist)</code></h4>
+        <p style="font-size:0.84rem;">Returns the <strong>translated label</strong> (via Salesforce Translation Workbench) in the current user's language instead of the English API value (e.g. <code>'Closed Won'</code> &rarr; <code>'Ferm&eacute;e gagn&eacute;e'</code> for a French user!).</p>
+      </div>
+      <div class="concept-card">
+        <h4><code>convertCurrency(field)</code></h4>
+        <p style="font-size:0.84rem;">In Multi-Currency orgs, converts every deal's currency (GBP, EUR, INR) into the <strong>current user's default currency</strong> (e.g. USD) using org exchange rates!</p>
+      </div>
+    </div>
+
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Formatting Cases 1 &amp; 2 &bull; FORMAT() + Multi-Currency convertCurrency()</span>
+          <h3 class="demo-title">Side-by-Side: Raw Number vs <code>FORMAT()</code> and Multi-Currency Conversion</h3>
+          <p class="demo-question">Compare raw stored values against transformed output values for a US-locale USD user.</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="grid-2">
+          <div>
+            <div class="query-box" data-query="SELECT Name, Amount, FORMAT(Amount) fmtAmt FROM Opportunity WHERE Amount != null LIMIT 4">
+              <div class="query-box-bar"><span class="query-box-label">Case 1: FORMAT()</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Amount</span><span class="q-punct">,</span> <span class="q-fn">FORMAT</span><span class="q-punct">(</span><span class="q-fld">Amount</span><span class="q-punct">)</span> <span class="q-fld">fmtAmt</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Amount</span> <span class="q-op">!=</span> <span class="q-val">null</span> <span class="q-kw">LIMIT</span> <span class="q-val">4</span></pre>
+            </div>
+            <div class="io-panel output">
+              <div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Amount (Raw)</th><th>fmtAmt (Formatted)</th></tr></thead><tbody><tr><td>Acme Cloud Upgrade</td><td>120000</td><td><strong>$120,000</strong></td></tr><tr><td>Acme AI Add-On</td><td>85000</td><td><strong>$85,000</strong></td></tr><tr><td>Globex Analytics</td><td>250000</td><td><strong>$250,000</strong></td></tr><tr><td>Globex Renewal</td><td>180000</td><td><strong>$180,000</strong></td></tr></tbody></table></div>
+            </div>
+          </div>
+          <div>
+            <div class="query-box" data-playground="false">
+              <div class="query-box-bar"><span class="query-box-label">Case 2: convertCurrency() &amp; toLabel()</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span>
+       <span class="q-fn">toLabel</span><span class="q-punct">(</span><span class="q-fld">StageName</span><span class="q-punct">)</span> <span class="q-fld">stageLabel</span><span class="q-punct">,</span>
+       <span class="q-fld">CurrencyIsoCode</span><span class="q-punct">,</span>
+       <span class="q-fn">convertCurrency</span><span class="q-punct">(</span><span class="q-fld">Amount</span><span class="q-punct">)</span> <span class="q-fld">usdAmt</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">CurrencyIsoCode</span> <span class="q-op">!=</span> <span class="q-val">'USD'</span></pre>
+            </div>
+            <div class="io-panel output">
+              <div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Orig Currency</th><th>Orig Amount</th><th>Converted (USD)</th></tr></thead><tbody><tr><td>Globex Analytics</td><td>GBP</td><td>250,000</td><td><strong>~$317,500 USD</strong></td></tr><tr><td>Umbrella Lab Suite</td><td>EUR</td><td>310,000</td><td><strong>~$334,800 USD</strong></td></tr></tbody></table></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         5. DISTANCE() & GEOLOCATION()
+         ================================================================ -->
+    <h2 id="geolocation">5. Location Queries: <code>DISTANCE()</code> &amp; <code>GEOLOCATION()</code></h2>
+    <p>
+      If an object has a Geolocation field (like <code>Lead.Location__c</code> or standard <code>BillingAddress</code>), you can find records within X miles (<code>'mi'</code>) or kilometers (<code>'km'</code>) of any GPS coordinate — AND sort closest-first!
+    </p>
+
+    <div class="grid-2">
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Geo Case 1 of 2 &bull; Within 20 Miles of San Francisco</span><h3 class="demo-title">Filter Leads Nearby (<code>&lt; 20</code> miles)</h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-playground="false">
+            <div class="query-box-bar"><span class="query-box-label">Geolocation Filter</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Company</span><span class="q-punct">,</span> <span class="q-fld">City</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Lead</span>
+<span class="q-kw">WHERE</span> <span class="q-fn">DISTANCE</span><span class="q-punct">(</span><span class="q-fld">Location__c</span><span class="q-punct">,</span>
+        <span class="q-fn">GEOLOCATION</span><span class="q-punct">(</span><span class="q-val">37.7749</span><span class="q-punct">,</span> <span class="q-val">-122.4194</span><span class="q-punct">),</span> <span class="q-val">'mi'</span><span class="q-punct">)</span> <span class="q-op">&lt;</span> <span class="q-val">20</span></pre>
+          </div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT (San Jose 42mi &amp; NYC 2570mi excluded!)</span><span class="io-count-pill">2 Leads</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>City</th><th>Distance</th></tr></thead><tbody><tr><td>Kiran Verma</td><td>San Francisco</td><td>0.0 mi</td></tr><tr><td>Hannah Kim</td><td>Oakland</td><td>8.3 mi</td></tr></tbody></table></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Geo Case 2 of 2 &bull; Sort Closest First in Kilometers</span><h3 class="demo-title"><code>ORDER BY DISTANCE(..., 'km') ASC LIMIT 3</code></h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-playground="false">
+            <div class="query-box-bar"><span class="query-box-label">Nearest 3 Leads in km</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">City</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Lead</span>
+<span class="q-kw">ORDER BY</span> <span class="q-fn">DISTANCE</span><span class="q-punct">(</span><span class="q-fld">Location__c</span><span class="q-punct">,</span>
+        <span class="q-fn">GEOLOCATION</span><span class="q-punct">(</span><span class="q-val">37.7749</span><span class="q-punct">,</span> <span class="q-val">-122.4194</span><span class="q-punct">),</span> <span class="q-val">'km'</span><span class="q-punct">)</span> <span class="q-kw">ASC</span>
+<span class="q-kw">LIMIT</span> <span class="q-val">3</span></pre>
+          </div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT: Nearest 3 Ranked!</span><span class="io-count-pill">3 Leads</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Rank</th><th>Name</th><th>City</th><th>Dist (km)</th></tr></thead><tbody><tr><td>#1</td><td>Kiran Verma</td><td>San Francisco</td><td>0.0 km</td></tr><tr><td>#2</td><td>Hannah Kim</td><td>Oakland</td><td>13.4 km</td></tr><tr><td>#3</td><td>Mateo Silva</td><td>San Jose</td><td>67.8 km</td></tr></tbody></table></div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script src="js/soql-engine.js"></script>
+  <script src="js/search-index.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

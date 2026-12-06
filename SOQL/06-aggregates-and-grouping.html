@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 6: Aggregates, GROUP BY, HAVING, ROLLUP &amp; CUBE — SOQL Visual Mastery</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="06-aggregates-and-grouping.html">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" class="page-content">
+    <section class="chapter-hero">
+      <div class="hero-eyebrow">Chapter 06 &bull; Summary Math &amp; Visual Buckets</div>
+      <h1>Aggregate Functions, GROUP BY, HAVING, ROLLUP &amp; CUBE</h1>
+      <p class="hero-lead">
+        Until now, every query returned <strong>individual records</strong>. Aggregate queries do the opposite: they <strong>squash many rows into summary numbers</strong> —
+        totals (<code>SUM</code>), counts (<code>COUNT</code>), averages (<code>AVG</code>), minimums (<code>MIN</code>), and maximums (<code>MAX</code>).
+        Picture sorting rows into <strong>labeled buckets</strong>, crunching the math inside each bucket, and optionally throwing away buckets with <code>HAVING</code>!
+      </p>
+      <div class="hero-meta-row">
+        <span class="meta-pill">13 Visual Demos</span>
+        <span class="meta-pill">Bucket-Sorting Diagrams</span>
+        <span class="meta-pill">WHERE vs HAVING Visual Battle</span>
+      </div>
+    </section>
+
+    <div class="jump-strip">
+      <span class="jump-strip-label">Jump to:</span>
+      <a class="jump-pill" href="#count-variants">1. COUNT() vs COUNT(field) vs COUNT_DISTINCT()</a>
+      <a class="jump-pill" href="#math-aggregates">2. SUM(), AVG(), MIN(), MAX()</a>
+      <a class="jump-pill" href="#group-by">3. GROUP BY (Visual Buckets &amp; Aliases)</a>
+      <a class="jump-pill" href="#having-clause">4. HAVING vs WHERE Battle</a>
+      <a class="jump-pill" href="#rollup-cube">5. ROLLUP, CUBE &amp; GROUPING()</a>
+    </div>
+
+    <!-- ================================================================
+         1. COUNT VARIANTS
+         ================================================================ -->
+    <h2 id="count-variants">1. The Three Flavors of <code>COUNT</code> (Huge Distinction!)</h2>
+    <p>
+      Beginners almost always mix up the 3 ways to count in SOQL. Look closely at what each one returns and how it handles <span class="badge-null">NULL</span>:
+    </p>
+
+    <div class="grid-3">
+      <div class="concept-card" style="border-top:3px solid var(--tok-fn);">
+        <h4><code>COUNT()</code> (Empty Parens)</h4>
+        <p style="font-size:0.84rem;margin:0;">Returns a single <strong><code>Integer</code></strong> directly in Apex! Counts ALL matching rows. <strong>CANNOT</strong> be combined with other fields or <code>GROUP BY</code>!</p>
+      </div>
+      <div class="concept-card" style="border-top:3px solid var(--tok-keyword);">
+        <h4><code>COUNT(FieldName)</code></h4>
+        <p style="font-size:0.84rem;margin:0;">Returns <strong><code>AggregateResult</code></strong>. Counts ONLY rows where <code>FieldName != null</code>! Use <code>COUNT(Id)</code> to count every row (since <code>Id</code> is never null).</p>
+      </div>
+      <div class="concept-card" style="border-top:3px solid var(--tok-rel);">
+        <h4><code>COUNT_DISTINCT(Field)</code></h4>
+        <p style="font-size:0.84rem;margin:0;">Counts how many <strong>unique, non-null values</strong> exist (ignores duplicates and NULLs!).</p>
+      </div>
+    </div>
+
+    <!-- COUNT CASE 1 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">COUNT Case 1 of 2 &bull; Simple Integer Count (<code>COUNT()</code>)</span>
+          <h3 class="demo-title">Count All Active Opportunities (and Filtered Count)</h3>
+          <p class="demo-question">Fastest way in Apex to answer "How many rows match?" without pulling field data over the wire!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="grid-2">
+          <div>
+            <div class="query-box" data-query="SELECT COUNT() FROM Opportunity">
+              <div class="query-box-bar"><span class="query-box-label">All Opportunities</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fn">COUNT</span><span class="q-punct">()</span> <span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span></pre>
+            </div>
+            <div class="io-panel output">
+              <div class="io-panel-head"><span>OUTPUT: Single Integer</span></div>
+              <div style="padding:0.85rem;font-family:var(--font-mono);font-size:1.1rem;font-weight:800;color:var(--pass-text);">9</div>
+            </div>
+          </div>
+          <div>
+            <div class="query-box" data-query="SELECT COUNT() FROM Opportunity WHERE IsWon = true">
+              <div class="query-box-bar"><span class="query-box-label">Only Won Opportunities</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fn">COUNT</span><span class="q-punct">()</span> <span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">IsWon</span> <span class="q-op">=</span> <span class="q-val">true</span></pre>
+            </div>
+            <div class="io-panel output">
+              <div class="io-panel-head"><span>OUTPUT: Single Integer</span></div>
+              <div style="padding:0.85rem;font-family:var(--font-mono);font-size:1.1rem;font-weight:800;color:var(--pass-text);">4</div>
+            </div>
+          </div>
+        </div>
+        <div class="demo-takeaway warn">
+          <strong>Governor Limit Note:</strong> Even though <code>SELECT COUNT() FROM Opportunity</code> returns ONE number (<code>9</code>), Salesforce counts all 9 scanned rows against your 50,000-row SOQL limit!
+        </div>
+      </div>
+    </article>
+
+    <!-- COUNT CASE 2: NULL & DISTINCT PROOF -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge gotcha">COUNT Case 2 of 2 &bull; Comparing COUNT(Id) vs COUNT(Amount) vs COUNT_DISTINCT()</span>
+          <h3 class="demo-title">Watch <code>COUNT(Amount)</code> Skip NULL While <code>COUNT_DISTINCT</code> Deduplicates!</h3>
+          <p class="demo-question">All 9 Opportunities exist, but Wayne Discovery Pilot has <code>Amount = NULL</code>, and all 9 share only 4 unique <code>StageName</code> values!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT COUNT(Id) totalRows, COUNT(Amount) withAmount, COUNT_DISTINCT(StageName) uniqueStages FROM Opportunity">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fn">COUNT</span><span class="q-punct">(</span><span class="q-fld">Id</span><span class="q-punct">)</span> <span class="q-fld">totalRows</span><span class="q-punct">,</span>
+       <span class="q-fn">COUNT</span><span class="q-punct">(</span><span class="q-fld">Amount</span><span class="q-punct">)</span> <span class="q-fld">withAmount</span><span class="q-punct">,</span>
+       <span class="q-fn">COUNT_DISTINCT</span><span class="q-punct">(</span><span class="q-fld">StageName</span><span class="q-punct">)</span> <span class="q-fld">uniqueStages</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span></pre>
+        </div>
+        <div class="word-breakdown">
+          <div class="word-breakdown-title">Every Word Explained</div>
+          <div class="word-list">
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fn">COUNT(Id)</span> <span class="tok tok-fld">totalRows</span></div><div class="word-meaning">Counts every row (9), given custom alias <code>totalRows</code> (no <code>AS</code> keyword!).</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fn">COUNT(Amount)</span> <span class="tok tok-fld">withAmount</span></div><div class="word-meaning">Skips Wayne's <code>NULL</code> amount &rarr; returns <strong>8</strong>!</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fn">COUNT_DISTINCT(StageName)</span></div><div class="word-meaning">Counts unique stages: {Closed Won, Negotiation, Prospecting, Closed Lost} = <strong>4</strong>!</div></div>
+          </div>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: 1 Summary AggregateResult Row</span><span class="io-count-pill">1 row</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>totalRows</th><th>withAmount (Skipped 1 NULL!)</th><th>uniqueStages (Deduplicated!)</th></tr></thead>
+              <tbody><tr><td><strong>9</strong></td><td><strong>8</strong></td><td><strong>4</strong></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         2. SUM, AVG, MIN, MAX
+         ================================================================ -->
+    <h2 id="math-aggregates">2. Math Aggregates: <code>SUM()</code>, <code>AVG()</code>, <code>MIN()</code>, <code>MAX()</code></h2>
+    <p>
+      All 4 math functions <strong>silently ignore <code>NULL</code> cells</strong>!
+      Notice especially: <code>AVG(Amount)</code> divides by the count of <strong>non-null rows (8)</strong>, NOT total rows (9)!
+      <code>MIN()</code> and <code>MAX()</code> also work on <strong>Dates</strong> (earliest/latest date) and <strong>Text</strong> (first/last alphabetically)!
+    </p>
+
+    <!-- MATH CASE 1 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Math Case 1 of 2 &bull; Numeric Summary on Opportunity.Amount</span>
+          <h3 class="demo-title">Total Pipeline, Average Deal Size, Smallest &amp; Biggest Deal</h3>
+          <p class="demo-question">Verify the math visually: <code>1,585,000 &divide; 8 non-null deals = 198,125</code> (NOT <code>&divide; 9</code>!).</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT SUM(Amount) totalAmt, AVG(Amount) avgAmt, MIN(Amount) minAmt, MAX(Amount) maxAmt FROM Opportunity">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fn">SUM</span><span class="q-punct">(</span><span class="q-fld">Amount</span><span class="q-punct">)</span> <span class="q-fld">totalAmt</span><span class="q-punct">,</span>
+       <span class="q-fn">AVG</span><span class="q-punct">(</span><span class="q-fld">Amount</span><span class="q-punct">)</span> <span class="q-fld">avgAmt</span><span class="q-punct">,</span>
+       <span class="q-fn">MIN</span><span class="q-punct">(</span><span class="q-fld">Amount</span><span class="q-punct">)</span> <span class="q-fld">minAmt</span><span class="q-punct">,</span>
+       <span class="q-fn">MAX</span><span class="q-punct">(</span><span class="q-fld">Amount</span><span class="q-punct">)</span> <span class="q-fld">maxAmt</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: 9 Rows Squashed Into 1 Executive KPI Row</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>totalAmt (SUM)</th><th>avgAmt (SUM &divide; 8!)</th><th>minAmt (MIN)</th><th>maxAmt (MAX)</th></tr></thead>
+              <tbody><tr><td><strong>1585000</strong></td><td><strong>198125</strong></td><td><strong>45000</strong></td><td><strong>500000</strong></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- MATH CASE 2: DATES + CUSTOM OBJECTS -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge custom">Math Case 2 of 2 &bull; MIN/MAX on Dates + SUM on Custom Object</span>
+          <h3 class="demo-title">Earliest &amp; Latest Milestone Due Dates + Total Work Hours on <code>Milestone__c</code></h3>
+          <p class="demo-question">Proves <code>MIN()</code> and <code>MAX()</code> work cleanly on Date columns, not just numbers!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT SUM(Hours__c) totalHours, AVG(Hours__c) avgHours, MIN(Due_Date__c) earliestDue, MAX(Due_Date__c) latestDue FROM Milestone__c">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fn">SUM</span><span class="q-punct">(</span><span class="q-fld">Hours__c</span><span class="q-punct">)</span> <span class="q-fld">totalHours</span><span class="q-punct">,</span>
+       <span class="q-fn">AVG</span><span class="q-punct">(</span><span class="q-fld">Hours__c</span><span class="q-punct">)</span> <span class="q-fld">avgHours</span><span class="q-punct">,</span>
+       <span class="q-fn">MIN</span><span class="q-punct">(</span><span class="q-fld">Due_Date__c</span><span class="q-punct">)</span> <span class="q-fld">earliestDue</span><span class="q-punct">,</span>
+       <span class="q-fn">MAX</span><span class="q-punct">(</span><span class="q-fld">Due_Date__c</span><span class="q-punct">)</span> <span class="q-fld">latestDue</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Milestone__c</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Milestone__c Summary (40 + 85 + 120 + 60 + 15 = 320h)</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>totalHours</th><th>avgHours</th><th>earliestDue (MIN Date)</th><th>latestDue (MAX Date)</th></tr></thead>
+              <tbody><tr><td><strong>320</strong></td><td><strong>64</strong></td><td><strong>2026-03-10</strong></td><td><strong>2026-07-15</strong></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         3. GROUP BY — VISUAL BUCKETS!
+         ================================================================ -->
+    <h2 id="group-by">3. Visual Buckets: <code>GROUP BY</code> (Single &amp; Multi-Column)</h2>
+    <p>
+      Instead of squashing the <em>entire table</em> into 1 grand total, <strong><code>GROUP BY StageName</code></strong> tells Salesforce:
+      <strong>"First drop each row into a separate labeled bucket based on its <code>StageName</code>, THEN calculate <code>COUNT</code>/<code>SUM</code>/<code>AVG</code> separately inside EACH bucket!"</strong>
+    </p>
+
+    <div class="visual-diagram">
+      <div class="visual-diagram-caption"><span>Visual Mental Model: 9 Opportunity Rows Sorted Into 4 StageName Buckets &rarr; Squashed Into 4 Summary Rows!</span></div>
+      <div class="bucket-grid">
+        <div class="bucket-card pass-bucket">
+          <div class="bucket-head">Bucket 1: 'Closed Won'</div>
+          <div class="bucket-rows">
+            <div class="bucket-row-item"><span>Acme Cloud</span><span>120,000</span></div>
+            <div class="bucket-row-item"><span>Globex Analytics</span><span>250,000</span></div>
+            <div class="bucket-row-item"><span>Umbrella Lab</span><span>310,000</span></div>
+            <div class="bucket-row-item"><span>Stark Support</span><span>95,000</span></div>
+          </div>
+          <div class="bucket-summary">COUNT=4 | SUM=775,000 | AVG=193,750</div>
+        </div>
+        <div class="bucket-card pass-bucket">
+          <div class="bucket-head">Bucket 2: 'Negotiation'</div>
+          <div class="bucket-rows">
+            <div class="bucket-row-item"><span>Acme AI Add-On</span><span>85,000</span></div>
+            <div class="bucket-row-item"><span>Stark Grid</span><span>500,000</span></div>
+          </div>
+          <div class="bucket-summary">COUNT=2 | SUM=585,000 | AVG=292,500</div>
+        </div>
+        <div class="bucket-card pass-bucket">
+          <div class="bucket-head">Bucket 3: 'Prospecting'</div>
+          <div class="bucket-rows">
+            <div class="bucket-row-item"><span>Globex Renewal</span><span>180,000</span></div>
+            <div class="bucket-row-item"><span>Wayne Pilot</span><span>NULL</span></div>
+          </div>
+          <div class="bucket-summary">COUNT(Id)=2 | SUM=180,000 | AVG=180,000</div>
+        </div>
+        <div class="bucket-card pass-bucket">
+          <div class="bucket-head">Bucket 4: 'Closed Lost'</div>
+          <div class="bucket-rows">
+            <div class="bucket-row-item"><span>Initech Starter</span><span>45,000</span></div>
+          </div>
+          <div class="bucket-summary">COUNT=1 | SUM=45,000 | AVG=45,000</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GROUP BY CASE 1 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">GROUP BY Case 1 of 2 &bull; Single Column Grouping</span>
+          <h3 class="demo-title">Deal Count, Total Amount &amp; Average Amount Per StageName</h3>
+          <p class="demo-question">Every non-aggregated column in <code>SELECT</code> (<code>StageName</code>) MUST appear in <code>GROUP BY</code>!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT StageName, COUNT(Id) dealCount, SUM(Amount) totalAmount, AVG(Amount) avgAmount FROM Opportunity GROUP BY StageName">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">StageName</span><span class="q-punct">,</span>
+       <span class="q-fn">COUNT</span><span class="q-punct">(</span><span class="q-fld">Id</span><span class="q-punct">)</span> <span class="q-fld">dealCount</span><span class="q-punct">,</span>
+       <span class="q-fn">SUM</span><span class="q-punct">(</span><span class="q-fld">Amount</span><span class="q-punct">)</span> <span class="q-fld">totalAmount</span><span class="q-punct">,</span>
+       <span class="q-fn">AVG</span><span class="q-punct">(</span><span class="q-fld">Amount</span><span class="q-punct">)</span> <span class="q-fld">avgAmount</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">GROUP BY</span> <span class="q-fld">StageName</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: 4 Bucket Summary Rows</span><span class="io-count-pill">4 groups</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>StageName</th><th>dealCount</th><th>totalAmount</th><th>avgAmount</th></tr></thead>
+              <tbody>
+                <tr><td>Closed Won</td><td>4</td><td>775000</td><td>193750</td></tr>
+                <tr><td>Negotiation</td><td>2</td><td>585000</td><td>292500</td></tr>
+                <tr><td>Prospecting</td><td>2</td><td>180000</td><td>180000</td></tr>
+                <tr><td>Closed Lost</td><td>1</td><td>45000</td><td>45000</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="demo-takeaway">
+          <strong>Auto-Aliases (<code>expr0</code>, <code>expr1</code>...):</strong> If you forget to give an alias like <code>totalAmount</code>, Salesforce names unnamed aggregates <code>expr0</code>, <code>expr1</code>, <code>expr2</code> in Apex <code>AggregateResult</code>! Always name your aliases!
+        </div>
+      </div>
+    </article>
+
+    <!-- GROUP BY CASE 2: MULTI-COLUMN -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">GROUP BY Case 2 of 2 &bull; Multi-Column Grouping</span>
+          <h3 class="demo-title">Count Accounts Grouped by BOTH <code>BillingCountry</code> AND <code>Industry</code></h3>
+          <p class="demo-question">Each unique <code>(Country, Industry)</code> pair gets its own bucket! Only <code>(USA, Technology)</code> has 2 Accounts (Acme Corp + Initech Labs).</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT BillingCountry, Industry, COUNT(Id) acctCount FROM Account GROUP BY BillingCountry, Industry">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">BillingCountry</span><span class="q-punct">,</span> <span class="q-fld">Industry</span><span class="q-punct">,</span> <span class="q-fn">COUNT</span><span class="q-punct">(</span><span class="q-fld">Id</span><span class="q-punct">)</span> <span class="q-fld">acctCount</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">GROUP BY</span> <span class="q-fld">BillingCountry</span><span class="q-punct">,</span> <span class="q-fld">Industry</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: 7 Distinct (Country, Industry) Buckets</span><span class="io-count-pill">7 groups</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>BillingCountry</th><th>Industry</th><th>acctCount</th></tr></thead>
+              <tbody>
+                <tr class="row-pass"><td><strong>USA</strong></td><td><strong>Technology</strong></td><td><strong>2</strong> (Acme Corp + Initech Labs)</td></tr>
+                <tr><td>USA</td><td>Energy</td><td>1</td></tr>
+                <tr><td>USA</td><td>Food</td><td>1</td></tr>
+                <tr><td>UK</td><td>Finance</td><td>1</td></tr>
+                <tr><td>UK</td><td>Technology</td><td>1</td></tr>
+                <tr><td>Germany</td><td>Healthcare</td><td>1</td></tr>
+                <tr><td>India</td><td>Retail</td><td>1</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         4. HAVING VS WHERE VISUAL BATTLE
+         ================================================================ -->
+    <h2 id="having-clause">4. Filtering Buckets: <code>HAVING</code> (and <code>WHERE</code> vs <code>HAVING</code> Battle!)</h2>
+    <p>
+      This is the #1 interview &amp; exam question in all of SQL/SOQL: <strong>What is the difference between <code>WHERE</code> and <code>HAVING</code>?</strong>
+    </p>
+    <div class="flow-connector">
+      <span class="flow-step-chip">Step 1: Raw Rows</span> &rarr;
+      <span class="flow-step-chip" style="border-color:var(--tok-op);color:var(--tok-op);">Step 2: WHERE (Filters individual rows BEFORE buckets!)</span> &rarr;
+      <span class="flow-step-chip">Step 3: GROUP BY (Builds buckets)</span> &rarr;
+      <span class="flow-step-chip" style="border-color:var(--tok-rel);color:var(--tok-rel);">Step 4: HAVING (Filters whole buckets AFTER math!)</span>
+    </div>
+    <p>
+      You CANNOT write <code>WHERE SUM(Amount) &gt; 200000</code> because when <code>WHERE</code> runs, the buckets haven't been summed yet! That's why <code>HAVING</code> exists!
+    </p>
+
+    <!-- HAVING CASE 1 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">HAVING Case 1 of 2 &bull; Keeping Only High-Value Buckets</span>
+          <h3 class="demo-title">Show Only Stages Whose Combined <code>SUM(Amount)</code> Exceeds $200,000</h3>
+          <p class="demo-question">First all 4 Stage buckets are built; THEN <code>HAVING</code> drops Prospecting ($180K) and Closed Lost ($45K)!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT StageName, COUNT(Id) dealCount, SUM(Amount) totalAmount FROM Opportunity GROUP BY StageName HAVING SUM(Amount) > 200000">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">StageName</span><span class="q-punct">,</span> <span class="q-fn">COUNT</span><span class="q-punct">(</span><span class="q-fld">Id</span><span class="q-punct">)</span> <span class="q-fld">dealCount</span><span class="q-punct">,</span> <span class="q-fn">SUM</span><span class="q-punct">(</span><span class="q-fld">Amount</span><span class="q-punct">)</span> <span class="q-fld">totalAmount</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">GROUP BY</span> <span class="q-fld">StageName</span>
+<span class="q-kw">HAVING</span> <span class="q-fn">SUM</span><span class="q-punct">(</span><span class="q-fld">Amount</span><span class="q-punct">)</span> <span class="q-op">&gt;</span> <span class="q-val">200000</span></pre>
+        </div>
+        <div class="bucket-grid">
+          <div class="bucket-card pass-bucket"><div class="bucket-head">Closed Won</div><div class="bucket-summary">&#10003; SUM=775,000 &gt; 200K</div></div>
+          <div class="bucket-card pass-bucket"><div class="bucket-head">Negotiation</div><div class="bucket-summary">&#10003; SUM=585,000 &gt; 200K</div></div>
+          <div class="bucket-card fail-bucket"><div class="bucket-head">Prospecting</div><div class="bucket-summary">&#10007; SUM=180,000 &lt;= 200K</div></div>
+          <div class="bucket-card fail-bucket"><div class="bucket-head">Closed Lost</div><div class="bucket-summary">&#10007; SUM=45,000 &lt;= 200K</div></div>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Only 2 Surviving Buckets</span><span class="io-count-pill">2 groups</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>StageName</th><th>dealCount</th><th>totalAmount</th></tr></thead>
+              <tbody>
+                <tr><td>Closed Won</td><td>4</td><td>775000</td></tr>
+                <tr><td>Negotiation</td><td>2</td><td>585000</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- HAVING CASE 2: WHERE + GROUP BY + HAVING TOGETHER! -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge edge">HAVING Case 2 of 2 &bull; Combining BOTH WHERE + GROUP BY + HAVING!</span>
+          <h3 class="demo-title">Among USA &amp; UK Accounts Only, Find Industries Having At Least 2 Companies</h3>
+          <p class="demo-question">Step 1: <code>WHERE</code> drops Germany &amp; India. Step 2: <code>GROUP BY Industry</code>. Step 3: <code>HAVING COUNT(Id) &gt;= 2</code> keeps ONLY Technology!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Industry, COUNT(Id) cnt FROM Account WHERE BillingCountry IN ('USA', 'UK') GROUP BY Industry HAVING COUNT(Id) >= 2">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Industry</span><span class="q-punct">,</span> <span class="q-fn">COUNT</span><span class="q-punct">(</span><span class="q-fld">Id</span><span class="q-punct">)</span> <span class="q-fld">cnt</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">BillingCountry</span> <span class="q-op">IN</span> <span class="q-punct">(</span><span class="q-val">'USA'</span><span class="q-punct">,</span> <span class="q-val">'UK'</span><span class="q-punct">)</span>
+<span class="q-kw">GROUP BY</span> <span class="q-fld">Industry</span>
+<span class="q-kw">HAVING</span> <span class="q-fn">COUNT</span><span class="q-punct">(</span><span class="q-fld">Id</span><span class="q-punct">)</span> <span class="q-op">&gt;=</span> <span class="q-val">2</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Only Technology Has &gt;= 2 USA/UK Companies (Acme Corp, Initech Labs, Acme Europe)</span><span class="io-count-pill">1 group</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Industry</th><th>cnt</th></tr></thead>
+              <tbody><tr><td>Technology</td><td><strong>3</strong></td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         5. GROUP BY ROLLUP, CUBE & GROUPING()
+         ================================================================ -->
+    <h2 id="rollup-cube">5. Automatic Subtotals &amp; Grand Totals: <code>ROLLUP</code>, <code>CUBE</code> &amp; <code>GROUPING()</code></h2>
+    <p>
+      Want Excel Pivot-Table style <strong>subtotals + grand total row</strong> straight from SOQL?
+      Replace <code>GROUP BY A, B</code> with <code>GROUP BY ROLLUP(A, B)</code> or <code>GROUP BY CUBE(A, B)</code> (supports up to 3 fields)!
+    </p>
+    <ul>
+      <li><strong><code>GROUP BY ROLLUP(A, B)</code>:</strong> Produces detail rows <code>(A, B)</code> + hierarchical subtotals for each <code>(A, ALL)</code> + 1 Grand Total <code>(ALL, ALL)</code>!</li>
+      <li><strong><code>GROUP BY CUBE(A, B)</code>:</strong> Produces EVERYTHING <code>ROLLUP</code> produces <strong>PLUS</strong> cross-subtotals for <code>(ALL, B)</code>!</li>
+      <li><strong><code>GROUPING(Field)</code>:</strong> Subtotal rows display <code>NULL</code> for the rolled-up column — <code>GROUPING(Field)</code> returns <code>1</code> if that <code>NULL</code> means "SUBTOTAL/ALL", and <code>0</code> if it's a normal group row!</li>
+    </ul>
+
+    <!-- ROLLUP DEMO -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Subtotal Case 1 of 2 &bull; <code>GROUP BY ROLLUP</code> + <code>GROUPING()</code></span>
+          <h3 class="demo-title">Account Count by Country &amp; Industry — With Per-Country Subtotals + Grand Total!</h3>
+          <p class="demo-question">Watch the highlighted subtotal rows automatically appended by <code>ROLLUP</code>!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-playground="false">
+          <div class="query-box-bar"><span class="query-box-label">Salesforce SOQL (ROLLUP + GROUPING)</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">BillingCountry</span><span class="q-punct">,</span> <span class="q-fld">Industry</span><span class="q-punct">,</span>
+       <span class="q-fn">GROUPING</span><span class="q-punct">(</span><span class="q-fld">BillingCountry</span><span class="q-punct">)</span> <span class="q-fld">grpCountry</span><span class="q-punct">,</span>
+       <span class="q-fn">GROUPING</span><span class="q-punct">(</span><span class="q-fld">Industry</span><span class="q-punct">)</span> <span class="q-fld">grpInd</span><span class="q-punct">,</span>
+       <span class="q-fn">COUNT</span><span class="q-punct">(</span><span class="q-fld">Id</span><span class="q-punct">)</span> <span class="q-fld">cnt</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">GROUP BY</span> <span class="q-kw">ROLLUP</span><span class="q-punct">(</span><span class="q-fld">BillingCountry</span><span class="q-punct">,</span> <span class="q-fld">Industry</span><span class="q-punct">)</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Detail Rows + Country Subtotals (grpInd=1) + Grand Total (Both=1)</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>BillingCountry</th><th>Industry</th><th>grpCountry</th><th>grpInd</th><th>cnt</th><th>Row Meaning</th></tr></thead>
+              <tbody>
+                <tr><td>USA</td><td>Technology</td><td>0</td><td>0</td><td>2</td><td>Detail row</td></tr>
+                <tr><td>USA</td><td>Energy</td><td>0</td><td>0</td><td>1</td><td>Detail row</td></tr>
+                <tr><td>USA</td><td>Food</td><td>0</td><td>0</td><td>1</td><td>Detail row</td></tr>
+                <tr class="row-warn"><td><strong>USA</strong></td><td><span class="badge-null">NULL</span></td><td>0</td><td><strong>1</strong></td><td><strong>4</strong></td><td><strong>USA Subtotal!</strong></td></tr>
+                <tr><td>UK</td><td>Finance</td><td>0</td><td>0</td><td>1</td><td>Detail row</td></tr>
+                <tr><td>UK</td><td>Technology</td><td>0</td><td>0</td><td>1</td><td>Detail row</td></tr>
+                <tr class="row-warn"><td><strong>UK</strong></td><td><span class="badge-null">NULL</span></td><td>0</td><td><strong>1</strong></td><td><strong>2</strong></td><td><strong>UK Subtotal!</strong></td></tr>
+                <tr><td><em>(Germany &amp; India details + subtotals...)</em></td><td>...</td><td>0</td><td>0/1</td><td>1</td><td>...</td></tr>
+                <tr class="row-pass"><td><span class="badge-null">NULL</span></td><td><span class="badge-null">NULL</span></td><td><strong>1</strong></td><td><strong>1</strong></td><td><strong>8</strong></td><td><strong>GRAND TOTAL (All Accounts)!</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- CUBE DEMO -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge edge">Subtotal Case 2 of 2 &bull; <code>GROUP BY CUBE</code> (Every Combination!)</span>
+          <h3 class="demo-title">Cross-Tab Subtotals by BOTH Country AND Industry (Plus Grand Total!)</h3>
+          <p class="demo-question"><code>CUBE</code> gives you everything <code>ROLLUP</code> gave PLUS extra subtotals for EVERY <code>Industry</code> across all countries (e.g. <code>(NULL, Technology) = 3</code>)!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-playground="false">
+          <div class="query-box-bar"><span class="query-box-label">Salesforce SOQL (CUBE)</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">BillingCountry</span><span class="q-punct">,</span> <span class="q-fld">Industry</span><span class="q-punct">,</span> <span class="q-fn">COUNT</span><span class="q-punct">(</span><span class="q-fld">Id</span><span class="q-punct">)</span> <span class="q-fld">cnt</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">GROUP BY</span> <span class="q-kw">CUBE</span><span class="q-punct">(</span><span class="q-fld">BillingCountry</span><span class="q-punct">,</span> <span class="q-fld">Industry</span><span class="q-punct">)</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>EXTRA Cross-Subtotal Rows Added by CUBE (That ROLLUP Did NOT Produce!)</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>BillingCountry</th><th>Industry</th><th>cnt</th><th>Meaning</th></tr></thead>
+              <tbody>
+                <tr class="row-pass"><td><span class="badge-null">NULL</span></td><td><strong>Technology</strong></td><td><strong>3</strong></td><td>All Technology Accounts across ALL countries (USA 2 + UK 1)</td></tr>
+                <tr class="row-pass"><td><span class="badge-null">NULL</span></td><td><strong>Finance</strong></td><td><strong>1</strong></td><td>All Finance Accounts across ALL countries</td></tr>
+                <tr class="row-pass"><td><span class="badge-null">NULL</span></td><td><strong>Energy / Food / Health / Retail</strong></td><td><strong>1 each</strong></td><td>Each Industry's global subtotal!</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script src="js/soql-engine.js"></script>
+  <script src="js/search-index.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 5: Relationships Visualized (Dot Notation &amp; Subqueries) — SOQL Visual Mastery</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="05-relationships.html">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" class="page-content">
+    <section class="chapter-hero">
+      <div class="hero-eyebrow">Chapter 05 &bull; The Visual Breakthrough Chapter</div>
+      <h1>Relationship Queries — Visualized With Arrows &amp; Nested Boxes!</h1>
+      <p class="hero-lead">
+        In traditional SQL, connecting tables requires confusing <code>INNER JOIN ... ON a.id = b.a_id</code> syntax.
+        <strong>SOQL has NO <code>JOIN</code> keyword!</strong> Instead, Salesforce already knows how objects connect, so you only need <strong>TWO simple visual directions</strong>:
+        <strong>1. Walking UP</strong> from Child &rarr; Parent using a <strong>dot (<code>.</code>)</strong>, and
+        <strong>2. Walking DOWN</strong> from Parent &rarr; Children using a <strong>nested box <code>(SELECT ... FROM Children)</code></strong>!
+      </p>
+      <div class="hero-meta-row">
+        <span class="meta-pill">12 Full Visual Demos</span>
+        <span class="meta-pill">3 Custom SVG Relationship Diagrams</span>
+        <span class="meta-pill">Standard &amp; Custom (__r) Side-by-Side</span>
+      </div>
+    </section>
+
+    <div class="jump-strip">
+      <span class="jump-strip-label">Jump to:</span>
+      <a class="jump-pill" href="#lookup-vs-md">1. Lookup vs Master-Detail</a>
+      <a class="jump-pill" href="#child-to-parent">2. Child &rarr; Parent (Dot Notation)</a>
+      <a class="jump-pill" href="#parent-to-child">3. Parent &rarr; Child (Subqueries)</a>
+      <a class="jump-pill" href="#self-relationships">4. Self-Relationships (Hierarchy)</a>
+      <a class="jump-pill" href="#junction-objects">5. Junction Objects (Many-to-Many)</a>
+    </div>
+
+    <!-- ================================================================
+         1. LOOKUP VS MASTER-DETAIL
+         ================================================================ -->
+    <h2 id="lookup-vs-md">1. Lookup vs Master-Detail Relationships (What's the Difference?)</h2>
+    <p>
+      Before querying across objects, know the 2 ways Salesforce links a Child object to a Parent object.
+      <strong>Good news for SOQL:</strong> you write the <em>exact same dot notation and subquery syntax</em> for both! The difference is how tightly the child depends on the parent:
+    </p>
+
+    <div class="grid-2">
+      <div class="concept-card" style="border-top:4px solid #0284c7;">
+        <h4>Lookup Relationship (Loose Link)</h4>
+        <ul style="font-size:0.86rem;margin-bottom:0;">
+          <li><strong>Example:</strong> <code>Contact.AccountId</code> &rarr; <code>Account</code>, or <code>Project__c.Account__c</code> &rarr; <code>Account</code></li>
+          <li><strong>Parent optional?</strong> YES &mdash; Child can have <code>AccountId = NULL</code> (like orphan Contact <em>Elena Vance</em>!).</li>
+          <li><strong>Delete Parent?</strong> Child survives (its lookup field just turns <code>NULL</code>).</li>
+          <li><strong>Sharing/Owner:</strong> Child has its own independent <code>OwnerId</code>.</li>
+        </ul>
+      </div>
+      <div class="concept-card" style="border-top:4px solid #db2777;">
+        <h4>Master-Detail Relationship (Tight Parent-Child)</h4>
+        <ul style="font-size:0.86rem;margin-bottom:0;">
+          <li><strong>Example:</strong> <code>Milestone__c.Project__c</code> &rarr; <code>Project__c</code></li>
+          <li><strong>Parent required?</strong> ALWAYS &mdash; A Milestone CANNOT exist without a parent Project!</li>
+          <li><strong>Delete Parent?</strong> <strong>Cascade Delete!</strong> Deleting the Project automatically deletes all its Milestones.</li>
+          <li><strong>Bonus:</strong> Enables declarative Roll-Up Summary fields on the Master object.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         2. CHILD-TO-PARENT (DOT NOTATION) — 4 CASES!
+         ================================================================ -->
+    <h2 id="child-to-parent">2. Direction #1: Child &rarr; Parent (Walking UP With a Dot <code>.</code>)</h2>
+    <p>
+      Picture standing on a <strong>Child row</strong> (like <code>Contact</code>). Each Contact has <strong>AT MOST ONE</strong> Parent Account.
+      So to grab columns from its parent, you literally follow its Foreign Key arrow using a <strong>dot (<code>.</code>)</strong>:
+    </p>
+    <ul>
+      <li><strong>Standard Lookup Field:</strong> Drop <code>Id</code> from the field name &rarr; <code>AccountId</code> becomes <span class="tok tok-rel">Account.Name</span>, <code>OwnerId</code> becomes <span class="tok tok-rel">Owner.Name</span>!</li>
+      <li><strong>Custom Lookup Field:</strong> Change <code>__c</code> to <code>__r</code> &rarr; <code>Account__c</code> becomes <span class="tok tok-rel">Account__r.Name</span>, <code>Project__c</code> becomes <span class="tok tok-rel">Project__r.Name</span>!</li>
+    </ul>
+
+    <div class="visual-diagram">
+      <div class="visual-diagram-caption"><span>Visual Mental Model: Walking UP With Dot Notation (1 Child Row &rarr; 1 Flat Output Row!)</span></div>
+      <svg viewBox="0 0 900 185" width="900" height="185" role="img" aria-label="Diagram showing Contact Aarav Patel following AccountId 001A01 to Account Acme Corp and merging fields into one flat output row">
+        <defs>
+          <marker id="up-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#db2777"/>
+          </marker>
+        </defs>
+        <!-- Child row -->
+        <rect x="16" y="34" width="245" height="110" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <text x="138" y="58" text-anchor="middle" fill="#0d9488" font-family="monospace" font-weight="800" font-size="12">FROM Contact (Child)</text>
+        <text x="32" y="84" fill="#0f172a" font-family="monospace" font-size="11.5">Name: 'Aarav Patel'</text>
+        <text x="32" y="104" fill="#0f172a" font-family="monospace" font-size="11.5">Email: 'aarav@acme.com'</text>
+        <rect x="30" y="114" width="160" height="22" rx="4" fill="#fdf2f8" stroke="#db2777"/>
+        <text x="38" y="129" fill="#db2777" font-family="monospace" font-weight="700" font-size="11">AccountId: '001A01'</text>
+
+        <!-- Arrow to parent -->
+        <path d="M 192 125 C 275 125, 275 72, 338 72" fill="none" stroke="#db2777" stroke-width="2.4" marker-end="url(#up-arr)"/>
+        <text x="275" y="56" text-anchor="middle" fill="#db2777" font-family="monospace" font-weight="800" font-size="11">Account.*</text>
+
+        <!-- Parent row -->
+        <rect x="342" y="34" width="235" height="110" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="459" y="58" text-anchor="middle" fill="#7c3aed" font-family="monospace" font-weight="800" font-size="12">Account (Parent)</text>
+        <text x="358" y="84" fill="#4f46e5" font-family="monospace" font-weight="700" font-size="11.5">Id: '001A01'</text>
+        <text x="358" y="104" fill="#059669" font-family="monospace" font-weight="700" font-size="11.5">Name: 'Acme Corp'</text>
+        <text x="358" y="124" fill="#059669" font-family="monospace" font-weight="700" font-size="11.5">Industry: 'Technology'</text>
+
+        <!-- Equals merged output -->
+        <text x="605" y="95" text-anchor="middle" fill="#0f172a" font-family="sans-serif" font-weight="800" font-size="22">&rArr;</text>
+        <rect x="635" y="34" width="248" height="110" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+        <text x="759" y="58" text-anchor="middle" fill="#065f46" font-family="monospace" font-weight="800" font-size="12">1 Flat Output Row!</text>
+        <text x="650" y="84" fill="#0f172a" font-family="monospace" font-size="11">Name: 'Aarav Patel'</text>
+        <text x="650" y="104" fill="#db2777" font-family="monospace" font-weight="700" font-size="11">Account.Name: 'Acme Corp'</text>
+        <text x="650" y="124" fill="#db2777" font-family="monospace" font-weight="700" font-size="11">Account.Industry: 'Tech'</text>
+      </svg>
+    </div>
+
+    <!-- C2P CASE 1: STANDARD + NULL PARENT -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Child &rarr; Parent Case 1 of 4 &bull; Standard Dot Notation + Orphan NULL Behavior</span>
+          <h3 class="demo-title">Fetch Every Contact Together With Their Company's Name &amp; Industry</h3>
+          <p class="demo-question">Watch what happens to orphan Contact <strong>Elena Vance</strong> (whose <code>AccountId</code> is <code>NULL</code>) — SOQL safely returns <code>NULL</code>, NO crash!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Title, Account.Name, Account.Industry FROM Contact">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Title</span><span class="q-punct">,</span> <span class="q-rel">Account.Name</span><span class="q-punct">,</span> <span class="q-rel">Account.Industry</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Contact</span></pre>
+        </div>
+        <div class="word-breakdown">
+          <div class="word-breakdown-title">Every Word Explained</div>
+          <div class="word-list">
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fld">Name</span><span class="word-role">Child Field</span></div><div class="word-meaning">The Contact's own full name.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-rel">Account.Name</span><span class="word-role">Parent Path</span></div><div class="word-meaning">Follows <code>AccountId</code> UP to the parent <code>Account</code> record and reads its <code>Name</code>!</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-rel">Account.Industry</span><span class="word-role">Parent Path</span></div><div class="word-meaning">Follows <code>AccountId</code> UP to <code>Account</code> and reads its <code>Industry</code>!</div></div>
+          </div>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: 9 Contacts Enriched With Parent Account Columns</span><span class="io-count-pill">9 records</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name (Contact)</th><th>Title</th><th class="col-selected">Account.Name</th><th class="col-selected">Account.Industry</th></tr></thead>
+              <tbody>
+                <tr><td>Aarav Patel</td><td>VP Engineering</td><td>Acme Corp</td><td>Technology</td></tr>
+                <tr><td>Maya Lin</td><td>Account Director</td><td>Acme Corp</td><td>Technology</td></tr>
+                <tr><td>Liam OConnor</td><td>CFO</td><td>Globex Inc</td><td>Finance</td></tr>
+                <tr><td>Sofia Reyes</td><td>Lead Architect</td><td>Initech Labs</td><td>Technology</td></tr>
+                <tr><td>Lukas Weber</td><td>Ops Manager</td><td>Umbrella Bio</td><td>Healthcare</td></tr>
+                <tr><td>Priya Nair</td><td>Staff Engineer</td><td>Stark Energy</td><td>Energy</td></tr>
+                <tr><td>Noah Brooks</td><td>Sales Rep</td><td>Stark Energy</td><td>Energy</td></tr>
+                <tr class="row-warn"><td><strong>Elena Vance</strong></td><td>Independent Advisor</td><td><span class="badge-null">NULL</span> (Orphan!)</td><td><span class="badge-null">NULL</span></td></tr>
+                <tr><td>Oliver Grant</td><td>EU Tech Lead</td><td>Acme Europe</td><td>Technology</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- C2P CASE 2: FILTERING ON PARENT FIELD -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Child &rarr; Parent Case 2 of 4 &bull; Filtering WHERE Using a Parent Field!</span>
+          <h3 class="demo-title">Find All Contacts Working at Technology Companies</h3>
+          <p class="demo-question"><code>Contact</code> has NO <code>Industry</code> column — yet we can filter on <code>WHERE Account.Industry = 'Technology'</code>!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Email, Account.Name FROM Contact WHERE Account.Industry = 'Technology'">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Email</span><span class="q-punct">,</span> <span class="q-rel">Account.Name</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Contact</span>
+<span class="q-kw">WHERE</span> <span class="q-rel">Account.Industry</span> <span class="q-op">=</span> <span class="q-val">'Technology'</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Only Contacts Whose Parent Account Has Industry = 'Technology'</span><span class="io-count-pill">4 records</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Email</th><th>Account.Name</th></tr></thead>
+              <tbody>
+                <tr><td>Aarav Patel</td><td>aarav@acme.com</td><td>Acme Corp</td></tr>
+                <tr><td>Maya Lin</td><td>maya@acme.com</td><td>Acme Corp</td></tr>
+                <tr><td>Sofia Reyes</td><td>sofia@initech.io</td><td>Initech Labs</td></tr>
+                <tr><td>Oliver Grant</td><td>oliver@acme.eu</td><td>Acme Europe</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- C2P CASE 3: CUSTOM LOOKUP __r -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge custom">Child &rarr; Parent Case 3 of 4 &bull; Custom Lookup (__c &rarr; __r)!</span>
+          <h3 class="demo-title">Walk UP From Custom <code>Project__c</code> to Standard <code>Account</code> via <code>Account__r</code></h3>
+          <p class="demo-question">On <code>Project__c</code>, the field is <code>Account__c</code> (holds ID <code>'001A01'</code>). Swap <code>__c</code> &rarr; <code>__r</code> to grab <code>Account__r.Name</code>!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Account__c, Account__r.Name, Account__r.Rating FROM Project__c">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Account__c</span><span class="q-punct">,</span> <span class="q-rel">Account__r.Name</span><span class="q-punct">,</span> <span class="q-rel">Account__r.Rating</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Project__c</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Look Side-by-Side at Account__c (Raw ID) vs Account__r.Name (Resolved Name!)</span><span class="io-count-pill">4 records</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name (Project__c)</th><th>Account__c (Raw FK)</th><th class="col-selected">Account__r.Name</th><th class="col-selected">Account__r.Rating</th></tr></thead>
+              <tbody>
+                <tr><td>Acme Cloud Migration</td><td><span class="badge-fk">001A01</span></td><td><strong>Acme Corp</strong></td><td>Hot</td></tr>
+                <tr><td>Globex Data Lake</td><td><span class="badge-fk">001A02</span></td><td><strong>Globex Inc</strong></td><td>Warm</td></tr>
+                <tr><td>Stark Security Audit</td><td><span class="badge-fk">001A05</span></td><td><strong>Stark Energy</strong></td><td>Hot</td></tr>
+                <tr><td>Initech Prototype</td><td><span class="badge-fk">001A03</span></td><td><strong>Initech Labs</strong></td><td>Hot</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="demo-takeaway">
+          <strong>#1 Beginner Mistake Avoided:</strong> Writing <code>Account__c.Name</code> is ALWAYS a syntax error! Whenever you put a <strong>dot</strong> after a custom lookup field, change <code>__c</code> to <code>__r</code>!
+        </div>
+      </div>
+    </article>
+
+    <!-- C2P CASE 4: MULTI-LEVEL TRAVERSAL (UP TO 5 LEVELS!) -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge edge">Child &rarr; Parent Case 4 of 4 &bull; Multi-Level Chain (Up to 5 Hops Up!)</span>
+          <h3 class="demo-title">Jump 3&ndash;4 Objects Up in One Query: <code>Case &rarr; Contact &rarr; Account &rarr; Parent &rarr; Owner</code></h3>
+          <p class="demo-question">Watch Case <code>00001003</code> jump from Case &rarr; Oliver Grant (Contact) &rarr; Acme Europe (Account) &rarr; <strong>Acme Corp (HQ Parent Account!)</strong> &rarr; <strong>Rohan Sharma (HQ Owner!)</strong>!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT CaseNumber, Contact.Name, Contact.Account.Name, Contact.Account.Parent.Name, Contact.Account.Parent.Owner.Name FROM Case WHERE CaseNumber = '00001003'">
+          <div class="query-box-bar"><span class="query-box-label">4-Level Up SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">CaseNumber</span><span class="q-punct">,</span>
+       <span class="q-rel">Contact.Name</span><span class="q-punct">,</span>
+       <span class="q-rel">Contact.Account.Name</span><span class="q-punct">,</span>
+       <span class="q-rel">Contact.Account.Parent.Name</span><span class="q-punct">,</span>
+       <span class="q-rel">Contact.Account.Parent.Owner.Name</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Case</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">CaseNumber</span> <span class="q-op">=</span> <span class="q-val">'00001003'</span></pre>
+        </div>
+        <div class="flow-connector">
+          <span class="flow-step-chip">Case (00001003)</span> &rarr;
+          <span class="flow-step-chip">Hop 1: Contact (Oliver Grant)</span> &rarr;
+          <span class="flow-step-chip">Hop 2: Account (Acme Europe)</span> &rarr;
+          <span class="flow-step-chip">Hop 3: Parent (Acme Corp)</span> &rarr;
+          <span class="flow-step-chip">Hop 4: Owner (Rohan Sharma)</span>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: 4 Tables Bridged Into 1 Row!</span><span class="io-count-pill">1 record</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>CaseNumber</th><th>Contact.Name</th><th>Contact.Account.Name</th><th>...Parent.Name</th><th>...Parent.Owner.Name</th></tr></thead>
+              <tbody>
+                <tr><td>00001003</td><td>Oliver Grant</td><td>Acme Europe</td><td><strong>Acme Corp</strong></td><td><strong>Rohan Sharma</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="demo-takeaway">
+          <strong>Platform Limit:</strong> SOQL allows climbing up to <strong>5 parent relationship levels</strong> in a single dot-chain (and up to 55 child-to-parent relationships per query)!
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         3. PARENT-TO-CHILD (NESTED SUBQUERIES) — 4 CASES!
+         ================================================================ -->
+    <h2 id="parent-to-child">3. Direction #2: Parent &rarr; Child (Nested Box Subqueries!)</h2>
+    <p>
+      Now reverse your perspective: stand on a <strong>Parent row</strong> (like <code>Account</code>).
+      One Account can have <strong>0, 1, 2, or 500 Contacts</strong>! You CANNOT cram 5 Contacts into 1 flat text cell — so SOQL places a <strong>nested mini-table (inner query)</strong> inside parentheses right inside the outer <code>SELECT</code> list!
+    </p>
+    <div class="callout warn">
+      <div class="callout-title">CRITICAL Naming Rule for Parent &rarr; Child Subqueries!</div>
+      <p>
+        In the inner <code>FROM</code>, you do <strong>NOT</strong> write the child object name (<code>Contact</code> or <code>Milestone__c</code>).
+        You MUST write the <strong>Child Relationship Name</strong>:<br>
+        &bull; Standard child: usually <strong>Plural</strong> &rarr; <code>FROM Contacts</code>, <code>FROM Opportunities</code>, <code>FROM Cases</code>, <code>FROM Tasks</code>.<br>
+        &bull; Custom child: <strong>Plural + <code>__r</code></strong> &rarr; <code>FROM Milestones__r</code>, <code>FROM Projects__r</code>!
+      </p>
+    </div>
+
+    <div class="visual-diagram">
+      <div class="visual-diagram-caption"><span>Visual Mental Model: Each Parent Row Opens Up to Hold a Mini-List of Child Rows</span></div>
+      <div class="grid-3">
+        <div class="bucket-card pass-bucket">
+          <div class="bucket-head">Account: Acme Corp (001A01)</div>
+          <div class="bucket-rows">
+            <div style="font-size:0.72rem;font-weight:700;color:var(--tok-rel);">Contacts (2 child rows):</div>
+            <div class="bucket-row-item"><span>Aarav Patel</span><span>aarav@acme.com</span></div>
+            <div class="bucket-row-item"><span>Maya Lin</span><span>maya@acme.com</span></div>
+          </div>
+        </div>
+        <div class="bucket-card pass-bucket">
+          <div class="bucket-head">Account: Globex Inc (001A02)</div>
+          <div class="bucket-rows">
+            <div style="font-size:0.72rem;font-weight:700;color:var(--tok-rel);">Contacts (1 child row):</div>
+            <div class="bucket-row-item"><span>Liam OConnor</span><span>liam@globex...</span></div>
+          </div>
+        </div>
+        <div class="bucket-card">
+          <div class="bucket-head">Account: Wayne Retail (001A06)</div>
+          <div class="bucket-rows">
+            <div style="font-size:0.72rem;font-weight:700;color:var(--text-muted);">Contacts (0 child rows):</div>
+            <div class="nested-child-empty">[ ] Empty list &mdash; Parent STILL appears!</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- P2C CASE 1: STANDARD SUBQUERY -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Parent &rarr; Child Case 1 of 4 &bull; Standard Plural Relationship (<code>Contacts</code>)</span>
+          <h3 class="demo-title">Fetch Every Account Along With All Its Nested Contacts</h3>
+          <p class="demo-question">Notice that <strong>Wayne Retail</strong> and <strong>Soylent Foods</strong> STILL appear in the output with an empty child list (just like a SQL <code>LEFT JOIN</code>)!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Industry, (SELECT Name, Email FROM Contacts) FROM Account">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Industry</span><span class="q-punct">,</span>
+       <span class="q-punct">(</span><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Email</span> <span class="q-kw">FROM</span> <span class="q-rel">Contacts</span><span class="q-punct">)</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span></pre>
+        </div>
+        <div class="word-breakdown">
+          <div class="word-breakdown-title">Every Word Explained</div>
+          <div class="word-list">
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-punct">( ... )</span><span class="word-role">Subquery Container</span></div><div class="word-meaning">Wraps the nested child query as one column inside the parent <code>SELECT</code>.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-rel">Contacts</span><span class="word-role">Child Relationship Name</span></div><div class="word-meaning">PLURAL relationship name on Account (NOT singular <code>Contact</code>!).</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-obj">Account</span><span class="word-role">Outer Parent</span></div><div class="word-meaning">Outer rows returned — 1 row per active Account.</div></div>
+          </div>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: 8 Parent Rows, Each Containing Its Nested Child Box</span><span class="io-count-pill">8 Accounts</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Account.Name</th><th>Industry</th><th>Contacts (Nested Child List)</th></tr></thead>
+              <tbody>
+                <tr><td>Acme Corp</td><td>Technology</td><td><div class="nested-child-box"><div class="nested-child-item">Aarav Patel &bull; aarav@acme.com</div><div class="nested-child-item">Maya Lin &bull; maya@acme.com</div></div></td></tr>
+                <tr><td>Globex Inc</td><td>Finance</td><td><div class="nested-child-box"><div class="nested-child-item">Liam OConnor &bull; liam@globex.co.uk</div></div></td></tr>
+                <tr><td>Initech Labs</td><td>Technology</td><td><div class="nested-child-box"><div class="nested-child-item">Sofia Reyes &bull; sofia@initech.io</div></div></td></tr>
+                <tr><td>Umbrella Bio</td><td>Healthcare</td><td><div class="nested-child-box"><div class="nested-child-item">Lukas Weber &bull; lukas@umbrella.de</div></div></td></tr>
+                <tr><td>Stark Energy</td><td>Energy</td><td><div class="nested-child-box"><div class="nested-child-item">Priya Nair &bull; priya@stark.com</div><div class="nested-child-item">Noah Brooks &bull; NULL</div></div></td></tr>
+                <tr><td>Wayne Retail</td><td>Retail</td><td><span class="nested-child-empty">[ ] 0 Contacts</span></td></tr>
+                <tr><td>Soylent Foods</td><td>Food</td><td><span class="nested-child-empty">[ ] 0 Contacts</span></td></tr>
+                <tr><td>Acme Europe</td><td>Technology</td><td><div class="nested-child-box"><div class="nested-child-item">Oliver Grant &bull; oliver@acme.eu</div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- P2C CASE 2: FILTERING & SORTING INSIDE SUBQUERY -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Parent &rarr; Child Case 2 of 4 &bull; WHERE &amp; ORDER BY Inside the Subquery!</span>
+          <h3 class="demo-title">For Hot Accounts, Fetch ONLY Their Closed-Won Deals Sorted Biggest First</h3>
+          <p class="demo-question">Outer <code>WHERE</code> filters Accounts; inner <code>WHERE</code> filters ONLY the nested Opportunities inside each Account!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, (SELECT Name, Amount FROM Opportunities WHERE IsWon = true ORDER BY Amount DESC) FROM Account WHERE Rating = 'Hot'">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span>
+       <span class="q-punct">(</span><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Amount</span> <span class="q-kw">FROM</span> <span class="q-rel">Opportunities</span> <span class="q-kw">WHERE</span> <span class="q-fld">IsWon</span> <span class="q-op">=</span> <span class="q-val">true</span> <span class="q-kw">ORDER BY</span> <span class="q-fld">Amount</span> <span class="q-kw">DESC</span><span class="q-punct">)</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Rating</span> <span class="q-op">=</span> <span class="q-val">'Hot'</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: 3 Hot Accounts &mdash; Initech Labs Appears With 0 Won Deals!</span><span class="io-count-pill">3 Accounts</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Account.Name (Rating = Hot)</th><th>Won Opportunities (Inner Filtered)</th></tr></thead>
+              <tbody>
+                <tr><td>Acme Corp</td><td><div class="nested-child-box"><div class="nested-child-item">Acme Cloud Upgrade &bull; $120,000</div></div></td></tr>
+                <tr class="row-warn"><td><strong>Initech Labs</strong></td><td><span class="nested-child-empty">[ ] 0 Won Deals (Its only deal was Closed Lost — inner WHERE does NOT remove the parent!)</span></td></tr>
+                <tr><td>Stark Energy</td><td><div class="nested-child-box"><div class="nested-child-item">Stark Support Pack &bull; $95,000</div></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="demo-takeaway">
+          <strong>Want to hide parents that have 0 matching children?</strong> That's a <strong>Semi-Join</strong> (<code>WHERE Id IN (SELECT AccountId FROM Opportunity WHERE IsWon = true)</code>) — covered with full demos in Chapter 8!
+        </div>
+      </div>
+    </article>
+
+    <!-- P2C CASE 3: CUSTOM CHILD RELATIONSHIP __r -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge custom">Parent &rarr; Child Case 3 of 4 &bull; Custom Child Relationship (<code>Milestones__r</code>)</span>
+          <h3 class="demo-title">Fetch Every Custom <code>Project__c</code> With All Its Nested <code>Milestones__r</code></h3>
+          <p class="demo-question">Custom child relationships ALWAYS end in <strong><code>__r</code></strong> (never <code>__c</code>)!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Status__c, (SELECT Name, Hours__c, Is_Completed__c FROM Milestones__r) FROM Project__c">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Status__c</span><span class="q-punct">,</span>
+       <span class="q-punct">(</span><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Hours__c</span><span class="q-punct">,</span> <span class="q-fld">Is_Completed__c</span> <span class="q-kw">FROM</span> <span class="q-rel">Milestones__r</span><span class="q-punct">)</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Project__c</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: 4 Projects With Nested Milestones__r</span><span class="io-count-pill">4 Projects</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Project__c.Name</th><th>Status__c</th><th>Milestones__r (Nested Custom Children)</th></tr></thead>
+              <tbody>
+                <tr><td>Acme Cloud Migration</td><td>Active</td><td><div class="nested-child-box"><div class="nested-child-item">Schema Discovery &bull; 40h &bull; Done: true</div><div class="nested-child-item">Data Cutover &bull; 85h &bull; Done: false</div></div></td></tr>
+                <tr><td>Globex Data Lake</td><td>Active</td><td><div class="nested-child-box"><div class="nested-child-item">ETL Pipelines &bull; 120h &bull; Done: false</div></div></td></tr>
+                <tr><td>Stark Security Audit</td><td>Completed</td><td><div class="nested-child-box"><div class="nested-child-item">Penetration Test &bull; 60h &bull; Done: true</div><div class="nested-child-item">Final Sign-Off &bull; 15h &bull; Done: true</div></div></td></tr>
+                <tr><td>Initech Prototype</td><td>Planning</td><td><span class="nested-child-empty">[ ] 0 Milestones yet</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- P2C CASE 4: MULTIPLE SUBQUERIES -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Parent &rarr; Child Case 4 of 4 &bull; Multiple Child Subqueries at Once!</span>
+          <h3 class="demo-title">Fetch Account + Its Contacts + Its Opportunities + Its Custom Projects in 1 Query!</h3>
+          <p class="demo-question">You can place up to <strong>20 sibling child subqueries</strong> inside one outer SOQL query — saving huge Governor Limits!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, (SELECT Name FROM Contacts), (SELECT Name, Amount FROM Opportunities), (SELECT Name, Budget__c FROM Projects__r) FROM Account WHERE Id = '001A01'">
+          <div class="query-box-bar"><span class="query-box-label">360-Degree Customer Query (1 SOQL!)</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span>
+       <span class="q-punct">(</span><span class="q-kw">SELECT</span> <span class="q-fld">Name</span> <span class="q-kw">FROM</span> <span class="q-rel">Contacts</span><span class="q-punct">),</span>
+       <span class="q-punct">(</span><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Amount</span> <span class="q-kw">FROM</span> <span class="q-rel">Opportunities</span><span class="q-punct">),</span>
+       <span class="q-punct">(</span><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Budget__c</span> <span class="q-kw">FROM</span> <span class="q-rel">Projects__r</span><span class="q-punct">)</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Id</span> <span class="q-op">=</span> <span class="q-val">'001A01'</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Complete 360&deg; View of Acme Corp in ONE Query!</span><span class="io-count-pill">1 Account</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Name</th><th>Contacts</th><th>Opportunities</th><th>Projects__r</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><strong>Acme Corp</strong></td>
+                  <td><div class="nested-child-box"><div class="nested-child-item">Aarav Patel</div><div class="nested-child-item">Maya Lin</div></div></td>
+                  <td><div class="nested-child-box"><div class="nested-child-item">Acme Cloud Upgrade ($120K)</div><div class="nested-child-item">Acme AI Add-On ($85K)</div></div></td>
+                  <td><div class="nested-child-box"><div class="nested-child-item">Acme Cloud Migration ($150K)</div></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="demo-takeaway">
+          <strong>Depth Limit Note:</strong> In <strong>Apex</strong>, parent-to-child subqueries go 1 level down (Parent &rarr; Child). In <strong>REST/SOAP/Bulk API (v58.0+)</strong>, Salesforce now supports nesting up to <strong>5 levels deep</strong> (e.g. Account &rarr; Contacts &rarr; Cases &rarr; ...)!
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         4. SELF-RELATIONSHIPS (ACCOUNT HIERARCHY) — 2 CASES!
+         ================================================================ -->
+    <h2 id="self-relationships">4. Self-Relationships (An Object Pointing to ITSELF!)</h2>
+    <p>
+      In NovaTech CRM, <strong>Acme Europe</strong> (<code>001A08</code>) is a subsidiary whose <code>ParentId</code> points to <strong>Acme Corp</strong> (<code>001A01</code>) — BOTH rows live inside the <strong>same <code>Account</code> table</strong>!
+      Walking UP uses <code>Parent.Name</code>; walking DOWN uses <code>ChildAccounts</code>!
+    </p>
+
+    <div class="grid-2">
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Self-Rel Case 1 of 2 &bull; Subsidiary &rarr; HQ</span><h3 class="demo-title">Walk UP via <code>Parent.Name</code></h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-query="SELECT Name, BillingCountry, Parent.Name FROM Account WHERE ParentId != null">
+            <div class="query-box-bar"><span class="query-box-label">SOQL</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">BillingCountry</span><span class="q-punct">,</span> <span class="q-rel">Parent.Name</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">ParentId</span> <span class="q-op">!=</span> <span class="q-val">null</span></pre>
+          </div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">1 row</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th>Country</th><th>Parent.Name</th></tr></thead><tbody><tr><td>Acme Europe</td><td>UK</td><td><strong>Acme Corp</strong></td></tr></tbody></table></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Self-Rel Case 2 of 2 &bull; HQ &rarr; Subsidiaries</span><h3 class="demo-title">Walk DOWN via <code>ChildAccounts</code></h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-query="SELECT Name, (SELECT Name, BillingCountry FROM ChildAccounts) FROM Account WHERE Id = '001A01'">
+            <div class="query-box-bar"><span class="query-box-label">SOQL</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span>
+       <span class="q-punct">(</span><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">BillingCountry</span> <span class="q-kw">FROM</span> <span class="q-rel">ChildAccounts</span><span class="q-punct">)</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span> <span class="q-kw">WHERE</span> <span class="q-fld">Id</span> <span class="q-op">=</span> <span class="q-val">'001A01'</span></pre>
+          </div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">1 HQ row</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>HQ Name</th><th>ChildAccounts</th></tr></thead><tbody><tr><td>Acme Corp</td><td><div class="nested-child-box"><div class="nested-child-item">Acme Europe (UK)</div></div></td></tr></tbody></table></div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- ================================================================
+         5. JUNCTION OBJECTS (MANY-TO-MANY) — 2 CASES!
+         ================================================================ -->
+    <h2 id="junction-objects">5. Junction Objects (Many-to-Many Relationships)</h2>
+    <p>
+      What if <strong>one Student can take MANY Courses</strong> AND <strong>one Course can have MANY Students</strong>?
+      Databases solve Many-to-Many with a <strong>bridge table in the middle</strong> called a <strong>Junction Object</strong> (e.g. <code>Enrollment__c</code>), which has <strong>TWO Master-Detail lookups</strong> — one pointing to <code>Student__c</code> and one pointing to <code>Course__c</code>!
+    </p>
+
+    <div class="visual-diagram">
+      <div class="visual-diagram-caption"><span>Visual Many-to-Many Bridge: Student__c &larr; Enrollment__c (Junction) &rarr; Course__c</span></div>
+      <div class="pipeline" style="justify-content:center;">
+        <div class="pipe-step" style="border-color:var(--tok-object);background:var(--tok-object-bg);min-width:170px;"><span class="pipe-step-num">Parent #1</span><span class="pipe-step-name">Student__c</span><span class="pipe-step-desc">Aarav, Maya</span></div>
+        <span class="pipe-arrow">&larr; 1:N &mdash;</span>
+        <div class="pipe-step" style="border-color:var(--tok-rel);background:var(--tok-rel-bg);min-width:220px;"><span class="pipe-step-num">Junction Bridge</span><span class="pipe-step-name">Enrollment__c</span><span class="pipe-step-desc">Student__c + Course__c + Grade__c</span></div>
+        <span class="pipe-arrow">&mdash; N:1 &rarr;</span>
+        <div class="pipe-step" style="border-color:var(--tok-field);background:var(--tok-field-bg);min-width:170px;"><span class="pipe-step-num">Parent #2</span><span class="pipe-step-name">Course__c</span><span class="pipe-step-desc">SOQL 101, Apex Pro</span></div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge custom">Junction Case 1 of 2 &bull; Start at the Bridge</span><h3 class="demo-title">Walk UP to BOTH Parents at Once!</h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-playground="false">
+            <div class="query-box-bar"><span class="query-box-label">SOQL on Junction</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-rel">Student__r.Name</span><span class="q-punct">,</span>
+       <span class="q-rel">Course__r.Name</span><span class="q-punct">,</span>
+       <span class="q-fld">Grade__c</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Enrollment__c</span></pre>
+          </div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT: Flat Roster Table</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Student__r.Name</th><th>Course__r.Name</th><th>Grade__c</th></tr></thead><tbody><tr><td>Aarav</td><td>SOQL 101</td><td>A+</td></tr><tr><td>Aarav</td><td>Apex Pro</td><td>A</td></tr><tr><td>Maya</td><td>SOQL 101</td><td>A</td></tr></tbody></table></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge custom">Junction Case 2 of 2 &bull; Start at Parent #1</span><h3 class="demo-title">Walk DOWN to Junction, Then UP to Parent #2!</h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-playground="false">
+            <div class="query-box-bar"><span class="query-box-label">Hybrid Down + Up SOQL</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span>
+       <span class="q-punct">(</span><span class="q-kw">SELECT</span> <span class="q-rel">Course__r.Name</span><span class="q-punct">,</span> <span class="q-fld">Grade__c</span>
+        <span class="q-kw">FROM</span> <span class="q-rel">Enrollments__r</span><span class="q-punct">)</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Student__c</span></pre>
+          </div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT: Grouped Per Student!</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Student</th><th>Enrollments__r &rarr; Course__r</th></tr></thead><tbody><tr><td>Aarav</td><td><div class="nested-child-box"><div class="nested-child-item">SOQL 101 (A+)</div><div class="nested-child-item">Apex Pro (A)</div></div></td></tr><tr><td>Maya</td><td><div class="nested-child-box"><div class="nested-child-item">SOQL 101 (A)</div></div></td></tr></tbody></table></div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script src="js/soql-engine.js"></script>
+  <script src="js/search-index.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

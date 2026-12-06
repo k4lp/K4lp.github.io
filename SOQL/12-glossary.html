@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zero-Assumption A–Z Visual Glossary — SOQL Visual Mastery</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="12-glossary.html">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" class="page-content">
+    <section class="chapter-hero">
+      <div class="hero-eyebrow">A&ndash;Z Visual Dictionary &bull; Zero Jargon Assumed</div>
+      <h1>Every Database, Salesforce &amp; SOQL Word Explained in Plain English</h1>
+      <p class="hero-lead">
+        Ever read a tutorial and stumble over a word like <em>"Polymorphic"</em>, <em>"Foreign Key"</em>, <em>"Selectivity"</em>, <em>"Semi-Join"</em>, or <em>"Bind Variable"</em>?
+        Type any word below to get an instant plain-English definition, a mini concrete example, and a direct link to the visual tutorial!
+      </p>
+    </section>
+
+    <div class="filter-bar">
+      <input type="text" id="gl-search" class="filter-input" placeholder="Search any term... (e.g. NULL, Foreign Key, __r, FLS, Heap, Index, Subquery)">
+      <span id="gl-count" class="meta-pill">40 Terms</span>
+    </div>
+
+    <div class="grid-2" id="gl-grid"></div>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script src="js/soql-engine.js"></script>
+  <script src="js/search-index.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      var TERMS = [
+        { term: 'Aggregate Function', def: 'A math function (COUNT, SUM, AVG, MIN, MAX) that squashes many rows into one summary value.', ex: 'SELECT SUM(Amount) FROM Opportunity', link: '06-aggregates-and-grouping.html#math-aggregates' },
+        { term: 'AggregateResult', def: 'The special Apex object type returned when your SOQL query uses GROUP BY or aggregate functions like SUM().', ex: 'Decimal tot = (Decimal) ar.get(\'totalAmt\');', link: '06-aggregates-and-grouping.html#group-by' },
+        { term: 'Alias', def: 'A short custom nickname for an aggregate column or object — written WITHOUT the SQL keyword AS.', ex: 'SELECT SUM(Amount) totalRev FROM Opportunity', link: '02-select-and-from.html#aliases-formatting' },
+        { term: 'ALL ROWS', def: 'Apex SOQL modifier that reveals soft-deleted Recycle Bin records (IsDeleted = true) and archived tasks/events.', ex: 'SELECT Name FROM Account ALL ROWS', link: '04-sorting-and-slicing.html#all-rows' },
+        { term: 'Anti-Join', def: 'Using WHERE Id NOT IN (SELECT ...) to find parent records that have ZERO matching child records.', ex: 'SELECT Name FROM Account WHERE Id NOT IN (SELECT AccountId FROM Contact WHERE AccountId != null)', link: '08-advanced-queries.html#anti-joins' },
+        { term: 'API Name', def: 'The exact technical identifier Salesforce uses in code & SOQL (no spaces; custom names end in __c or __r).', ex: 'Start_Date__c (not "Start Date")', link: '01-database-basics.html#standard-vs-custom' },
+        { term: 'Bind Variable (:var)', def: 'An Apex variable prefixed with a colon (:) inside SOQL to safely pass dynamic values without SOQL Injection.', ex: 'WHERE Industry = :targetIndustry', link: '09-apex-and-performance.html#bind-variables' },
+        { term: 'Boolean (Checkbox)', def: 'A true/false value. In SOQL, write true or false with NO single quotes.', ex: 'WHERE IsWon = true', link: '01-database-basics.html#data-types-null' },
+        { term: 'Bulkification', def: 'Writing Apex so 1 SOQL query handles 200+ records at once via Sets & Maps instead of firing SOQL inside a for-loop.', ex: 'WHERE Id IN :acctIdSet', link: '09-apex-and-performance.html#bulkification-limits' },
+        { term: 'Child-to-Parent Query', def: 'Walking UP from a child record to its parent using dot notation (.) — up to 5 levels up.', ex: 'SELECT Name, Account.Name FROM Contact', link: '05-relationships.html#child-to-parent' },
+        { term: 'Child Relationship Name', def: 'The plural name used inside a parent-to-child subquery FROM clause (Contacts, Opportunities, Milestones__r).', ex: '(SELECT Name FROM Contacts)', link: '05-relationships.html#parent-to-child' },
+        { term: 'Clause', def: 'One structural building block of a SOQL sentence (SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT).', ex: 'WHERE Rating = \'Hot\'', link: '02-select-and-from.html#execution-order' },
+        { term: 'CRUD & FLS', def: 'Object-level permissions (Create/Read/Update/Delete) and Field-Level Security controlling which columns a user may see.', ex: 'SELECT AnnualRevenue FROM Account WITH USER_MODE', link: '08-advanced-queries.html#security-modes' },
+        { term: 'Custom Suffix (__c / __r)', def: '__c marks custom objects & fields (data container); __r marks custom relationship bridges (walking up or down).', ex: 'Project__c, Account__r.Name, Milestones__r', link: '01-database-basics.html#standard-vs-custom' },
+        { term: 'Date Literal', def: 'An unquoted dynamic time-window word evaluated relative to today (TODAY, YESTERDAY, THIS_MONTH, LAST_N_DAYS:10).', ex: 'WHERE CloseDate = THIS_MONTH', link: '07-dates-and-functions.html#date-literals' },
+        { term: 'DML (Data Manipulation Language)', def: 'Apex commands that MODIFY data (insert, update, upsert, delete, undelete). SOQL only READS data!', ex: 'update accountList;', link: '01-database-basics.html#soql-vs-sql-sosl' },
+        { term: 'Dynamic SOQL', def: 'Building a SOQL query as a runtime String and executing it with Database.query() or Database.queryWithBinds().', ex: 'Database.queryWithBinds(q, binds, AccessLevel.USER_MODE)', link: '09-apex-and-performance.html#dynamic-soql' },
+        { term: 'Field (Column)', def: 'A single vertical attribute stored on every record of an Object (like Name, Email, or Amount).', ex: 'Account.AnnualRevenue', link: '01-database-basics.html#excel-to-salesforce' },
+        { term: 'Foreign Key (FK)', def: 'A Lookup or Master-Detail field on a Child record that stores the Primary Key Id of its Parent record.', ex: 'Contact.AccountId = \'001A01\'', link: '01-database-basics.html#keys-explained' },
+        { term: 'Full Table Scan', def: 'When Salesforce cannot use an Index and must read every single row in a table one by one — slow on big tables!', ex: 'Caused by Name LIKE \'%Acme%\'', link: '09-apex-and-performance.html#selectivity-indexing' },
+        { term: 'Governor Limits', def: 'Strict multi-tenant runtime caps in Salesforce (100 sync SOQLs, 50,000 rows retrieved, 6MB heap).', ex: 'Too many SOQL queries: 101', link: '09-apex-and-performance.html#bulkification-limits' },
+        { term: 'GROUP BY', def: 'Sorts rows with identical field values into visual buckets before running COUNT/SUM/AVG on each bucket.', ex: 'GROUP BY StageName', link: '06-aggregates-and-grouping.html#group-by' },
+        { term: 'HAVING', def: 'Filters whole grouped buckets AFTER aggregates are computed (whereas WHERE filters raw rows BEFORE grouping).', ex: 'HAVING SUM(Amount) > 200000', link: '06-aggregates-and-grouping.html#having-clause' },
+        { term: 'Heap Size', def: 'The RAM memory available to your Apex transaction (6 MB sync / 12 MB async). SOQL For Loops protect it!', ex: 'for (List<Account> b : [SELECT ...])', link: '09-apex-and-performance.html#soql-for-loops' },
+        { term: 'Index (Database Index)', def: 'A sorted fast-lookup directory (like a book\'s back index) on key fields (Id, Name, OwnerId, CreatedDate, Lookups, External ID).', ex: 'WHERE Id = \'001A01\' (instant!)', link: '09-apex-and-performance.html#selectivity-indexing' },
+        { term: 'Junction Object', def: 'A custom bridge object with 2 Master-Detail fields used to represent a Many-to-Many relationship.', ex: 'Student__c <- Enrollment__c -> Course__c', link: '05-relationships.html#junction-objects' },
+        { term: 'Keyset Pagination', def: 'High-scale pagination using WHERE Id > :lastSeenId ORDER BY Id ASC LIMIT N to bypass OFFSET\'s 2,000-row limit.', ex: 'WHERE Id > \'001A03\' ORDER BY Id ASC LIMIT 50', link: '04-sorting-and-slicing.html#offset-clause' },
+        { term: 'Lookup Relationship', def: 'A loose link from Child to Parent where the parent is optional (FK can be NULL) and deleting the parent keeps the child.', ex: 'Contact.AccountId -> Account', link: '05-relationships.html#lookup-vs-md' },
+        { term: 'Master-Detail Relationship', def: 'A tight parent-child link where parent is required, sharing is inherited, and deleting parent cascade-deletes children.', ex: 'Milestone__c.Project__c -> Project__c', link: '05-relationships.html#lookup-vs-md' },
+        { term: 'Multi-Select Picklist', def: 'A field holding multiple semicolon-separated choices (e.g. \'Apex;SOQL\'), queried with INCLUDES and EXCLUDES.', ex: 'Skills__c INCLUDES (\'Apex;SOQL\')', link: '03-where-and-operators.html#op-includes-excludes' },
+        { term: 'NULL', def: 'An empty, blank, missing cell — NOT zero (0) and NOT the word "null". Tested in SOQL using = null / != null.', ex: 'WHERE AccountId = null', link: '01-database-basics.html#data-types-null' },
+        { term: 'Object (sObject)', def: 'Salesforce\'s term for a database Table (Account, Contact, Opportunity, or custom Project__c).', ex: 'FROM Account', link: '01-database-basics.html#excel-to-salesforce' },
+        { term: 'Parent-to-Child Query', def: 'Walking DOWN from a parent to all its related children using a nested subquery in parentheses inside SELECT.', ex: 'SELECT Name, (SELECT Name FROM Contacts) FROM Account', link: '05-relationships.html#parent-to-child' },
+        { term: 'Polymorphic Lookup', def: 'A lookup field that can point to MULTIPLE different object types (e.g. Task.WhoId -> Contact OR Lead). Queried via TYPEOF.', ex: 'TYPEOF What WHEN Account THEN Industry END', link: '08-advanced-queries.html#polymorphic-typeof' },
+        { term: 'Primary Key (PK / Id)', def: 'Every record\'s permanent unique 15/18-character Salesforce Id (first 3 chars identify the object: 001=Account, 003=Contact).', ex: '001A01', link: '01-database-basics.html#keys-explained' },
+        { term: 'Record (Row)', def: 'One single horizontal entry inside an Object (e.g. one specific company like Acme Corp).', ex: 'Row 001A01 = Acme Corp', link: '01-database-basics.html#excel-to-salesforce' },
+        { term: 'Selectivity', def: 'How small a slice of a huge table your indexed WHERE clause matches (<30% standard / <10% custom index keeps queries fast!).', ex: 'Query Plan Relative Cost < 1.0', link: '09-apex-and-performance.html#selectivity-indexing' },
+        { term: 'Semi-Join', def: 'Using WHERE Id IN (SELECT ...) to return only parent records that HAVE at least one matching child record.', ex: 'WHERE Id IN (SELECT AccountId FROM Opportunity)', link: '08-advanced-queries.html#semi-joins' },
+        { term: 'SOQL Injection', def: 'A security attack where user input breaks out of single quotes in concatenated dynamic SOQL. Prevent with bind variables!', ex: 'Database.queryWithBinds(...)', link: '09-apex-and-performance.html#dynamic-soql' },
+        { term: 'SOSL', def: 'Salesforce Object Search Language — Google-style full-text keyword search across MANY unrelated objects at once.', ex: 'FIND {Acme} RETURNING Account(Name), Contact(Name)', link: '01-database-basics.html#soql-vs-sql-sosl' }
+      ];
+
+      var grid = document.getElementById('gl-grid');
+      var search = document.getElementById('gl-search');
+      var countPill = document.getElementById('gl-count');
+
+      function esc(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function render(filterText) {
+        var q = (filterText || '').trim().toLowerCase();
+        var filtered = TERMS.filter(function (t) {
+          return !q || t.term.toLowerCase().indexOf(q) !== -1 || t.def.toLowerCase().indexOf(q) !== -1 || t.ex.toLowerCase().indexOf(q) !== -1;
+        });
+        countPill.textContent = filtered.length + ' of ' + TERMS.length + ' Terms';
+        grid.innerHTML = filtered.map(function (t) {
+          return '<article class="concept-card">'
+            + '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:0.5rem;margin-bottom:0.35rem;">'
+            + '<h3 style="margin:0;font-size:1rem;">' + esc(t.term) + '</h3>'
+            + '<a href="' + t.link + '" style="font-size:0.76rem;font-weight:700;white-space:nowrap;">Learn visually &rarr;</a>'
+            + '</div>'
+            + '<p style="font-size:0.86rem;margin-bottom:0.55rem;">' + esc(t.def) + '</p>'
+            + '<div style="font-family:var(--font-mono);font-size:0.76rem;background:var(--bg-subtle);border:1px solid var(--border-subtle);padding:0.38rem 0.55rem;border-radius:5px;overflow-x:auto;">' + esc(t.ex) + '</div>'
+            + '</article>';
+        }).join('');
+      }
+
+      search.addEventListener('input', function () { render(search.value); });
+      render('');
+    })();
+  </script>
+</body>
+</html>

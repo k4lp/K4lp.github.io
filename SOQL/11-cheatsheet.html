@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Master Structured SOQL Cheat Sheet — SOQL Visual Mastery</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="11-cheatsheet.html">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" class="page-content">
+    <section class="chapter-hero">
+      <div class="hero-eyebrow">Quick Reference &bull; Printable Master Sheet</div>
+      <h1>Master Structured SOQL Cheat Sheet</h1>
+      <p class="hero-lead">
+        Every SOQL clause, execution step, filter operator, relationship naming pattern, aggregate function, date literal, security mode, Apex bind pattern, and Governor Limit — organized in one filterable, print-ready page!
+      </p>
+      <div class="hero-meta-row">
+        <button type="button" class="complete-btn" onclick="window.print()">Print / Save as PDF</button>
+        <a class="topbar-btn" href="10-playground.html" style="text-decoration:none;height:38px;">Test Any Pattern Live &rarr;</a>
+      </div>
+    </section>
+
+    <div class="filter-bar" aria-label="Filter cheat sheet cards">
+      <input type="text" id="cs-search" class="filter-input" placeholder="Instant filter... (e.g. NULL, LIKE, __r, ROLLUP, TODAY, USER_MODE, 100)">
+      <button type="button" class="filter-pill-btn active" data-cat="all">All</button>
+      <button type="button" class="filter-pill-btn" data-cat="clauses">Clauses &amp; Order</button>
+      <button type="button" class="filter-pill-btn" data-cat="operators">Operators</button>
+      <button type="button" class="filter-pill-btn" data-cat="relationships">Relationships</button>
+      <button type="button" class="filter-pill-btn" data-cat="aggregates">Aggregates</button>
+      <button type="button" class="filter-pill-btn" data-cat="dates">Dates &amp; Functions</button>
+      <button type="button" class="filter-pill-btn" data-cat="advanced">Advanced &amp; Security</button>
+      <button type="button" class="filter-pill-btn" data-cat="apex">Apex &amp; Limits</button>
+    </div>
+
+    <div class="cheat-grid" id="cheat-grid">
+      <!-- 1. Complete Clause Skeleton -->
+      <section class="cheat-card" data-cat="clauses">
+        <div class="cheat-card-head"><span>1. Full SOQL Clause Write Order</span><a href="02-select-and-from.html" style="font-size:0.75rem;">Ch 2 &rarr;</a></div>
+        <div class="cheat-card-body">
+          <pre style="margin:0;font-family:var(--font-mono);font-size:0.8rem;line-height:1.55;overflow-x:auto;">SELECT fieldList [subquery] [TYPEOF...]
+FROM ObjectType [alias]
+[USING SCOPE filterScope]
+[WHERE conditionExpression]
+[WITH DATA CATEGORY ...]
+[WITH USER_MODE | SYSTEM_MODE | SECURITY_ENFORCED]
+[GROUP BY fieldList | ROLLUP(...) | CUBE(...)]
+[HAVING aggregateCondition]
+[ORDER BY field [ASC|DESC] [NULLS FIRST|LAST]]
+[LIMIT numberOfRows]
+[OFFSET numberOfRowsToSkip]
+[FOR VIEW | FOR REFERENCE | FOR UPDATE]
+[ALL ROWS]</pre>
+        </div>
+      </section>
+
+      <!-- 2. Execution Order -->
+      <section class="cheat-card" data-cat="clauses">
+        <div class="cheat-card-head"><span>2. Runtime Execution Order</span><a href="02-select-and-from.html#execution-order" style="font-size:0.75rem;">Ch 2 &rarr;</a></div>
+        <div class="cheat-card-body">
+          <ol style="font-size:0.84rem;margin:0;padding-left:1.25rem;">
+            <li><strong>FROM</strong> &mdash; Open object table (hide <code>IsDeleted=true</code> unless <code>ALL ROWS</code>).</li>
+            <li><strong>WHERE</strong> &mdash; Filter individual rows (can test unselected fields!).</li>
+            <li><strong>GROUP BY</strong> &mdash; Sort surviving rows into labeled buckets.</li>
+            <li><strong>HAVING</strong> &mdash; Drop buckets failing aggregate conditions.</li>
+            <li><strong>SELECT</strong> &mdash; Project columns, parent dot-paths, child subqueries.</li>
+            <li><strong>ORDER BY</strong> &mdash; Sort output (default <code>ASC NULLS FIRST</code>!).</li>
+            <li><strong>OFFSET &rarr; LIMIT</strong> &mdash; Skip M rows, keep at most N rows.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- 3. All Comparison & Filter Operators -->
+      <section class="cheat-card" data-cat="operators">
+        <div class="cheat-card-head"><span>3. All WHERE Filter Operators</span><a href="03-where-and-operators.html" style="font-size:0.75rem;">Ch 3 &rarr;</a></div>
+        <div class="cheat-card-body">
+          <table class="data-table" style="font-size:0.78rem;">
+            <thead><tr><th>Operator</th><th>Meaning / NULL Quirk</th></tr></thead>
+            <tbody>
+              <tr><td><code>=</code></td><td class="wrap-cell">Exact match (text is case-insensitive!). <code>= null</code> checks blank.</td></tr>
+              <tr><td><code>!=</code> / <code>&lt;&gt;</code></td><td class="wrap-cell">Not equal. <strong>INCLUDES NULL rows in SOQL!</strong></td></tr>
+              <tr><td><code>&lt;, &lt;=, &gt;, &gt;=</code></td><td class="wrap-cell">Numbers &amp; unquoted dates. Always excludes NULL!</td></tr>
+              <tr><td><code>LIKE</code></td><td class="wrap-cell">Text match: <code>%</code> = 0+ chars, <code>_</code> = 1 char. Escape with <code>\%</code>, <code>\_</code>.</td></tr>
+              <tr><td><code>IN / NOT IN</code></td><td class="wrap-cell">Match/exclude list or semi-join subquery. <code>NOT IN</code> includes NULL!</td></tr>
+              <tr><td><code>INCLUDES</code></td><td class="wrap-cell">Multi-select picklist: <code>'A;B'</code> = AND, <code>'A','B'</code> = OR.</td></tr>
+              <tr><td><code>EXCLUDES</code></td><td class="wrap-cell">Multi-select exclusion: <code>'A','B'</code> rejects either; <code>'A;B'</code> rejects both.</td></tr>
+              <tr><td><code>AND / OR / NOT</code></td><td class="wrap-cell">Precedence: <code>NOT</code> &rarr; <code>AND</code> &rarr; <code>OR</code>. Always wrap <code>(A OR B) AND C</code>!</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. Sorting, Slicing & Modifiers -->
+      <section class="cheat-card" data-cat="clauses">
+        <div class="cheat-card-head"><span>4. ORDER BY, LIMIT, OFFSET, FOR &amp; ALL ROWS</span><a href="04-sorting-and-slicing.html" style="font-size:0.75rem;">Ch 4 &rarr;</a></div>
+        <div class="cheat-card-body">
+          <ul style="font-size:0.83rem;margin:0;padding-left:1.2rem;">
+            <li><strong>Top-N Safe Pattern:</strong> <code>ORDER BY Amount DESC NULLS LAST LIMIT 5</code> (default is <code>NULLS FIRST</code>!).</li>
+            <li><strong>OFFSET Cap:</strong> Max <strong>2,000</strong> rows. Beyond 2,000, use Keyset Pagination: <code>WHERE Id &gt; :lastId ORDER BY Id ASC LIMIT 50</code>.</li>
+            <li><strong><code>FOR VIEW</code> / <code>FOR REFERENCE</code>:</strong> Updates <code>RecentlyViewed</code> / <code>LastReferencedDate</code>.</li>
+            <li><strong><code>FOR UPDATE</code>:</strong> Locks rows in Apex (cannot combine with <code>ORDER BY</code>!).</li>
+            <li><strong><code>ALL ROWS</code>:</strong> Apex-only; includes Recycle Bin (<code>IsDeleted = true</code>) &amp; archived activities.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 5. Relationships Naming Decoder -->
+      <section class="cheat-card" data-cat="relationships">
+        <div class="cheat-card-head"><span>5. Relationship Naming Decoder (__c vs __r)</span><a href="05-relationships.html" style="font-size:0.75rem;">Ch 5 &rarr;</a></div>
+        <div class="cheat-card-body">
+          <table class="data-table" style="font-size:0.78rem;">
+            <thead><tr><th>Direction</th><th>Standard</th><th>Custom</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Child &rarr; Parent (UP)</strong></td><td>Drop <code>Id</code>: <code>Account.Name</code>, <code>Owner.Name</code></td><td>Swap <code>__c</code> &rarr; <code>__r</code>: <code>Account__r.Name</code></td></tr>
+              <tr><td><strong>Parent &rarr; Child (DOWN)</strong></td><td>Plural subquery: <code>(SELECT Name FROM Contacts)</code></td><td>Plural + <code>__r</code>: <code>(SELECT Name FROM Milestones__r)</code></td></tr>
+              <tr><td><strong>Self-Hierarchy</strong></td><td>UP: <code>Parent.Name</code> / DOWN: <code>ChildAccounts</code></td><td>UP: <code>Parent__r.Name</code> / DOWN: <code>Children__r</code></td></tr>
+              <tr><td><strong>Depth Limit</strong></td><td colspan="2">UP: <strong>5 levels</strong> (55 rels). DOWN: <strong>1 level</strong> in Apex (5 levels in API v58+; max 20 subqueries).</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. Aggregates & Grouping -->
+      <section class="cheat-card" data-cat="aggregates">
+        <div class="cheat-card-head"><span>6. Aggregates, GROUP BY, HAVING, ROLLUP &amp; CUBE</span><a href="06-aggregates-and-grouping.html" style="font-size:0.75rem;">Ch 6 &rarr;</a></div>
+        <div class="cheat-card-body">
+          <ul style="font-size:0.83rem;margin:0;padding-left:1.2rem;">
+            <li><code>COUNT()</code> &rarr; returns <code>Integer</code> (cannot mix with fields/GROUP BY).</li>
+            <li><code>COUNT(Id)</code> &rarr; counts all rows; <code>COUNT(Amount)</code> &rarr; skips NULLs!</li>
+            <li><code>COUNT_DISTINCT(Field)</code> &rarr; unique non-null count.</li>
+            <li><code>SUM()</code>, <code>AVG()</code>, <code>MIN()</code>, <code>MAX()</code> &rarr; all skip NULLs (<code>AVG</code> divides by non-null count!).</li>
+            <li>Unnamed aggregates become <code>expr0, expr1...</code> in <code>AggregateResult</code>. Name aliases WITHOUT <code>AS</code>!</li>
+            <li><code>WHERE</code> filters raw rows BEFORE buckets; <code>HAVING</code> filters buckets AFTER math!</li>
+            <li><code>GROUP BY ROLLUP(A,B)</code> = hierarchical subtotals; <code>CUBE(A,B)</code> = all cross-subtotals; <code>GROUPING(A)=1</code> marks subtotal rows.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 7. Date Formats & Date Literals -->
+      <section class="cheat-card" data-cat="dates">
+        <div class="cheat-card-head"><span>7. Dates &amp; Relative Date Literals (NO Quotes!)</span><a href="07-dates-and-functions.html" style="font-size:0.75rem;">Ch 7 &rarr;</a></div>
+        <div class="cheat-card-body">
+          <ul style="font-size:0.82rem;margin:0;padding-left:1.2rem;">
+            <li><strong>ISO Date:</strong> <code>2026-06-15</code> &nbsp;|&nbsp; <strong>ISO DateTime:</strong> <code>2026-06-15T09:30:00Z</code></li>
+            <li><strong>Days:</strong> <code>YESTERDAY</code>, <code>TODAY</code>, <code>TOMORROW</code>, <code>N_DAYS_AGO:n</code></li>
+            <li><strong>Calendar:</strong> <code>THIS|LAST|NEXT_WEEK</code>, <code>_MONTH</code>, <code>_QUARTER</code>, <code>_YEAR</code></li>
+            <li><strong>Rolling N:</strong> <code>LAST_90_DAYS</code>, <code>NEXT_90_DAYS</code>, <code>LAST_N_DAYS:n</code>, <code>NEXT_N_DAYS:n</code>, <code>LAST_N_MONTHS:n</code>, <code>LAST_N_YEARS:n</code></li>
+            <li><strong>Fiscal:</strong> <code>THIS_FISCAL_QUARTER</code>, <code>LAST_FISCAL_YEAR</code>, <code>LAST_N_FISCAL_YEARS:n</code></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 8. Built-In Functions -->
+      <section class="cheat-card" data-cat="dates">
+        <div class="cheat-card-head"><span>8. Built-In SOQL Functions</span><a href="07-dates-and-functions.html#date-functions" style="font-size:0.75rem;">Ch 7 &rarr;</a></div>
+        <div class="cheat-card-body">
+          <ul style="font-size:0.82rem;margin:0;padding-left:1.2rem;">
+            <li><strong>Date Parts:</strong> <code>CALENDAR_YEAR()</code>, <code>CALENDAR_MONTH()</code>, <code>CALENDAR_QUARTER()</code>, <code>DAY_IN_MONTH()</code>, <code>DAY_IN_WEEK()</code>, <code>DAY_ONLY()</code>, <code>HOUR_IN_DAY()</code>, <code>WEEK_IN_YEAR()</code>, <code>FISCAL_YEAR()</code></li>
+            <li><strong>Timezone:</strong> <code>convertTimezone(CreatedDate)</code> inside date functions shifts UTC &rarr; User local time.</li>
+            <li><strong>Presentation:</strong> <code>FORMAT(Amount)</code>, <code>toLabel(StageName)</code>, <code>convertCurrency(Amount)</code></li>
+            <li><strong>Geo:</strong> <code>DISTANCE(Location__c, GEOLOCATION(lat, lng), 'mi'|'km') &lt; 25</code></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 9. Advanced Patterns & Security -->
+      <section class="cheat-card" data-cat="advanced">
+        <div class="cheat-card-head"><span>9. Semi/Anti-Joins, TYPEOF, Security &amp; FIELDS()</span><a href="08-advanced-queries.html" style="font-size:0.75rem;">Ch 8 &rarr;</a></div>
+        <div class="cheat-card-body">
+          <ul style="font-size:0.82rem;margin:0;padding-left:1.2rem;">
+            <li><strong>Semi-Join:</strong> <code>WHERE Id IN (SELECT AccountId FROM Opportunity WHERE IsWon = true)</code> (max 2; different object!)</li>
+            <li><strong>Anti-Join:</strong> <code>WHERE Id NOT IN (SELECT AccountId FROM Contact WHERE AccountId != null)</code></li>
+            <li><strong>Polymorphic:</strong> <code>TYPEOF What WHEN Account THEN Name, Industry WHEN Opportunity THEN Amount ELSE Name END</code> &amp; <code>Owner.Type = 'Group'</code></li>
+            <li><strong>Security:</strong> Prefer <code>WITH USER_MODE</code> (enforces CRUD + FLS + Sharing across entire query!). Use <code>Security.stripInaccessible()</code> for silent stripping.</li>
+            <li><strong><code>FIELDS()</code>:</strong> <code>FIELDS(STANDARD)</code> (Apex OK); <code>FIELDS(CUSTOM)</code> &amp; <code>FIELDS(ALL)</code> require <code>LIMIT &lt;= 200</code>.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 10. Apex, Injection & Performance -->
+      <section class="cheat-card" data-cat="apex">
+        <div class="cheat-card-head"><span>10. Apex Patterns, Limits &amp; Query Tuning</span><a href="09-apex-and-performance.html" style="font-size:0.75rem;">Ch 9 &rarr;</a></div>
+        <div class="cheat-card-body">
+          <ul style="font-size:0.82rem;margin:0;padding-left:1.2rem;">
+            <li><strong>Governor Limits:</strong> <strong>100</strong> sync / <strong>200</strong> async SOQLs; <strong>50,000</strong> rows (Batch QueryLocator: <strong>50M</strong>); <strong>100K</strong> char query; <strong>120s</strong> timeout.</li>
+            <li><strong>Map Shortcut:</strong> <code>new Map&lt;Id, Account&gt;([SELECT Id, Name FROM Account])</code></li>
+            <li><strong>Safe Dynamic SOQL:</strong> <code>Database.queryWithBinds(q, bindMap, AccessLevel.USER_MODE)</code> (immune to injection!).</li>
+            <li><strong>Heap Safe:</strong> <code>for (List&lt;Account&gt; batch : [SELECT ...])</code> streams 200 rows at a time!</li>
+            <li><strong>Indexed Fields:</strong> <code>Id</code>, <code>Name</code>, <code>OwnerId</code>, <code>CreatedDate</code>, <code>SystemModstamp</code>, Lookups, Master-Detail, External ID, Unique.</li>
+            <li><strong>Avoid Index Killers:</strong> Leading <code>'%abc'</code>, <code>!=</code>, <code>NOT IN</code>, non-deterministic formulas. Target Query Plan Cost <strong>&lt; 1.0</strong>!</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script src="js/soql-engine.js"></script>
+  <script src="js/search-index.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      var search = document.getElementById('cs-search');
+      var cards = Array.prototype.slice.call(document.querySelectorAll('#cheat-grid .cheat-card'));
+      var pills = Array.prototype.slice.call(document.querySelectorAll('.filter-pill-btn'));
+      var activeCat = 'all';
+
+      function applyFilter() {
+        var q = (search.value || '').trim().toLowerCase();
+        for (var i = 0; i < cards.length; i++) {
+          var c = cards[i];
+          var catOk = activeCat === 'all' || c.getAttribute('data-cat') === activeCat;
+          var txtOk = !q || c.textContent.toLowerCase().indexOf(q) !== -1;
+          c.style.display = (catOk && txtOk) ? '' : 'none';
+        }
+      }
+
+      search.addEventListener('input', applyFilter);
+      pills.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          activeCat = btn.getAttribute('data-cat');
+          pills.forEach(function (p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          applyFilter();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

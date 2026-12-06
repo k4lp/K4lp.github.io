@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 8: Semi-Joins, Anti-Joins, TYPEOF, Security &amp; FIELDS() — SOQL Visual Mastery</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="08-advanced-queries.html">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" class="page-content">
+    <section class="chapter-hero">
+      <div class="hero-eyebrow">Chapter 08 &bull; Advanced SOQL Power Features</div>
+      <h1>Semi-Joins, Anti-Joins, Polymorphic <code>TYPEOF</code>, Security Modes, Scopes &amp; <code>FIELDS()</code></h1>
+      <p class="hero-lead">
+        Now you step into <strong>Senior Salesforce Developer</strong> territory! Here you will master cross-object existence filters (<strong>Semi-Joins &amp; Anti-Joins</strong>),
+        multi-target lookups (<strong>Polymorphic <code>TYPEOF</code></strong>), modern Salesforce security enforcement (<strong><code>WITH USER_MODE</code></strong> vs <code>WITH SECURITY_ENFORCED</code>),
+        <strong><code>USING SCOPE</code></strong>, <strong><code>WITH DATA CATEGORY</code></strong>, and <strong><code>FIELDS()</code></strong> — each with visual diagrams and 2+ concrete Input &rarr; Output demos!
+      </p>
+      <div class="hero-meta-row">
+        <span class="meta-pill">14 Advanced Visual Demos</span>
+        <span class="meta-pill">Switchboard &amp; Filter Diagrams</span>
+        <span class="meta-pill">Modern API v57+ Security Rules</span>
+      </div>
+    </section>
+
+    <div class="jump-strip">
+      <span class="jump-strip-label">Jump to:</span>
+      <a class="jump-pill" href="#semi-joins">1. Semi-Joins (Id IN Subquery)</a>
+      <a class="jump-pill" href="#anti-joins">2. Anti-Joins (Id NOT IN Subquery)</a>
+      <a class="jump-pill" href="#polymorphic-typeof">3. Polymorphic Lookups &amp; TYPEOF</a>
+      <a class="jump-pill" href="#security-modes">4. WITH USER_MODE / SECURITY_ENFORCED / SYSTEM_MODE</a>
+      <a class="jump-pill" href="#scope-datacategory">5. USING SCOPE &amp; WITH DATA CATEGORY</a>
+      <a class="jump-pill" href="#fields-function">6. FIELDS(ALL / STANDARD / CUSTOM)</a>
+    </div>
+
+    <!-- ================================================================
+         1. SEMI-JOINS (WHERE Id IN (SELECT ...))
+         ================================================================ -->
+    <h2 id="semi-joins">1. Semi-Joins: <code>WHERE Id IN (SELECT ...)</code></h2>
+    <p>
+      Remember Chapter 5? When you ran <code>SELECT Name, (SELECT Name FROM Opportunities WHERE IsWon = true) FROM Account</code>, Accounts with ZERO won deals still showed up!
+      What if you ONLY want Accounts that <strong>ACTUALLY HAVE</strong> at least one matching child record?
+      You put a subquery inside the <strong><code>WHERE</code> clause</strong>! Salesforce runs the inner query FIRST to build a clean <strong>Set of IDs</strong>, then filters the outer table against that ID Set!
+    </p>
+
+    <div class="flow-connector">
+      <span class="flow-step-chip">Step 1: Run Inner Subquery</span> &rarr;
+      <span class="flow-step-chip">Builds ID Badge Set: {'001A01', '001A02', '001A04', '001A05'}</span> &rarr;
+      <span class="flow-step-chip">Step 2: Outer Account checks WHERE Id IN Badge Set!</span>
+    </div>
+
+    <!-- SEMI-JOIN CASE 1 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Semi-Join Case 1 of 2 &bull; Standard Cross-Object</span>
+          <h3 class="demo-title">Find ONLY Accounts That Have At Least One Closed-Won Opportunity</h3>
+          <p class="demo-question">Drops Initech (Closed Lost only), Wayne (Prospecting only), Soylent (0 deals), and Acme Europe (0 deals)!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Id, Name, Industry FROM Account WHERE Id IN (SELECT AccountId FROM Opportunity WHERE StageName = 'Closed Won')">
+          <div class="query-box-bar"><span class="query-box-label">Semi-Join SOQL</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Industry</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Id</span> <span class="q-op">IN</span> <span class="q-punct">(</span><span class="q-kw">SELECT</span> <span class="q-fld">AccountId</span> <span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span> <span class="q-kw">WHERE</span> <span class="q-fld">StageName</span> <span class="q-op">=</span> <span class="q-val">'Closed Won'</span><span class="q-punct">)</span></pre>
+        </div>
+        <div class="word-breakdown">
+          <div class="word-breakdown-title">Every Word Explained</div>
+          <div class="word-list">
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fld">Id</span> <span class="tok tok-op">IN</span> <span class="tok tok-punct">(...)</span></div><div class="word-meaning">Tests whether the Account's Primary Key exists in the set of Foreign Keys returned by the inner query.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fld">AccountId</span></div><div class="word-meaning">Inner <code>SELECT</code> MUST pick <strong>exactly ONE ID/Lookup field</strong>!</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-obj">Opportunity</span></div><div class="word-meaning">In a <code>WHERE</code> semi-join, use the <strong>Object API name</strong> (<code>Opportunity</code>, NOT plural <code>Opportunities</code>!).</div></div>
+          </div>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Only the 4 Accounts With Won Deals</span><span class="io-count-pill">4 records</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Id</th><th>Name</th><th>Industry</th></tr></thead>
+              <tbody>
+                <tr><td><span class="badge-pk">001A01</span></td><td>Acme Corp</td><td>Technology</td></tr>
+                <tr><td><span class="badge-pk">001A02</span></td><td>Globex Inc</td><td>Finance</td></tr>
+                <tr><td><span class="badge-pk">001A04</span></td><td>Umbrella Bio</td><td>Healthcare</td></tr>
+                <tr><td><span class="badge-pk">001A05</span></td><td>Stark Energy</td><td>Energy</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- SEMI-JOIN CASE 2: CUSTOM OBJECT -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge custom">Semi-Join Case 2 of 2 &bull; Custom Object Lookup (<code>Project__c</code>)</span>
+          <h3 class="demo-title">Find Accounts Currently Running an Active Custom <code>Project__c</code></h3>
+          <p class="demo-question">Inner query extracts <code>Account__c</code> values from Active projects: <code>{'001A01', '001A02'}</code>!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Id, Name FROM Account WHERE Id IN (SELECT Account__c FROM Project__c WHERE Status__c = 'Active')">
+          <div class="query-box-bar"><span class="query-box-label">Custom Semi-Join SOQL</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Id</span> <span class="q-op">IN</span> <span class="q-punct">(</span><span class="q-kw">SELECT</span> <span class="q-fld">Account__c</span> <span class="q-kw">FROM</span> <span class="q-obj">Project__c</span> <span class="q-kw">WHERE</span> <span class="q-fld">Status__c</span> <span class="q-op">=</span> <span class="q-val">'Active'</span><span class="q-punct">)</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">2 records</span></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Id</th><th>Name</th></tr></thead><tbody><tr><td><span class="badge-pk">001A01</span></td><td>Acme Corp</td></tr><tr><td><span class="badge-pk">001A02</span></td><td>Globex Inc</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         2. ANTI-JOINS (WHERE Id NOT IN (SELECT ...))
+         ================================================================ -->
+    <h2 id="anti-joins">2. Anti-Joins: <code>WHERE Id NOT IN (SELECT ...)</code> (Finding "Zero Children"!)</h2>
+    <p>
+      Flip <code>IN</code> to <code>NOT IN</code> and you get an <strong>Anti-Join</strong> — the cleanest way in Salesforce to discover parents that have <strong>NO related child records at all</strong>!
+    </p>
+
+    <div class="grid-2">
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Anti-Join Case 1 of 2 &bull; Orphan Accounts (0 Contacts)</span><h3 class="demo-title">Accounts With ZERO Contacts</h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-query="SELECT Id, Name FROM Account WHERE Id NOT IN (SELECT AccountId FROM Contact WHERE AccountId != null)">
+            <div class="query-box-bar"><span class="query-box-label">Anti-Join SOQL</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Id</span> <span class="q-op">NOT IN</span> <span class="q-punct">(</span>
+  <span class="q-kw">SELECT</span> <span class="q-fld">AccountId</span> <span class="q-kw">FROM</span> <span class="q-obj">Contact</span>
+  <span class="q-kw">WHERE</span> <span class="q-fld">AccountId</span> <span class="q-op">!=</span> <span class="q-val">null</span>
+<span class="q-punct">)</span></pre>
+          </div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">2 Accounts</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Id</th><th>Name</th></tr></thead><tbody><tr><td><span class="badge-pk">001A06</span></td><td>Wayne Retail</td></tr><tr><td><span class="badge-pk">001A07</span></td><td>Soylent Foods</td></tr></tbody></table></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Anti-Join Case 2 of 2 &bull; Untapped Accounts (0 Deals)</span><h3 class="demo-title">Accounts With ZERO Opportunities</h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-query="SELECT Id, Name FROM Account WHERE Id NOT IN (SELECT AccountId FROM Opportunity)">
+            <div class="query-box-bar"><span class="query-box-label">Anti-Join SOQL</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Id</span> <span class="q-op">NOT IN</span> <span class="q-punct">(</span>
+  <span class="q-kw">SELECT</span> <span class="q-fld">AccountId</span> <span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-punct">)</span></pre>
+          </div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">2 Accounts</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Id</th><th>Name</th></tr></thead><tbody><tr><td><span class="badge-pk">001A07</span></td><td>Soylent Foods</td></tr><tr><td><span class="badge-pk">001A08</span></td><td>Acme Europe</td></tr></tbody></table></div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-title">3 Hard Platform Limits on Semi-Joins &amp; Anti-Joins</div>
+      <p>
+        1. Maximum <strong>2</strong> semi-join / anti-join subqueries in one SOQL query.<br>
+        2. You <strong>CANNOT</strong> semi-join an object against ITSELF (e.g. <code>FROM Account WHERE Id IN (SELECT ParentId FROM Account)</code> is illegal!).<br>
+        3. You <strong>CANNOT</strong> nest a semi-join inside another semi-join, and you cannot use <code>LIMIT</code>/<code>OFFSET</code> inside a <code>WHERE</code> semi-join subquery.
+      </p>
+    </div>
+
+    <!-- ================================================================
+         3. POLYMORPHIC RELATIONSHIPS & TYPEOF
+         ================================================================ -->
+    <h2 id="polymorphic-typeof">3. Polymorphic Lookups &amp; <code>TYPEOF ... WHEN ... THEN ... ELSE ... END</code></h2>
+    <p>
+      <strong>What does "Polymorphic" mean in plain English?</strong> "Poly" = many, "Morph" = shapes!
+      A normal lookup like <code>Contact.AccountId</code> can ONLY point to <code>Account</code>.
+      A <strong>Polymorphic Lookup</strong> (like <code>Task.WhoId</code>, <code>Task.WhatId</code>, or <code>Case.OwnerId</code>) can point to <strong>DIFFERENT object types on different rows</strong>!
+    </p>
+    <ul>
+      <li><code>Task.WhoId</code> &rarr; points to a <strong><code>Contact</code></strong> (<code>003...</code>) OR a <strong><code>Lead</code></strong> (<code>00Q...</code>).</li>
+      <li><code>Task.WhatId</code> &rarr; points to an <strong><code>Account</code></strong> (<code>001...</code>) OR an <strong><code>Opportunity</code></strong> (<code>006...</code>) OR a <code>Case</code>!</li>
+      <li><code>Case.OwnerId</code> &rarr; points to a <strong><code>User</code></strong> (<code>005...</code>) OR a Queue (<strong><code>Group</code></strong>, <code>00G...</code>)!</li>
+    </ul>
+    <p>
+      Problem: You can't simply write <code>SELECT What.Amount FROM Task</code> because <code>Account</code> doesn't HAVE an <code>Amount</code> field!
+      <strong>Solution: <code>TYPEOF</code></strong> acts like a railroad switchboard: <em>"WHEN What is an Account, grab Industry; WHEN What is an Opportunity, grab Amount!"</em>
+    </p>
+
+    <!-- TYPEOF CASE 1: TASK.WHAT -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Polymorphic Case 1 of 3 &bull; <code>TYPEOF What</code> (Account vs Opportunity)</span>
+          <h3 class="demo-title">Dynamically Pull Different Fields Based on Whether <code>Task.WhatId</code> Is an Account or Opportunity!</h3>
+          <p class="demo-question">Also shows <code>What.Type</code> — a magic virtual field telling you the exact target object name!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Subject, What.Type, TYPEOF What WHEN Account THEN Name, Industry WHEN Opportunity THEN Name, Amount ELSE Name END FROM Task">
+          <div class="query-box-bar"><span class="query-box-label">Polymorphic TYPEOF Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Subject</span><span class="q-punct">,</span> <span class="q-rel">What.Type</span><span class="q-punct">,</span>
+       <span class="q-kw">TYPEOF</span> <span class="q-rel">What</span>
+         <span class="q-kw">WHEN</span> <span class="q-obj">Account</span>     <span class="q-kw">THEN</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Industry</span>
+         <span class="q-kw">WHEN</span> <span class="q-obj">Opportunity</span> <span class="q-kw">THEN</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Amount</span>
+         <span class="q-kw">ELSE</span> <span class="q-fld">Name</span>
+       <span class="q-kw">END</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Task</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Each Row Automatically Takes the Matching Track!</span><span class="io-count-pill">6 Tasks</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Subject</th><th>What.Type</th><th>Resolved TYPEOF Fields</th></tr></thead>
+              <tbody>
+                <tr class="row-pass"><td>Send architecture deck</td><td><span class="tok tok-obj">Account</span></td><td>Name = <strong>Acme Corp</strong> &bull; Industry = <strong>Technology</strong></td></tr>
+                <tr class="row-warn"><td>Review AI contract terms</td><td><span class="tok tok-fn">Opportunity</span></td><td>Name = <strong>Acme AI Add-On</strong> &bull; Amount = <strong>85000</strong></td></tr>
+                <tr><td>Intro call with prospect</td><td><span class="badge-null">NULL</span></td><td><span class="badge-null">NULL</span> (Lead tasks have no WhatId)</td></tr>
+                <tr class="row-warn"><td>Q3 renewal check-in</td><td><span class="tok tok-fn">Opportunity</span></td><td>Name = <strong>Globex Renewal</strong> &bull; Amount = <strong>180000</strong></td></tr>
+                <tr><td>Qualify inbound lead</td><td><span class="badge-null">NULL</span></td><td><span class="badge-null">NULL</span></td></tr>
+                <tr class="row-pass"><td>Executive sponsor briefing</td><td><span class="tok tok-obj">Account</span></td><td>Name = <strong>Stark Energy</strong> &bull; Industry = <strong>Energy</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- TYPEOF CASE 2 & 3: WHO & CASE.OWNER.TYPE -->
+    <div class="grid-2">
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Polymorphic Case 2 of 3 &bull; <code>TYPEOF Who</code></span><h3 class="demo-title">Contact (Email) vs Lead (Company)</h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-query="SELECT Subject, Who.Type, TYPEOF Who WHEN Contact THEN Name, Email WHEN Lead THEN Name, Company END FROM Task">
+            <div class="query-box-bar"><span class="query-box-label">TYPEOF Who</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Subject</span><span class="q-punct">,</span> <span class="q-rel">Who.Type</span><span class="q-punct">,</span>
+  <span class="q-kw">TYPEOF</span> <span class="q-rel">Who</span>
+    <span class="q-kw">WHEN</span> <span class="q-obj">Contact</span> <span class="q-kw">THEN</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Email</span>
+    <span class="q-kw">WHEN</span> <span class="q-obj">Lead</span>    <span class="q-kw">THEN</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Company</span>
+  <span class="q-kw">END</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Task</span></pre>
+          </div>
+          <div class="io-panel output">
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Subject</th><th>Who.Type</th><th>Resolved</th></tr></thead><tbody><tr><td>Send arch deck</td><td>Contact</td><td>Aarav Patel &bull; aarav@acme.com</td></tr><tr><td>Intro call</td><td>Lead</td><td>Kiran Verma &bull; Nimbus AI</td></tr><tr><td>Qualify lead</td><td>Lead</td><td>Hannah Kim &bull; Pulse Health</td></tr></tbody></table></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Polymorphic Case 3 of 3 &bull; Filtering by <code>Owner.Type</code></span><h3 class="demo-title">Find Cases Assigned to a Queue (<code>Group</code>) vs a Person (<code>User</code>)!</h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-query="SELECT CaseNumber, Subject, Owner.Type, Owner.Name FROM Case WHERE Owner.Type = 'Group'">
+            <div class="query-box-bar"><span class="query-box-label">WHERE Owner.Type = 'Group'</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">CaseNumber</span><span class="q-punct">,</span> <span class="q-fld">Subject</span><span class="q-punct">,</span>
+       <span class="q-rel">Owner.Type</span><span class="q-punct">,</span> <span class="q-rel">Owner.Name</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Case</span>
+<span class="q-kw">WHERE</span> <span class="q-rel">Owner.Type</span> <span class="q-op">=</span> <span class="q-val">'Group'</span></pre>
+          </div>
+          <div class="io-panel output">
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>CaseNumber</th><th>Owner.Type</th><th>Owner.Name</th></tr></thead><tbody><tr><td>00001003</td><td>Group</td><td>Tier 2 Support Queue</td></tr><tr><td>00001005</td><td>Group</td><td>Tier 2 Support Queue</td></tr></tbody></table></div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- ================================================================
+         4. SECURITY MODES
+         ================================================================ -->
+    <h2 id="security-modes">4. Security Enforcement: <code>WITH USER_MODE</code> vs <code>WITH SECURITY_ENFORCED</code> vs <code>WITH SYSTEM_MODE</code></h2>
+    <p>
+      By default in Apex, SOQL runs in <strong>System Context</strong> for Field-Level Security (FLS) &amp; Object CRUD — meaning an Apex query can accidentally read secret fields (like <code>AnnualRevenue</code> or <code>Salary__c</code>) even if the logged-in user does NOT have permission to view them!
+      Modern Salesforce gives you 3 explicit clauses to control security cleanly:
+    </p>
+
+    <div class="io-panel">
+      <div class="io-panel-head"><span>Security Clause Comparison Matrix (Always Prefer WITH USER_MODE in Modern Apex!)</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Clause</th><th>Object CRUD &amp; FLS?</th><th>Sharing Rules?</th><th>Checks WHERE / ORDER BY?</th><th>Error Details</th></tr></thead>
+          <tbody>
+            <tr class="row-pass"><td><strong><code>WITH USER_MODE</code></strong> (API 57+ Best!)</td><td><span class="badge-pass">&#10003; Enforced</span></td><td><span class="badge-pass">&#10003; Enforced</span></td><td><span class="badge-pass">&#10003; Everywhere!</span></td><td>Returns exact map of ALL blocked fields via <code>e.getInaccessibleFields()</code>!</td></tr>
+            <tr class="row-warn"><td><code>WITH SECURITY_ENFORCED</code> (Legacy)</td><td><span class="badge-pass">&#10003; Enforced</span></td><td>Follows class keyword</td><td>Partial (SELECT/FROM focus)</td><td>Stops at FIRST blocked field; vague error message.</td></tr>
+            <tr><td><code>WITH SYSTEM_MODE</code></td><td><span class="badge-fail">Bypassed</span></td><td><span class="badge-fail">Bypassed</span></td><td>Bypassed</td><td>Explicitly overrides to full system access (use sparingly for trusted backend jobs!).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Security Case 1 of 2 &bull; User HAS Access vs NO Access</span><h3 class="demo-title"><code>WITH USER_MODE</code> Protecting <code>AnnualRevenue</code></h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-query="SELECT Id, Name, AnnualRevenue FROM Account WITH USER_MODE">
+            <div class="query-box-bar"><span class="query-box-label">Modern Recommended Syntax</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">AnnualRevenue</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WITH USER_MODE</span></pre>
+          </div>
+          <div class="concept-card" style="font-size:0.84rem;">
+            <strong>User A (Sales Rep — can read AnnualRevenue):</strong> Returns matching shared Accounts normally.<br>
+            <strong>User B (Intern — NO FLS on AnnualRevenue):</strong> Immediately throws <code>System.QueryException</code> &mdash; zero sensitive data leaks!
+          </div>
+        </div>
+      </article>
+
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge edge">Security Case 2 of 2 &bull; Graceful Stripping Without Crashing!</span><h3 class="demo-title"><code>Security.stripInaccessible()</code> Alternative</h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-playground="false">
+            <div class="query-box-bar"><span class="query-box-label">Apex Graceful FLS Pattern</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-apex">SObjectAccessDecision</span> dec <span class="q-op">=</span> <span class="q-apex">Security</span>.stripInaccessible<span class="q-punct">(</span>
+  <span class="q-apex">AccessType</span>.READABLE<span class="q-punct">,</span>
+  <span class="q-punct">[</span><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">AnnualRevenue</span> <span class="q-kw">FROM</span> <span class="q-obj">Account</span><span class="q-punct">]</span>
+<span class="q-punct">);</span>
+<span class="q-apex">List&lt;Account&gt;</span> safeAccts <span class="q-op">=</span> dec.getRecords<span class="q-punct">();</span></pre>
+          </div>
+          <div class="concept-card" style="font-size:0.84rem;">
+            <strong>Result for User B (Intern):</strong> Does NOT throw an error! Instead returns <code>Name</code> cleanly while silently stripping <code>AnnualRevenue</code> out of every record!
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- ================================================================
+         5. USING SCOPE & WITH DATA CATEGORY
+         ================================================================ -->
+    <h2 id="scope-datacategory">5. Ownership Windows &amp; Knowledge: <code>USING SCOPE</code> &amp; <code>WITH DATA CATEGORY</code></h2>
+    <p>
+      <strong><code>USING SCOPE</code></strong> sits directly after <code>FROM Object</code> to limit records to a standard List View ownership scope:
+      <code>MINE</code> (owned by current user), <code>EVERYTHING</code>, <code>MY_TERRITORY</code>, <code>MY_TEAM_TERRITORY</code>, <code>TEAM</code>, <code>DELEGATED</code>, or <code>MINE_AND_MY_GROUPS</code>!
+      <strong><code>WITH DATA CATEGORY</code></strong> filters Salesforce Knowledge Articles by hierarchical category trees using <code>AT</code>, <code>ABOVE</code>, <code>BELOW</code>, or <code>ABOVE_OR_BELOW</code>!
+    </p>
+
+    <div class="grid-2">
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Scope Cases 1 &amp; 2 &bull; <code>MINE</code> vs <code>EVERYTHING</code></span><h3 class="demo-title"><code>USING SCOPE MINE</code> vs <code>USING SCOPE EVERYTHING</code></h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-playground="false">
+            <div class="query-box-bar"><span class="query-box-label">Case 1: USING SCOPE MINE (Only Running User's Rows)</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Amount</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">USING SCOPE</span> <span class="q-val">MINE</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">IsClosed</span> <span class="q-op">=</span> <span class="q-val">false</span></pre>
+          </div>
+          <div class="concept-card" style="font-size:0.83rem;margin-bottom:0.7rem;">
+            <strong>Case 1 (Rohan runs <code>MINE</code>):</strong> Returns ONLY Rohan's 2 open deals (<em>Acme AI Add-On</em> &amp; <em>Stark Grid Platform</em>).<br>
+            <strong>Case 2 (Rohan runs <code>USING SCOPE EVERYTHING</code>):</strong> Returns ALL 4 open deals visible via sharing rules (including Claire's <em>Globex Renewal</em> &amp; <em>Wayne Discovery Pilot</em>)!
+          </div>
+        </div>
+      </article>
+
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Knowledge Cases 1 &amp; 2 &bull; <code>BELOW</code> vs <code>AT</code></span><h3 class="demo-title"><code>WITH DATA CATEGORY</code> Hierarchy Matching</h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-playground="false">
+            <div class="query-box-bar"><span class="query-box-label">Case 1: BELOW Europe__c AND AT Cloud_CRM__c</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Title</span><span class="q-punct">,</span> <span class="q-fld">Summary</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Knowledge__kav</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">PublishStatus</span> <span class="q-op">=</span> <span class="q-val">'Online'</span>
+<span class="q-kw">WITH DATA CATEGORY</span> <span class="q-fld">Geography__c</span> <span class="q-op">BELOW</span> <span class="q-val">Europe__c</span>
+  <span class="q-op">AND</span> <span class="q-fld">Product__c</span> <span class="q-op">AT</span> <span class="q-val">Cloud_CRM__c</span></pre>
+          </div>
+          <div class="concept-card" style="font-size:0.83rem;">
+            <strong>Case 1 (<code>BELOW Europe__c</code>):</strong> Matches articles tagged <code>Europe</code>, <code>UK</code>, <code>Germany</code>, or <code>France</code>!<br>
+            <strong>Case 2 (<code>AT Europe__c</code>):</strong> Matches ONLY articles tagged directly at <code>Europe</code> (skips UK/Germany sub-tags!). Use <code>ABOVE_OR_BELOW</code> for the whole vertical branch!
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- ================================================================
+         6. FIELDS(ALL / STANDARD / CUSTOM)
+         ================================================================ -->
+    <h2 id="fields-function">6. Dynamic Field Groups: <code>FIELDS(ALL)</code>, <code>FIELDS(STANDARD)</code>, <code>FIELDS(CUSTOM)</code></h2>
+    <p>
+      Remember in Chapter 2 we learned SOQL has NO <code>SELECT *</code>? In API v51+, Salesforce introduced <strong><code>FIELDS()</code></strong> as a controlled, safe way to select groups of fields!
+    </p>
+
+    <div class="grid-3">
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Case 1 &bull; STANDARD</span><h3 class="demo-title"><code>FIELDS(STANDARD)</code></h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-query="SELECT FIELDS(STANDARD) FROM Project__c LIMIT 2">
+            <div class="query-box-bar"><span class="query-box-label">Apex-Safe!</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fn">FIELDS</span><span class="q-punct">(</span><span class="q-val">STANDARD</span><span class="q-punct">)</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Project__c</span>
+<span class="q-kw">LIMIT</span> <span class="q-val">2</span></pre>
+          </div>
+          <p style="font-size:0.82rem;margin:0;"><strong>Bounded!</strong> Works in static Apex AND REST API with NO 200-row limit requirement! Returns <code>Id, Name, IsDeleted</code>...</p>
+        </div>
+      </article>
+
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge custom">Case 2 &bull; CUSTOM</span><h3 class="demo-title"><code>FIELDS(CUSTOM)</code></h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-query="SELECT FIELDS(CUSTOM) FROM Project__c LIMIT 2">
+            <div class="query-box-bar"><span class="query-box-label">Requires LIMIT &lt;= 200!</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fn">FIELDS</span><span class="q-punct">(</span><span class="q-val">CUSTOM</span><span class="q-punct">)</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Project__c</span>
+<span class="q-kw">LIMIT</span> <span class="q-val">2</span></pre>
+          </div>
+          <p style="font-size:0.82rem;margin:0;"><strong>Unbounded!</strong> Grabs every <code>__c</code> field (<code>Account__c, Budget__c, Status__c, Tags__c, Start_Date__c</code>). MUST include <code>LIMIT &lt;= 200</code>!</p>
+        </div>
+      </article>
+
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge edge">Case 3 &bull; ALL</span><h3 class="demo-title"><code>FIELDS(ALL)</code></h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-query="SELECT FIELDS(ALL) FROM Project__c LIMIT 2">
+            <div class="query-box-bar"><span class="query-box-label">Requires LIMIT &lt;= 200!</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fn">FIELDS</span><span class="q-punct">(</span><span class="q-val">ALL</span><span class="q-punct">)</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Project__c</span>
+<span class="q-kw">LIMIT</span> <span class="q-val">2</span></pre>
+          </div>
+          <p style="font-size:0.82rem;margin:0;">Grabs EVERY standard + custom field the user can read! Must include <code>LIMIT &lt;= 200</code>; not allowed in static Apex (only dynamic/API/CLI).</p>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script src="js/soql-engine.js"></script>
+  <script src="js/search-index.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

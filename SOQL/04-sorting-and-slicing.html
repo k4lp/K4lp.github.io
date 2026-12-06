@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 4: ORDER BY, LIMIT, OFFSET, FOR &amp; ALL ROWS — SOQL Visual Mastery</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="04-sorting-and-slicing.html">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" class="page-content">
+    <section class="chapter-hero">
+      <div class="hero-eyebrow">Chapter 04 &bull; Ordering, Slicing &amp; Row Modifiers</div>
+      <h1>ORDER BY, NULLS FIRST/LAST, LIMIT, OFFSET, FOR Clauses &amp; ALL ROWS</h1>
+      <p class="hero-lead">
+        Once <code>WHERE</code> picks which rows survive, you almost always want to <strong>sort them in a predictable order</strong>,
+        <strong>slice the top N rows or paginate page-by-page</strong>, <strong>lock rows against simultaneous edits</strong>, or <strong>peek inside the Recycle Bin</strong>.
+        Every single clause below includes at least 2 full Input &rarr; Trace &rarr; Output visual demos!
+      </p>
+      <div class="hero-meta-row">
+        <span class="meta-pill">13 Visual Input &rarr; Output Demos</span>
+        <span class="meta-pill">Pagination Window Diagram</span>
+        <span class="meta-pill">Concurrency Lock Visual</span>
+      </div>
+    </section>
+
+    <div class="jump-strip">
+      <span class="jump-strip-label">Jump to:</span>
+      <a class="jump-pill" href="#order-by">1. ORDER BY (ASC / DESC / Multi)</a>
+      <a class="jump-pill" href="#nulls-order">2. NULLS FIRST vs NULLS LAST</a>
+      <a class="jump-pill" href="#limit-clause">3. LIMIT (Top-N)</a>
+      <a class="jump-pill" href="#offset-clause">4. OFFSET &amp; Pagination</a>
+      <a class="jump-pill" href="#for-clauses">5. FOR VIEW / REFERENCE / UPDATE</a>
+      <a class="jump-pill" href="#all-rows">6. ALL ROWS (Recycle Bin)</a>
+    </div>
+
+    <!-- ================================================================
+         1. ORDER BY
+         ================================================================ -->
+    <h2 id="order-by">1. Sorting Rows: <code>ORDER BY</code> (<code>ASC</code>, <code>DESC</code>, Multi-Column)</h2>
+    <div class="syntax-ref">
+      <div class="syntax-ref-title">Quick Reference Syntax</div>
+      <pre>ORDER BY Field1 [ASC | DESC] [NULLS FIRST | NULLS LAST], Field2 [ASC | DESC]</pre>
+    </div>
+    <p>
+      Without <code>ORDER BY</code>, Salesforce does <strong>NOT guarantee</strong> what order rows come back in!
+      <span class="tok tok-kw">ASC</span> (Ascending: A&rarr;Z, 1&rarr;9, Old&rarr;New) is the default if you omit it.
+      <span class="tok tok-kw">DESC</span> (Descending: Z&rarr;A, 9&rarr;1, New&rarr;Old) puts biggest/newest values at the top.
+    </p>
+
+    <!-- ORDER BY CASE 1: ASC -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">ORDER BY Case 1 of 3 &bull; Alphabetical Ascending (ASC)</span>
+          <h3 class="demo-title">Sort All Accounts Alphabetically A &rarr; Z</h3>
+          <p class="demo-question">Plain-English question: "List every active Account sorted alphabetically by Name."</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Industry FROM Account ORDER BY Name ASC">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Industry</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">ORDER BY</span> <span class="q-fld">Name</span> <span class="q-kw">ASC</span></pre>
+        </div>
+        <div class="word-breakdown">
+          <div class="word-breakdown-title">Every Word Explained</div>
+          <div class="word-list">
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-kw">ORDER BY</span><span class="word-role">Sorting Clause</span></div><div class="word-meaning">Reorders surviving rows AFTER <code>WHERE</code> and <code>SELECT</code>.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-fld">Name</span><span class="word-role">Sort Key</span></div><div class="word-meaning">Column whose values decide row positions.</div></div>
+            <div class="word-item"><div class="word-item-top"><span class="tok tok-kw">ASC</span><span class="word-role">Direction</span></div><div class="word-meaning">Ascending (A&rarr;Z). Writing <code>ORDER BY Name</code> without <code>ASC</code> behaves identically.</div></div>
+          </div>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Alphabetical A &rarr; Z Order</span><span class="io-count-pill">8 records</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>#</th><th>Name (Sorted A&rarr;Z)</th><th>Industry</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td><strong>Acme Corp</strong></td><td>Technology</td></tr>
+                <tr><td>2</td><td><strong>Acme Europe</strong></td><td>Technology</td></tr>
+                <tr><td>3</td><td><strong>Globex Inc</strong></td><td>Finance</td></tr>
+                <tr><td>4</td><td><strong>Initech Labs</strong></td><td>Technology</td></tr>
+                <tr><td>5</td><td><strong>Soylent Foods</strong></td><td>Food</td></tr>
+                <tr><td>6</td><td><strong>Stark Energy</strong></td><td>Energy</td></tr>
+                <tr><td>7</td><td><strong>Umbrella Bio</strong></td><td>Healthcare</td></tr>
+                <tr><td>8</td><td><strong>Wayne Retail</strong></td><td>Retail</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ORDER BY CASE 2: DESC -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">ORDER BY Case 2 of 3 &bull; Numeric Descending (DESC)</span>
+          <h3 class="demo-title">Sort Custom Projects From Largest Budget to Smallest</h3>
+          <p class="demo-question">Plain-English question: "Put the most expensive <code>Project__c</code> at the top."</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Budget__c, Status__c FROM Project__c ORDER BY Budget__c DESC">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Budget__c</span><span class="q-punct">,</span> <span class="q-fld">Status__c</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Project__c</span>
+<span class="q-kw">ORDER BY</span> <span class="q-fld">Budget__c</span> <span class="q-kw">DESC</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Largest &rarr; Smallest Budget__c</span><span class="io-count-pill">4 records</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Rank</th><th>Name</th><th>Budget__c (DESC)</th><th>Status__c</th></tr></thead>
+              <tbody>
+                <tr><td>#1</td><td>Globex Data Lake</td><td><strong>280000</strong></td><td>Active</td></tr>
+                <tr><td>#2</td><td>Acme Cloud Migration</td><td><strong>150000</strong></td><td>Active</td></tr>
+                <tr><td>#3</td><td>Stark Security Audit</td><td><strong>95000</strong></td><td>Completed</td></tr>
+                <tr><td>#4</td><td>Initech Prototype</td><td><strong>40000</strong></td><td>Planning</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ORDER BY CASE 3: MULTI-COLUMN TIE-BREAKER -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">ORDER BY Case 3 of 3 &bull; Multi-Column Tie-Breaker</span>
+          <h3 class="demo-title">Sort by Country First (A&rarr;Z), Then Break Ties by Highest Revenue!</h3>
+          <p class="demo-question">Look closely at the 2 UK rows and 4 USA rows — the second column ONLY breaks ties inside identical first-column groups!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT BillingCountry, Name, AnnualRevenue FROM Account ORDER BY BillingCountry ASC, AnnualRevenue DESC NULLS LAST">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">BillingCountry</span><span class="q-punct">,</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">AnnualRevenue</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">ORDER BY</span> <span class="q-fld">BillingCountry</span> <span class="q-kw">ASC</span><span class="q-punct">,</span> <span class="q-fld">AnnualRevenue</span> <span class="q-kw">DESC</span> <span class="q-kw">NULLS LAST</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Primary Sort = Country (A&rarr;Z), Tie-Breaker = Revenue (High&rarr;Low)</span><span class="io-count-pill">8 records</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>BillingCountry (1st Key: ASC)</th><th>Name</th><th>AnnualRevenue (2nd Key: DESC)</th></tr></thead>
+              <tbody>
+                <tr><td>Germany</td><td>Umbrella Bio</td><td>8500000</td></tr>
+                <tr><td>India</td><td>Wayne Retail</td><td><span class="badge-null">NULL</span></td></tr>
+                <tr class="row-pass"><td><strong>UK</strong> (Tie #1)</td><td>Globex Inc</td><td><strong>12000000</strong> (Higher UK)</td></tr>
+                <tr class="row-pass"><td><strong>UK</strong> (Tie #2)</td><td>Acme Europe</td><td><strong>2200000</strong> (Lower UK)</td></tr>
+                <tr class="row-warn"><td><strong>USA</strong> (Tie #1)</td><td>Stark Energy</td><td><strong>25000000</strong> (Highest USA)</td></tr>
+                <tr class="row-warn"><td><strong>USA</strong> (Tie #2)</td><td>Acme Corp</td><td><strong>5000000</strong></td></tr>
+                <tr class="row-warn"><td><strong>USA</strong> (Tie #3)</td><td>Initech Labs</td><td><strong>1500000</strong></td></tr>
+                <tr class="row-warn"><td><strong>USA</strong> (Tie #4)</td><td>Soylent Foods</td><td><strong>900000</strong> (Lowest USA)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         2. NULLS FIRST vs NULLS LAST
+         ================================================================ -->
+    <h2 id="nulls-order">2. Controlling Blank Rows: <code>NULLS FIRST</code> vs <code>NULLS LAST</code></h2>
+    <p>
+      <strong>CRITICAL SALESFORCE QUIRK:</strong> When you sort with <code>ORDER BY AnnualRevenue DESC</code> without specifying where NULLs go, Salesforce's default is <strong><code>NULLS FIRST</code></strong>!
+      That means blank/empty rows jump to the VERY TOP above your biggest numbers — ruining "Top 3" leaderboards unless you add <code>NULLS LAST</code>!
+    </p>
+
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge gotcha">Side-by-Side Cases 1 &amp; 2 &bull; The Top-N NULL Trap!</span>
+          <h3 class="demo-title">Default <code>NULLS FIRST</code> vs Explicit <code>NULLS LAST</code> on <code>Account.AnnualRevenue</code></h3>
+          <p class="demo-question">Watch <strong>Wayne Retail (NULL)</strong> jump from #1 (ruining the top rank!) all the way down to #8!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="grid-2">
+          <div class="io-panel error">
+            <div class="io-panel-head"><span>Case 1: Default (NULLS FIRST) &mdash; NULL Steals Rank #1!</span></div>
+            <div class="query-box" data-query="SELECT Name, AnnualRevenue FROM Account ORDER BY AnnualRevenue DESC NULLS FIRST" style="margin:0;border-radius:0;border:none;">
+              <div class="query-box-bar"><span class="query-box-label">ORDER BY AnnualRevenue DESC</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">AnnualRevenue</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">ORDER BY</span> <span class="q-fld">AnnualRevenue</span> <span class="q-kw">DESC</span> <span class="q-kw">NULLS FIRST</span></pre>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>#</th><th>Name</th><th>AnnualRevenue</th></tr></thead>
+                <tbody>
+                  <tr class="row-warn"><td><strong>#1</strong></td><td><strong>Wayne Retail</strong></td><td><span class="badge-null">NULL</span> &larr; Jumps to top!</td></tr>
+                  <tr><td>#2</td><td>Stark Energy</td><td>25000000</td></tr>
+                  <tr><td>#3</td><td>Globex Inc</td><td>12000000</td></tr>
+                  <tr><td>#4..8</td><td><em>Umbrella &rarr; Soylent</em></td><td>8.5M &rarr; 900K</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>Case 2: Explicit NULLS LAST &mdash; Real #1 Wins!</span></div>
+            <div class="query-box" data-query="SELECT Name, AnnualRevenue FROM Account ORDER BY AnnualRevenue DESC NULLS LAST" style="margin:0;border-radius:0;border:none;">
+              <div class="query-box-bar"><span class="query-box-label">ORDER BY AnnualRevenue DESC NULLS LAST</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">AnnualRevenue</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">ORDER BY</span> <span class="q-fld">AnnualRevenue</span> <span class="q-kw">DESC</span> <span class="q-kw">NULLS LAST</span></pre>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>#</th><th>Name</th><th>AnnualRevenue</th></tr></thead>
+                <tbody>
+                  <tr class="row-pass"><td><strong>#1</strong></td><td><strong>Stark Energy</strong></td><td>25000000</td></tr>
+                  <tr><td>#2</td><td>Globex Inc</td><td>12000000</td></tr>
+                  <tr><td>#3</td><td>Umbrella Bio</td><td>8500000</td></tr>
+                  <tr class="row-fail"><td><strong>#8</strong></td><td>Wayne Retail</td><td><span class="badge-null">NULL</span> &larr; Pushed to bottom!</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="demo-takeaway warn">
+          <strong>Pro Habit:</strong> Whenever you write <code>ORDER BY SomeNumber DESC LIMIT N</code>, ALWAYS add <code>NULLS LAST</code> (or <code>WHERE SomeNumber != null</code>) so NULL rows never steal your Top-N slots!
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         3. LIMIT
+         ================================================================ -->
+    <h2 id="limit-clause">3. Capping Output Rows: <code>LIMIT</code></h2>
+    <p>
+      <code>LIMIT N</code> chops off everything after the first <code>N</code> rows. Because <code>LIMIT</code> runs at the <strong>very end</strong> (AFTER <code>WHERE</code> and <code>ORDER BY</code>), combining <code>ORDER BY ... DESC NULLS LAST LIMIT 3</code> gives you instant "Top 3" leaderboards!
+    </p>
+
+    <!-- LIMIT CASE 1 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">LIMIT Case 1 of 2 &bull; Top-3 Leaderboard</span>
+          <h3 class="demo-title">Top 3 Biggest Sales Opportunities in the Entire Company</h3>
+          <p class="demo-question">Sorts all 9 Opportunities by Amount descending (NULLS LAST), then keeps ONLY rows #1, #2, #3.</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, StageName, Amount FROM Opportunity ORDER BY Amount DESC NULLS LAST LIMIT 3">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">StageName</span><span class="q-punct">,</span> <span class="q-fld">Amount</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">ORDER BY</span> <span class="q-fld">Amount</span> <span class="q-kw">DESC</span> <span class="q-kw">NULLS LAST</span>
+<span class="q-kw">LIMIT</span> <span class="q-val">3</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT (9 sorted rows sliced down to Top 3)</span><span class="io-count-pill">3 records</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Rank</th><th>Name</th><th>StageName</th><th>Amount</th></tr></thead>
+              <tbody>
+                <tr><td>#1</td><td>Stark Grid Platform</td><td>Negotiation</td><td>500000</td></tr>
+                <tr><td>#2</td><td>Umbrella Lab Suite</td><td>Closed Won</td><td>310000</td></tr>
+                <tr><td>#3</td><td>Globex Analytics</td><td>Closed Won</td><td>250000</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- LIMIT CASE 2 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">LIMIT Case 2 of 2 &bull; Most Recent Single Record (<code>LIMIT 1</code>)</span>
+          <h3 class="demo-title">Get the Single Most Recently Created Support Case</h3>
+          <p class="demo-question">Classic real-world pattern: <code>ORDER BY CreatedDate DESC LIMIT 1</code>.</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT CaseNumber, Subject, CreatedDate FROM Case ORDER BY CreatedDate DESC LIMIT 1">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">CaseNumber</span><span class="q-punct">,</span> <span class="q-fld">Subject</span><span class="q-punct">,</span> <span class="q-fld">CreatedDate</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Case</span>
+<span class="q-kw">ORDER BY</span> <span class="q-fld">CreatedDate</span> <span class="q-kw">DESC</span>
+<span class="q-kw">LIMIT</span> <span class="q-val">1</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">1 record</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>CaseNumber</th><th>Subject</th><th>CreatedDate</th></tr></thead>
+              <tbody>
+                <tr><td>00001005</td><td>Dashboard slow loading</td><td>2026-06-15T11:45:00Z</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         4. OFFSET & PAGINATION
+         ================================================================ -->
+    <h2 id="offset-clause">4. Skipping Rows for Pages: <code>OFFSET</code> &amp; The 2,000-Row Limit</h2>
+    <p>
+      <code>OFFSET M</code> tells Salesforce: <strong>"Skip the first M rows, then start returning rows."</strong>
+      Formula for page-by-page UI pagination with page size <code>P</code>: <code>OFFSET = (PageNumber - 1) &times; P</code>.
+    </p>
+
+    <!-- Visual Pagination Window Diagram -->
+    <div class="visual-diagram">
+      <div class="visual-diagram-caption"><span>Visual Sliding Window Over 8 Alphabetical Accounts (Page Size = 3)</span></div>
+      <div class="grid-3">
+        <div class="concept-card" style="border-top:3px solid #2563eb;">
+          <h4 style="margin-bottom:0.3rem;">Page 1: <code>LIMIT 3 OFFSET 0</code></h4>
+          <div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--pass-text);">
+            1. Acme Corp<br>2. Acme Europe<br>3. Globex Inc
+          </div>
+        </div>
+        <div class="concept-card" style="border-top:3px solid #7c3aed;">
+          <h4 style="margin-bottom:0.3rem;">Page 2: <code>LIMIT 3 OFFSET 3</code></h4>
+          <div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--tok-object);">
+            4. Initech Labs<br>5. Soylent Foods<br>6. Stark Energy
+          </div>
+        </div>
+        <div class="concept-card" style="border-top:3px solid #0d9488;">
+          <h4 style="margin-bottom:0.3rem;">Page 3: <code>LIMIT 3 OFFSET 6</code></h4>
+          <div style="font-family:var(--font-mono);font-size:0.78rem;color:var(--tok-field);">
+            7. Umbrella Bio<br>8. Wayne Retail<br><span style="color:var(--text-muted);">(only 2 left!)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OFFSET CASE 1 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">OFFSET Case 1 of 2 &bull; Page 2 Query</span>
+          <h3 class="demo-title">Fetch Page 2 of Accounts (Skip 3, Return Next 3)</h3>
+          <p class="demo-question">Always pair <code>OFFSET</code> with <code>ORDER BY</code> — otherwise pages can randomly duplicate or drop rows!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Name, Industry FROM Account ORDER BY Name ASC LIMIT 3 OFFSET 3">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Industry</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">ORDER BY</span> <span class="q-fld">Name</span> <span class="q-kw">ASC</span>
+<span class="q-kw">LIMIT</span> <span class="q-val">3</span>
+<span class="q-kw">OFFSET</span> <span class="q-val">3</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Rows #4, #5, #6</span><span class="io-count-pill">3 records</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Original Pos</th><th>Name</th><th>Industry</th></tr></thead>
+              <tbody>
+                <tr><td>#4</td><td>Initech Labs</td><td>Technology</td></tr>
+                <tr><td>#5</td><td>Soylent Foods</td><td>Food</td></tr>
+                <tr><td>#6</td><td>Stark Energy</td><td>Energy</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- OFFSET CASE 2: KEYSET ALTERNATIVE -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge edge">OFFSET Case 2 of 2 &bull; Beating the 2,000 OFFSET Limit!</span>
+          <h3 class="demo-title">Keyset Pagination (Works on 10,000,000+ Records!)</h3>
+          <p class="demo-question"><code>OFFSET 2001</code> throws <code>NUMBER_OUTSIDE_VALID_RANGE</code> in Salesforce! Instead, remember the last <code>Id</code> you saw (<code>'001A03'</code>) and ask for <code>Id &gt; '001A03'</code>!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Id, Name FROM Account WHERE Id > '001A03' ORDER BY Id ASC LIMIT 3">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query (Page 2 Without OFFSET!)</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Id</span> <span class="q-op">&gt;</span> <span class="q-val">'001A03'</span>
+<span class="q-kw">ORDER BY</span> <span class="q-fld">Id</span> <span class="q-kw">ASC</span>
+<span class="q-kw">LIMIT</span> <span class="q-val">3</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Instant Index Jump to Rows After 001A03</span><span class="io-count-pill">3 records</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Id</th><th>Name</th></tr></thead>
+              <tbody>
+                <tr><td><span class="badge-pk">001A04</span></td><td>Umbrella Bio</td></tr>
+                <tr><td><span class="badge-pk">001A05</span></td><td>Stark Energy</td></tr>
+                <tr><td><span class="badge-pk">001A06</span></td><td>Wayne Retail</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="demo-takeaway">
+          <strong>Architect Best Practice:</strong> Keyset pagination (<code>WHERE Id &gt; :lastId ORDER BY Id ASC LIMIT 50</code>) has NO 2,000-row ceiling AND uses Salesforce's primary key index so Page 10,000 is just as fast as Page 1!
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         5. FOR VIEW, FOR REFERENCE, FOR UPDATE
+         ================================================================ -->
+    <h2 id="for-clauses">5. Special Behavior Modifiers: <code>FOR VIEW</code>, <code>FOR REFERENCE</code>, <code>FOR UPDATE</code></h2>
+    <p>
+      These optional clauses sit near the end of your query. They don't change <em>which</em> rows are returned — instead they trigger a <strong>special side effect inside Salesforce</strong>!
+    </p>
+
+    <!-- FOR VIEW & FOR REFERENCE -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">FOR Cases 1 &amp; 2 &bull; Recently Viewed &amp; Referenced Tracking</span>
+          <h3 class="demo-title"><code>FOR VIEW</code> vs <code>FOR REFERENCE</code> (Updating User Activity History)</h3>
+          <p class="demo-question">Used in custom LWC/Visualforce pages so viewing a record via Apex still adds it to the user's "Recent Items" list!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="grid-2">
+          <div>
+            <div class="query-box" data-query="SELECT Id, Name FROM Account WHERE Id = '001A01' FOR VIEW">
+              <div class="query-box-bar"><span class="query-box-label">Case 1: FOR VIEW</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Id</span> <span class="q-op">=</span> <span class="q-val">'001A01'</span>
+<span class="q-kw">FOR VIEW</span></pre>
+            </div>
+            <div class="concept-card" style="font-size:0.84rem;">
+              <strong>Side Effect:</strong> Updates <code>LastViewedDate</code> on <code>001A01</code> AND adds <em>Acme Corp</em> to the current user's <code>RecentlyViewed</code> list in Salesforce UI!
+            </div>
+          </div>
+          <div>
+            <div class="query-box" data-query="SELECT Id, Name FROM Account WHERE Id = '001A02' FOR REFERENCE">
+              <div class="query-box-bar"><span class="query-box-label">Case 2: FOR REFERENCE</span><div class="query-box-actions"></div></div>
+              <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Id</span> <span class="q-op">=</span> <span class="q-val">'001A02'</span>
+<span class="q-kw">FOR REFERENCE</span></pre>
+            </div>
+            <div class="concept-card" style="font-size:0.84rem;">
+              <strong>Side Effect:</strong> Updates <code>LastReferencedDate</code> (and adds to <code>RecentlyViewed</code>) when a custom UI shows a link/reference to <em>Globex Inc</em> without opening its full detail page!
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- FOR UPDATE -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge edge">FOR Case 3 &bull; Row-Level Database Locking (<code>FOR UPDATE</code>)</span>
+          <h3 class="demo-title">Locking Rows in Apex to Prevent Two Users Overwriting Each Other!</h3>
+          <p class="demo-question">Imagine two bank/inventory transactions subtracting from the same Account balance at the exact same millisecond.</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Id, Name, AnnualRevenue FROM Account WHERE Id = '001A01' FOR UPDATE">
+          <div class="query-box-bar"><span class="query-box-label">Apex SOQL with Lock</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">AnnualRevenue</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Id</span> <span class="q-op">=</span> <span class="q-val">'001A01'</span>
+<span class="q-kw">FOR UPDATE</span></pre>
+        </div>
+        <div class="visual-diagram" style="margin:0.85rem 0;">
+          <div class="visual-diagram-caption"><span>Visual Timeline: How FOR UPDATE Prevents Lost Updates</span></div>
+          <div class="pipeline">
+            <div class="pipe-step" style="border-color:var(--pass-border);background:var(--pass-bg);"><span class="pipe-step-num">T = 0ms</span><span class="pipe-step-name">Tx A: FOR UPDATE</span><span class="pipe-step-desc">Acquires LOCK on 001A01</span></div>
+            <span class="pipe-arrow">&rarr;</span>
+            <div class="pipe-step" style="border-color:var(--warn-border);background:var(--warn-bg);"><span class="pipe-step-num">T = 5ms</span><span class="pipe-step-name">Tx B Arrives</span><span class="pipe-step-desc">WAITS (up to 10s) for lock</span></div>
+            <span class="pipe-arrow">&rarr;</span>
+            <div class="pipe-step" style="border-color:var(--pass-border);background:var(--pass-bg);"><span class="pipe-step-num">T = 40ms</span><span class="pipe-step-name">Tx A Commits</span><span class="pipe-step-desc">Saves new total &amp; unlocks</span></div>
+            <span class="pipe-arrow">&rarr;</span>
+            <div class="pipe-step" style="border-color:var(--info-border);background:var(--info-bg);"><span class="pipe-step-num">T = 41ms</span><span class="pipe-step-name">Tx B Proceeds</span><span class="pipe-step-desc">Reads fresh updated value!</span></div>
+          </div>
+        </div>
+        <div class="demo-takeaway warn">
+          <strong>2 Strict Rules of <code>FOR UPDATE</code>:</strong> (1) You CANNOT combine <code>ORDER BY</code> with <code>FOR UPDATE</code> (Salesforce locks in Id order automatically to prevent deadlocks!). (2) If Tx B waits &gt; 10 seconds, Salesforce throws <code>UNABLE_TO_LOCK_ROW</code>.
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         6. ALL ROWS (RECYCLE BIN & ARCHIVED)
+         ================================================================ -->
+    <h2 id="all-rows">6. Peeking Inside the Recycle Bin: <code>ALL ROWS</code></h2>
+    <p>
+      When someone deletes a record in Salesforce, it isn't erased immediately — Salesforce sets <code>IsDeleted = true</code> and moves it to the <strong>Recycle Bin</strong> for 15 days.
+      Normal SOQL queries silently add <code>IsDeleted = false</code> behind the scenes. Adding <code>ALL ROWS</code> (in Apex!) lifts that curtain so you can see active, soft-deleted, AND archived Task/Event records!
+    </p>
+
+    <!-- ALL ROWS CASE 1 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">ALL ROWS Case 1 of 2 &bull; Active + Soft-Deleted Together</span>
+          <h3 class="demo-title">Query All 9 Accounts Including Recycle Bin Row <code>001A99</code></h3>
+          <p class="demo-question">Watch <strong>OldCo Legacy</strong> (hidden in every previous query!) suddenly appear!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Id, Name, IsDeleted FROM Account ALL ROWS">
+          <div class="query-box-bar"><span class="query-box-label">Apex SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">IsDeleted</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">ALL ROWS</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: 8 Active + 1 Recycle Bin Record</span><span class="io-count-pill">9 records returned</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Id</th><th>Name</th><th>IsDeleted</th></tr></thead>
+              <tbody>
+                <tr><td><span class="badge-pk">001A01..08</span></td><td><em>Acme Corp .. Acme Europe (8 active rows)</em></td><td><code>false</code></td></tr>
+                <tr class="row-warn"><td><span class="badge-pk">001A99</span></td><td><strong>OldCo Legacy</strong> (From Recycle Bin!)</td><td><span class="badge-fail">true</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- ALL ROWS CASE 2 -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge edge">ALL ROWS Case 2 of 2 &bull; Recycle Bin ONLY!</span>
+          <h3 class="demo-title">Find ONLY Deleted Contacts Waiting in the Recycle Bin</h3>
+          <p class="demo-question">Combine <code>WHERE IsDeleted = true</code> WITH <code>ALL ROWS</code> (without <code>ALL ROWS</code>, <code>IsDeleted = true</code> returns 0 rows!).</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Id, Name, Email, IsDeleted FROM Contact WHERE IsDeleted = true ALL ROWS">
+          <div class="query-box-bar"><span class="query-box-label">Apex SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Email</span><span class="q-punct">,</span> <span class="q-fld">IsDeleted</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Contact</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">IsDeleted</span> <span class="q-op">=</span> <span class="q-val">true</span>
+<span class="q-kw">ALL ROWS</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Only Soft-Deleted Contacts</span><span class="io-count-pill">1 record returned</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Id</th><th>Name</th><th>Email</th><th>IsDeleted</th></tr></thead>
+              <tbody>
+                <tr class="row-warn"><td><span class="badge-pk">003C99</span></td><td>Deleted Contact</td><td>old@legacy.com</td><td><span class="badge-fail">true</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="demo-takeaway">
+          <strong>Important Platform Note:</strong> <code>ALL ROWS</code> works in Apex SOQL (and via REST API's <code>/queryAll</code> endpoint), NOT in Developer Console's standard Query Editor box!
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script src="js/soql-engine.js"></script>
+  <script src="js/search-index.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

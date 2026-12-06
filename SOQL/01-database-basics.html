@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 1: Database &amp; Salesforce Basics — SOQL Visual Mastery</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="01-database-basics.html">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" class="page-content">
+    <section class="chapter-hero">
+      <div class="hero-eyebrow">Chapter 01 &bull; Absolute Zero Foundation</div>
+      <h1>Database &amp; Salesforce Data Model — Explained from Scratch</h1>
+      <p class="hero-lead">
+        Before writing a single word of SOQL, you need a crystal-clear mental picture of <strong>how data actually sits inside Salesforce</strong>.
+        If databases have always felt invisible or confusing, this chapter turns every single concept into something you can <strong>see with your own eyes</strong>.
+      </p>
+      <div class="hero-meta-row">
+        <span class="meta-pill">Zero Prior Knowledge Needed</span>
+        <span class="meta-pill">7 Visual Diagrams</span>
+        <span class="meta-pill">Every Single Term Defined</span>
+      </div>
+    </section>
+
+    <div class="jump-strip">
+      <span class="jump-strip-label">Jump to:</span>
+      <a class="jump-pill" href="#what-is-db">1. What is a Database?</a>
+      <a class="jump-pill" href="#excel-to-salesforce">2. Excel vs Database vs Salesforce</a>
+      <a class="jump-pill" href="#data-types-null">3. Data Types &amp; NULL</a>
+      <a class="jump-pill" href="#keys-explained">4. Primary Key (Id) &amp; Foreign Key</a>
+      <a class="jump-pill" href="#why-multiple-tables">5. Why Split Into Multiple Tables?</a>
+      <a class="jump-pill" href="#standard-vs-custom">6. Standard vs Custom (__c &amp; __r)</a>
+      <a class="jump-pill" href="#soql-vs-sql-sosl">7. SOQL vs SQL vs SOSL</a>
+    </div>
+
+    <!-- ================================================================
+         SECTION 1: WHAT IS A DATABASE?
+         ================================================================ -->
+    <h2 id="what-is-db">1. What Even IS a Database? (And What Is a "Query"?)</h2>
+    <p>
+      Imagine you run a growing business. You need to remember:
+    </p>
+    <ul>
+      <li>Which <strong>companies</strong> buy from you (their names, industries, revenue, countries).</li>
+      <li>Which <strong>people</strong> work at each company (their names, emails, job titles).</li>
+      <li>Which <strong>sales deals</strong> are open or won (how much money, when they close).</li>
+    </ul>
+    <p>
+      A <strong>Database</strong> is simply a <strong>giant, ultra-organized digital filing cabinet</strong> (like an Excel workbook with multiple tabs) designed so thousands of people and programs can store, connect, and search millions of items in milliseconds without losing anything.
+    </p>
+    <p>
+      A <strong>Query</strong> literally means <strong>"a structured question you ask the database."</strong>
+      Instead of scrolling through 500,000 rows by hand, you write one clear sentence in <strong>SOQL (Salesforce Object Query Language)</strong>, such as:
+      <em>"Give me the Name and AnnualRevenue of every company in the Technology industry."</em>
+      Salesforce reads your question, searches its tables, and hands back <strong>only the exact answer</strong>.
+    </p>
+
+    <div class="callout info">
+      <div class="callout-title">Every Word in "SOQL" Explained</div>
+      <p>
+        <strong>S</strong>alesforce &mdash; Built specifically for the Salesforce platform.<br>
+        <strong>O</strong>bject &mdash; Salesforce's word for a <em>Table</em> (like <code>Account</code>, <code>Contact</code>, or <code>Opportunity</code>).<br>
+        <strong>Q</strong>uery &mdash; Asking a read-only question to fetch data.<br>
+        <strong>L</strong>anguage &mdash; A small, strict vocabulary of ~35 English-like words (<code>SELECT</code>, <code>FROM</code>, <code>WHERE</code>, etc.).
+      </p>
+    </div>
+
+    <!-- ================================================================
+         SECTION 2: EXCEL VS DATABASE VS SALESFORCE
+         ================================================================ -->
+    <h2 id="excel-to-salesforce">2. Visualizing a Table: Excel &rarr; Database &rarr; Salesforce</h2>
+    <p>
+      If you have ever looked at a spreadsheet (like Microsoft Excel or Google Sheets), <strong>you already know 80% of database structure</strong> &mdash; the only scary part is that databases and Salesforce use fancier vocabulary for the exact same four visual pieces!
+    </p>
+
+    <div class="visual-diagram">
+      <div class="visual-diagram-caption">
+        <span>Visual Anatomy of a Salesforce Object (Table): Object, Fields (Columns), Records (Rows), and Cells (Values)</span>
+      </div>
+      <svg viewBox="0 0 920 330" width="920" height="330" role="img" aria-label="Annotated visual diagram of the Account table showing Object name, Field columns, Record rows, and individual cell values">
+        <!-- Object label pill -->
+        <rect x="30" y="16" width="320" height="36" rx="8" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <text x="190" y="39" text-anchor="middle" fill="#7c3aed" font-family="monospace" font-weight="800" font-size="13">OBJECT (Table / Sheet Tab): Account</text>
+
+        <!-- Column callout -->
+        <rect x="445" y="12" width="290" height="44" rx="8" fill="#f0fdfa" stroke="#0d9488" stroke-width="2"/>
+        <text x="590" y="31" text-anchor="middle" fill="#0d9488" font-family="sans-serif" font-weight="800" font-size="12">FIELD (Column)</text>
+        <text x="590" y="47" text-anchor="middle" fill="#334155" font-family="sans-serif" font-size="11">One vertical attribute (e.g. Industry)</text>
+        <line x1="590" y1="56" x2="590" y2="82" stroke="#0d9488" stroke-width="2.2" stroke-dasharray="4 2"/>
+
+        <!-- Table box -->
+        <rect x="175" y="82" width="715" height="176" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+
+        <!-- Highlight vertical column Industry -->
+        <rect x="520" y="82" width="140" height="176" fill="#f0fdfa" opacity="0.85"/>
+
+        <!-- Header row -->
+        <rect x="175" y="82" width="715" height="38" rx="6" fill="#f1f5f9"/>
+        <rect x="520" y="82" width="140" height="38" fill="#ccfbf1"/>
+        <text x="235" y="106" text-anchor="middle" fill="#4f46e5" font-family="monospace" font-weight="800" font-size="12.5">Id (PK)</text>
+        <text x="405" y="106" text-anchor="middle" fill="#0f172a" font-family="monospace" font-weight="800" font-size="12.5">Name</text>
+        <text x="590" y="106" text-anchor="middle" fill="#0d9488" font-family="monospace" font-weight="800" font-size="12.5">Industry</text>
+        <text x="775" y="106" text-anchor="middle" fill="#0f172a" font-family="monospace" font-weight="800" font-size="12.5">AnnualRevenue</text>
+
+        <!-- Row 1 (highlighted as RECORD) -->
+        <rect x="175" y="120" width="715" height="44" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+        <text x="235" y="147" text-anchor="middle" fill="#4f46e5" font-family="monospace" font-weight="700" font-size="12">001A01</text>
+        <text x="405" y="147" text-anchor="middle" fill="#0f172a" font-family="sans-serif" font-weight="600" font-size="12.5">Acme Corp</text>
+        <text x="590" y="147" text-anchor="middle" fill="#0d9488" font-family="sans-serif" font-weight="700" font-size="12.5">Technology</text>
+        <text x="775" y="147" text-anchor="middle" fill="#059669" font-family="monospace" font-weight="700" font-size="12.5">5000000</text>
+
+        <!-- Row 2 -->
+        <line x1="175" y1="208" x2="890" y2="208" stroke="#e2e8f0" stroke-width="1.2"/>
+        <text x="235" y="191" text-anchor="middle" fill="#4f46e5" font-family="monospace" font-size="12">001A02</text>
+        <text x="405" y="191" text-anchor="middle" fill="#334155" font-family="sans-serif" font-size="12.5">Globex Inc</text>
+        <text x="590" y="191" text-anchor="middle" fill="#0d9488" font-family="sans-serif" font-size="12.5">Finance</text>
+        <text x="775" y="191" text-anchor="middle" fill="#334155" font-family="monospace" font-size="12.5">12000000</text>
+
+        <!-- Row 3 with NULL -->
+        <text x="235" y="236" text-anchor="middle" fill="#4f46e5" font-family="monospace" font-size="12">001A06</text>
+        <text x="405" y="236" text-anchor="middle" fill="#334155" font-family="sans-serif" font-size="12.5">Wayne Retail</text>
+        <text x="590" y="236" text-anchor="middle" fill="#0d9488" font-family="sans-serif" font-size="12.5">Retail</text>
+        <rect x="748" y="220" width="54" height="22" rx="4" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="3 2"/>
+        <text x="775" y="235" text-anchor="middle" fill="#64748b" font-family="monospace" font-style="italic" font-size="11">NULL</text>
+
+        <!-- Left callout: RECORD (Row) -->
+        <rect x="14" y="114" width="136" height="58" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="2"/>
+        <text x="82" y="135" text-anchor="middle" fill="#1d4ed8" font-family="sans-serif" font-weight="800" font-size="12">RECORD (Row)</text>
+        <text x="82" y="151" text-anchor="middle" fill="#334155" font-family="sans-serif" font-size="10.5">1 single company</text>
+        <text x="82" y="164" text-anchor="middle" fill="#334155" font-family="sans-serif" font-size="10.5">(all its fields)</text>
+        <line x1="150" y1="142" x2="174" y2="142" stroke="#3b82f6" stroke-width="2.2"/>
+
+        <!-- Bottom callout: Single Cell Value -->
+        <rect x="655" y="276" width="235" height="44" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+        <text x="772" y="294" text-anchor="middle" fill="#065f46" font-family="sans-serif" font-weight="800" font-size="11.5">CELL (Field Value)</text>
+        <text x="772" y="310" text-anchor="middle" fill="#334155" font-family="sans-serif" font-size="10.5">Intersection of 1 Record + 1 Field</text>
+        <line x1="775" y1="276" x2="775" y2="244" stroke="#059669" stroke-width="2" stroke-dasharray="4 2"/>
+
+        <!-- Vertical dividers -->
+        <line x1="300" y1="82" x2="300" y2="258" stroke="#e2e8f0" stroke-width="1.2"/>
+        <line x1="520" y1="82" x2="520" y2="258" stroke="#cbd5e1" stroke-width="1.2"/>
+        <line x1="660" y1="82" x2="660" y2="258" stroke="#cbd5e1" stroke-width="1.2"/>
+      </svg>
+    </div>
+
+    <div class="io-panel">
+      <div class="io-panel-head"><span>Vocabulary Translation Decoder (Memorize These 5 Pairs!)</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Everyday Excel Word</th>
+              <th>General DBMS / SQL Word</th>
+              <th>Salesforce / SOQL Word</th>
+              <th>Concrete Example in NovaTech CRM</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Workbook / File</td><td>Database</td><td><strong>Salesforce Org</strong></td><td class="wrap-cell">All of NovaTech CRM's data</td></tr>
+            <tr><td>Sheet / Tab</td><td>Table</td><td><strong>Object (sObject)</strong></td><td class="wrap-cell"><span class="tok tok-obj">Account</span>, <span class="tok tok-obj">Contact</span>, <span class="tok tok-obj">Project__c</span></td></tr>
+            <tr><td>Column Header</td><td>Column / Attribute</td><td><strong>Field (API Name)</strong></td><td class="wrap-cell"><span class="tok tok-fld">Name</span>, <span class="tok tok-fld">Industry</span>, <span class="tok tok-fld">Budget__c</span></td></tr>
+            <tr><td>One Horizontal Row</td><td>Row / Tuple</td><td><strong>Record</strong></td><td class="wrap-cell">The row for <em>Acme Corp</em> (<code>001A01</code>)</td></tr>
+            <tr><td>Unique Row Serial #</td><td>Primary Key (PK)</td><td><strong>Record <code>Id</code></strong></td><td class="wrap-cell"><span class="badge-pk">001A01</span> (never duplicates, never changes)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 3: DATA TYPES & NULL
+         ================================================================ -->
+    <h2 id="data-types-null">3. Data Types &amp; What <code>NULL</code> Actually Means</h2>
+    <p>
+      Every column (field) in Salesforce has a strict <strong>Data Type</strong> &mdash; a rule saying what kind of value is allowed inside that column.
+      This matters hugely in SOQL because <strong>different data types are written differently in your queries</strong> (for example: text MUST have single quotes <code>'...'</code>, while numbers, dates, booleans, and <code>null</code> MUST NOT have quotes!).
+    </p>
+
+    <div class="io-panel">
+      <div class="io-panel-head"><span>Every Common Salesforce Data Type &amp; How to Write It in SOQL</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Data Type</th>
+              <th>What It Stores</th>
+              <th>How to Write in SOQL</th>
+              <th>WRONG Way (Common Beginner Mistake!)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Text / Email / Picklist</strong></td>
+              <td class="wrap-cell">Words, letters, names, choices</td>
+              <td><span class="tok tok-val">'Technology'</span> (Single quotes!)</td>
+              <td><code>"Technology"</code> (double quotes FAIL!) or <code>Technology</code> (unquoted FAILS!)</td>
+            </tr>
+            <tr>
+              <td><strong>Number / Currency / Percent</strong></td>
+              <td class="wrap-cell">Math numbers, money, percentages</td>
+              <td><span class="tok tok-val">5000000</span> or <span class="tok tok-val">99.5</span></td>
+              <td><code>'$5,000,000'</code> (no quotes, no <code>$</code>, no commas!)</td>
+            </tr>
+            <tr>
+              <td><strong>Checkbox (Boolean)</strong></td>
+              <td class="wrap-cell">Yes / No switch</td>
+              <td><span class="tok tok-val">true</span> or <span class="tok tok-val">false</span></td>
+              <td><code>'true'</code> (no quotes!) or <code>1</code> / <code>0</code></td>
+            </tr>
+            <tr>
+              <td><strong>Date</strong></td>
+              <td class="wrap-cell">Calendar day (no clock time)</td>
+              <td><span class="tok tok-val">2026-06-15</span> or <span class="tok tok-val">TODAY</span></td>
+              <td><code>'2026-06-15'</code> (NO single quotes around dates in SOQL!)</td>
+            </tr>
+            <tr>
+              <td><strong>DateTime</strong></td>
+              <td class="wrap-cell">Exact day + time + timezone (UTC)</td>
+              <td><span class="tok tok-val">2026-06-15T09:30:00Z</span></td>
+              <td><code>'2026-06-15 09:30'</code> (must use <code>T</code> and <code>Z</code>, no quotes!)</td>
+            </tr>
+            <tr>
+              <td><strong>Multi-Select Picklist</strong></td>
+              <td class="wrap-cell">Multiple tags stored with <code>;</code></td>
+              <td><code>Skills__c INCLUDES ('Apex;SOQL')</code></td>
+              <td><code>Skills__c = 'Apex'</code> only matches if ONLY Apex is picked!</td>
+            </tr>
+            <tr>
+              <td><strong>ID / Lookup</strong></td>
+              <td class="wrap-cell">Unique 15 or 18 character record ID</td>
+              <td><span class="tok tok-val">'001A01'</span> (Single quotes!)</td>
+              <td><code>001A01</code> (IDs are strings in SOQL, so quotes are required!)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3>The Most Misunderstood Concept in Databases: What Is <span class="badge-null">NULL</span>?</h3>
+    <p>
+      Beginners often confuse <code>NULL</code> with <code>0</code> or with blank text <code>''</code>. They are <strong>completely different</strong>!
+      Think of a survey form asking <em>"What is your company's Annual Revenue?"</em>:
+    </p>
+
+    <div class="grid-3">
+      <div class="concept-card" style="border-top:3px solid #059669;">
+        <h4><code>5000000</code> (A Real Value)</h4>
+        <p style="margin:0;font-size:0.86rem;">Acme Corp answered the question: they earned $5,000,000.</p>
+      </div>
+      <div class="concept-card" style="border-top:3px solid #d97706;">
+        <h4><code>0</code> (Zero &mdash; Still a Value!)</h4>
+        <p style="margin:0;font-size:0.86rem;">A startup answered the question and told us they earned <strong>zero dollars</strong>. We KNOW the number is 0.</p>
+      </div>
+      <div class="concept-card" style="border-top:3px solid #64748b;">
+        <h4><span class="badge-null">NULL</span> (Missing / Unknown)</h4>
+        <p style="margin:0;font-size:0.86rem;">Wayne Retail left the box <strong>completely empty</strong>. We do NOT know if their revenue is $0 or $900M. There is simply <strong>nothing stored in that cell</strong>.</p>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      <div class="callout-title">Why NULL Matters Everywhere in SOQL</div>
+      <p>
+        1. <code>AnnualRevenue &gt; 0</code> and <code>AnnualRevenue &lt; 1000000</code> will <strong>NEVER match a NULL row</strong> (unknown is neither bigger nor smaller than a number).<br>
+        2. <code>AVG(AnnualRevenue)</code> and <code>COUNT(AnnualRevenue)</code> <strong>completely ignore NULL rows</strong>!<br>
+        3. To explicitly check for empty cells in SOQL, you write <code>= null</code> or <code>!= null</code> (NOT <code>IS NULL</code> like SQL!).
+      </p>
+    </div>
+
+    <!-- ================================================================
+         SECTION 4: PRIMARY KEY (ID) & FOREIGN KEY (LOOKUP)
+         ================================================================ -->
+    <h2 id="keys-explained">4. Primary Keys (<code>Id</code>) &amp; Foreign Keys (How Tables Connect!)</h2>
+    <p>
+      This is the #1 concept that makes DBMS finally "click" visually. Ask yourself:
+      <strong>How does Salesforce know that Aarav Patel (in the <code>Contact</code> table) works at Acme Corp (in the <code>Account</code> table)?</strong>
+    </p>
+    <p>
+      It does <em>not</em> store the company's name <code>'Acme Corp'</code> on Aarav's Contact row (because what if Acme Corp renames itself to <code>'Acme Global'</code> tomorrow, or what if two different companies are named <code>'Acme Corp'</code>?).
+      Instead, databases use <strong>two special keys</strong>:
+    </p>
+
+    <div class="grid-2">
+      <div class="concept-card" style="border-left:4px solid var(--tok-keyword);">
+        <h4><span class="badge-pk">PK</span> Primary Key (Salesforce <code>Id</code>)</h4>
+        <p style="font-size:0.88rem;margin-bottom:0.5rem;">
+          Every single record in Salesforce automatically gets a <strong>permanent, globally unique serial number</strong> called <code>Id</code>.
+          Two records can NEVER share an <code>Id</code>. Even if Acme Corp changes its name 10 times, its <code>Id</code> stays <code>001A01</code> forever!
+        </p>
+        <p style="font-size:0.82rem;margin:0;color:var(--text-muted);">
+          <strong>Real Salesforce ID Anatomy:</strong> The first 3 characters tell you the Object type!
+          <code>001</code> = Account, <code>003</code> = Contact, <code>005</code> = User, <code>006</code> = Opportunity, <code>500</code> = Case, <code>00Q</code> = Lead, <code>00T</code> = Task, <code>a01</code> = Custom Object.
+          (15-char IDs are case-sensitive in UI URLs; 18-char IDs add 3 checksum letters so they are case-insensitive in APIs/Excel.)
+        </p>
+      </div>
+
+      <div class="concept-card" style="border-left:4px solid var(--tok-rel);">
+        <h4><span class="badge-fk">FK</span> Foreign Key (Lookup / Master-Detail Field)</h4>
+        <p style="font-size:0.88rem;margin-bottom:0.5rem;">
+          A Foreign Key is simply a <strong>sticky note placed on a Child row that holds the Primary Key (<code>Id</code>) of its Parent row</strong>!
+        </p>
+        <p style="font-size:0.88rem;margin:0;">
+          On Aarav's <code>Contact</code> row, the column <code>AccountId</code> holds <span class="badge-fk">001A01</span>.
+          That sticky note points straight to the <code>Account</code> row whose <code>Id</code> is <span class="badge-pk">001A01</span> (<strong>Acme Corp</strong>)!
+        </p>
+      </div>
+    </div>
+
+    <div class="visual-diagram">
+      <div class="visual-diagram-caption">
+        <span>Visual Pointer Diagram: How Contact.AccountId (Foreign Key) Links Directly to Account.Id (Primary Key)</span>
+      </div>
+      <svg viewBox="0 0 920 270" width="920" height="270" role="img" aria-label="Visual diagram showing arrows from Contact AccountId values 001A01 and 001A02 pointing to matching Account Id rows, and a NULL AccountId pointing nowhere">
+        <defs>
+          <marker id="fk-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#db2777"/>
+          </marker>
+        </defs>
+
+        <!-- LEFT TABLE: Contact (Child) -->
+        <rect x="16" y="18" width="400" height="232" rx="10" fill="#ffffff" stroke="#0d9488" stroke-width="2"/>
+        <rect x="16" y="18" width="400" height="32" rx="10" fill="#0d9488"/>
+        <text x="216" y="39" text-anchor="middle" fill="#fff" font-family="monospace" font-weight="800" font-size="12.5">CHILD TABLE: Contact</text>
+        <rect x="16" y="50" width="400" height="30" fill="#f1f5f9"/>
+        <text x="64" y="69" text-anchor="middle" fill="#4f46e5" font-family="monospace" font-weight="700" font-size="11.5">Id (PK)</text>
+        <text x="195" y="69" text-anchor="middle" fill="#0f172a" font-family="monospace" font-weight="700" font-size="11.5">Name</text>
+        <text x="342" y="69" text-anchor="middle" fill="#db2777" font-family="monospace" font-weight="700" font-size="11.5">AccountId (FK)</text>
+
+        <!-- Contact rows -->
+        <text x="64" y="106" text-anchor="middle" fill="#4f46e5" font-family="monospace" font-size="11.5">003C01</text>
+        <text x="195" y="106" text-anchor="middle" fill="#0f172a" font-family="sans-serif" font-size="12">Aarav Patel</text>
+        <rect x="306" y="90" width="72" height="22" rx="5" fill="#fdf2f8" stroke="#db2777"/>
+        <text x="342" y="105" text-anchor="middle" fill="#db2777" font-family="monospace" font-weight="700" font-size="11.5">001A01</text>
+
+        <line x1="16" y1="122" x2="416" y2="122" stroke="#e2e8f0"/>
+        <text x="64" y="146" text-anchor="middle" fill="#4f46e5" font-family="monospace" font-size="11.5">003C02</text>
+        <text x="195" y="146" text-anchor="middle" fill="#0f172a" font-family="sans-serif" font-size="12">Maya Lin</text>
+        <rect x="306" y="130" width="72" height="22" rx="5" fill="#fdf2f8" stroke="#db2777"/>
+        <text x="342" y="145" text-anchor="middle" fill="#db2777" font-family="monospace" font-weight="700" font-size="11.5">001A01</text>
+
+        <line x1="16" y1="162" x2="416" y2="162" stroke="#e2e8f0"/>
+        <text x="64" y="186" text-anchor="middle" fill="#4f46e5" font-family="monospace" font-size="11.5">003C03</text>
+        <text x="195" y="186" text-anchor="middle" fill="#0f172a" font-family="sans-serif" font-size="12">Liam OConnor</text>
+        <rect x="306" y="170" width="72" height="22" rx="5" fill="#fdf2f8" stroke="#db2777"/>
+        <text x="342" y="185" text-anchor="middle" fill="#db2777" font-family="monospace" font-weight="700" font-size="11.5">001A02</text>
+
+        <line x1="16" y1="202" x2="416" y2="202" stroke="#e2e8f0"/>
+        <text x="64" y="228" text-anchor="middle" fill="#4f46e5" font-family="monospace" font-size="11.5">003C08</text>
+        <text x="195" y="228" text-anchor="middle" fill="#0f172a" font-family="sans-serif" font-size="12">Elena Vance</text>
+        <rect x="314" y="213" width="56" height="22" rx="5" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="3 2"/>
+        <text x="342" y="228" text-anchor="middle" fill="#64748b" font-family="monospace" font-style="italic" font-size="11">NULL</text>
+
+        <!-- RIGHT TABLE: Account (Parent) -->
+        <rect x="520" y="18" width="384" height="196" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+        <rect x="520" y="18" width="384" height="32" rx="10" fill="#7c3aed"/>
+        <text x="712" y="39" text-anchor="middle" fill="#fff" font-family="monospace" font-weight="800" font-size="12.5">PARENT TABLE: Account</text>
+        <rect x="520" y="50" width="384" height="30" fill="#f1f5f9"/>
+        <text x="572" y="69" text-anchor="middle" fill="#4f46e5" font-family="monospace" font-weight="700" font-size="11.5">Id (PK)</text>
+        <text x="700" y="69" text-anchor="middle" fill="#0f172a" font-family="monospace" font-weight="700" font-size="11.5">Name</text>
+        <text x="836" y="69" text-anchor="middle" fill="#0f172a" font-family="monospace" font-weight="700" font-size="11.5">Industry</text>
+
+        <!-- Account rows -->
+        <rect x="536" y="90" width="72" height="22" rx="5" fill="#eef2ff" stroke="#4f46e5"/>
+        <text x="572" y="105" text-anchor="middle" fill="#4f46e5" font-family="monospace" font-weight="700" font-size="11.5">001A01</text>
+        <text x="700" y="106" text-anchor="middle" fill="#0f172a" font-family="sans-serif" font-weight="600" font-size="12">Acme Corp</text>
+        <text x="836" y="106" text-anchor="middle" fill="#334155" font-family="sans-serif" font-size="12">Technology</text>
+
+        <line x1="520" y1="128" x2="904" y2="128" stroke="#e2e8f0"/>
+        <rect x="536" y="144" width="72" height="22" rx="5" fill="#eef2ff" stroke="#4f46e5"/>
+        <text x="572" y="159" text-anchor="middle" fill="#4f46e5" font-family="monospace" font-weight="700" font-size="11.5">001A02</text>
+        <text x="700" y="160" text-anchor="middle" fill="#0f172a" font-family="sans-serif" font-weight="600" font-size="12">Globex Inc</text>
+        <text x="836" y="160" text-anchor="middle" fill="#334155" font-family="sans-serif" font-size="12">Finance</text>
+
+        <line x1="520" y1="176" x2="904" y2="176" stroke="#e2e8f0"/>
+        <text x="572" y="200" text-anchor="middle" fill="#4f46e5" font-family="monospace" font-size="11.5">001A06</text>
+        <text x="700" y="200" text-anchor="middle" fill="#64748b" font-family="sans-serif" font-size="12">Wayne Retail</text>
+        <text x="836" y="200" text-anchor="middle" fill="#64748b" font-family="sans-serif" font-size="11">(0 contacts)</text>
+
+        <!-- Arrows -->
+        <path d="M 380 101 C 455 101, 455 101, 533 101" fill="none" stroke="#db2777" stroke-width="2.2" marker-end="url(#fk-arr)"/>
+        <path d="M 380 141 C 460 141, 460 105, 533 105" fill="none" stroke="#db2777" stroke-width="2.2" marker-end="url(#fk-arr)"/>
+        <path d="M 380 181 C 455 181, 455 155, 533 155" fill="none" stroke="#db2777" stroke-width="2.2" marker-end="url(#fk-arr)"/>
+        <text x="455" y="229" text-anchor="middle" fill="#64748b" font-family="sans-serif" font-size="11" font-style="italic">Points nowhere (Orphan)</text>
+      </svg>
+    </div>
+
+    <p>
+      Look at that diagram for 5 seconds and notice <strong>three huge things</strong> you just understood visually:
+    </p>
+    <ol>
+      <li><strong>One-to-Many (1:N) Relationship:</strong> <strong>ONE</strong> Account (<code>Acme Corp</code>) has <strong>MANY</strong> Contacts (both <code>Aarav Patel</code> and <code>Maya Lin</code> point to <code>001A01</code>). The Foreign Key <strong>always lives on the "Many" (Child) side</strong>!</li>
+      <li><strong>Orphan Child:</strong> <code>Elena Vance</code> has <code>AccountId = NULL</code>, so she is a valid Contact who doesn't belong to any Account yet.</li>
+      <li><strong>Parent With Zero Children:</strong> <code>Wayne Retail</code> exists in <code>Account</code> even though zero Contacts point to <code>001A06</code>.</li>
+    </ol>
+
+    <!-- ================================================================
+         SECTION 5: WHY SPLIT INTO MULTIPLE TABLES?
+         ================================================================ -->
+    <h2 id="why-multiple-tables">5. Why Not Put Everything Into ONE Giant Table?</h2>
+    <p>
+      People new to databases always ask: <em>"Why make separate <code>Account</code> and <code>Contact</code> tables? Why not just have one big spreadsheet with Company + Person together?"</em>
+      Look at what goes wrong visually if you shove everything into one giant table:
+    </p>
+
+    <div class="grid-2">
+      <div class="io-panel error">
+        <div class="io-panel-head"><span>BAD: One Giant Flat Table (Data Duplication Nightmares!)</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Person</th><th>Company</th><th>Revenue</th><th>Country</th></tr></thead>
+            <tbody>
+              <tr><td>Aarav Patel</td><td>Acme Corp</td><td>5000000</td><td>USA</td></tr>
+              <tr class="row-warn"><td>Maya Lin</td><td>Acme Corp</td><td><strong>4800000?!</strong></td><td>USA</td></tr>
+              <tr><td>... (50 more)</td><td>Acme Corp</td><td>5000000</td><td>USA</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="padding:0.7rem 0.85rem;font-size:0.82rem;color:var(--fail-text);">
+          If Acme's revenue changes, you must update 52 rows &mdash; miss 1 row and your database contradicts itself! Also, where do you store Wayne Retail if it has 0 contacts?
+        </div>
+      </div>
+
+      <div class="io-panel output">
+        <div class="io-panel-head"><span>GOOD: Normalized Linked Tables (Single Source of Truth)</span></div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Table</th><th>What It Stores</th><th>Update Effort</th></tr></thead>
+            <tbody>
+              <tr class="row-pass"><td><span class="tok tok-obj">Account</span></td><td>Acme Corp stored <strong>ONCE</strong></td><td>Change revenue in <strong>1 place</strong>!</td></tr>
+              <tr class="row-pass"><td><span class="tok tok-obj">Contact</span></td><td>Aarav &amp; Maya store <code>001A01</code></td><td>Zero duplication!</td></tr>
+              <tr class="row-pass"><td><span class="tok tok-obj">Account</span></td><td>Wayne Retail (0 contacts)</td><td>Stored cleanly!</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="padding:0.7rem 0.85rem;font-size:0.82rem;color:var(--pass-text);">
+          And when you want BOTH person + company info together, <strong>SOQL follows the FK arrow automatically</strong> using dot notation (<code>Account.Name</code>) &mdash; you'll master that in Chapter 5!
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         SECTION 6: STANDARD VS CUSTOM OBJECTS (__c & __r)
+         ================================================================ -->
+    <h2 id="standard-vs-custom">6. Standard vs Custom Objects &amp; Decoding <code>__c</code> and <code>__r</code></h2>
+    <p>
+      Salesforce gives you built-in ("out of the box") objects called <strong>Standard Objects</strong> (<code>Account</code>, <code>Contact</code>, <code>Opportunity</code>, <code>Case</code>, <code>Lead</code>, <code>Task</code>, <code>User</code>).
+      When your company invents its own custom objects or custom fields (like tracking Projects or Milestones), Salesforce ALWAYS stamps a special double-underscore suffix onto their API names so they never collide with Salesforce's built-in names:
+    </p>
+
+    <div class="io-panel">
+      <div class="io-panel-head"><span>The __c vs __r Decoder Ring (Never Get Confused Again!)</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Suffix</th>
+              <th>Stands For</th>
+              <th>When You Use It</th>
+              <th>Example in NovaTech CRM</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><em>(no suffix)</em></td>
+              <td><strong>Standard</strong></td>
+              <td class="wrap-cell">Built-in Salesforce object, field, or relationship</td>
+              <td><code>Account</code>, <code>Name</code>, <code>AccountId</code>, <code>Account.Name</code>, <code>Contacts</code></td>
+            </tr>
+            <tr>
+              <td><span class="tok tok-obj">__c</span></td>
+              <td><strong>Custom</strong> (Data itself)</td>
+              <td class="wrap-cell">Custom Object name OR Custom Field name (holds a value or raw ID)</td>
+              <td><code>Project__c</code>, <code>Budget__c</code>, <code>Skills__c</code>, <code>Account__c</code> (holds <code>'001A01'</code>)</td>
+            </tr>
+            <tr>
+              <td><span class="tok tok-rel">__r</span></td>
+              <td><strong>Relationship</strong> (Pointer/Bridge)</td>
+              <td class="wrap-cell">Walking UP through a custom lookup field OR walking DOWN into a custom child subquery</td>
+              <td><code>Account__r.Name</code> (gives <code>'Acme Corp'</code>), <code>(SELECT Name FROM Milestones__r)</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      <div class="callout-title">Memory Trick for <code>__c</code> vs <code>__r</code></div>
+      <p>
+        <strong><code>__c</code> = "Column / Container"</strong> (returns the value stored right inside that box, like <code>'001A01'</code>).<br>
+        <strong><code>__r</code> = "Road / Relationship"</strong> (walks across the bridge to the OTHER table to grab a field like <code>Account__r.Name</code> &rarr; <code>'Acme Corp'</code>).
+      </p>
+    </div>
+
+    <!-- ================================================================
+         SECTION 7: SOQL VS SQL VS SOSL
+         ================================================================ -->
+    <h2 id="soql-vs-sql-sosl">7. SOQL vs SQL vs SOSL — What's the Difference?</h2>
+    <p>
+      If you have heard people mention <strong>SQL</strong>, <strong>SOQL</strong>, and <strong>SOSL</strong>, here is the crystal-clear side-by-side comparison so you never mix them up:
+    </p>
+
+    <div class="io-panel">
+      <div class="io-panel-head"><span>Side-by-Side Comparison: SOQL vs Traditional SQL vs SOSL</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>SOQL (This Course!)</th>
+              <th>Traditional SQL (Postgres/MySQL)</th>
+              <th>SOSL (Salesforce Object Search)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Purpose</strong></td>
+              <td class="wrap-cell">Query structured records from <strong>1 main object</strong> (and its related parents/children).</td>
+              <td class="wrap-cell">Read AND modify data in any relational database.</td>
+              <td class="wrap-cell"><strong>Full-text Google-like search</strong> across <em>many unrelated objects at once</em>.</td>
+            </tr>
+            <tr>
+              <td><strong>Example Syntax</strong></td>
+              <td><code>SELECT Name FROM Account WHERE Industry = 'Technology'</code></td>
+              <td><code>SELECT * FROM accounts WHERE industry = 'Technology'</code></td>
+              <td><code>FIND {Acme} IN ALL FIELDS RETURNING Account(Name), Contact(Name)</code></td>
+            </tr>
+            <tr>
+              <td><strong><code>SELECT *</code> allowed?</strong></td>
+              <td><span class="badge-fail">NO</span> Must name fields (or use <code>FIELDS()</code>)</td>
+              <td><span class="badge-pass">YES</span></td>
+              <td>N/A (lists fields inside <code>RETURNING</code>)</td>
+            </tr>
+            <tr>
+              <td><strong><code>JOIN</code> keyword?</strong></td>
+              <td><span class="badge-fail">NO</span> Uses dot notation (<code>Account.Name</code>) &amp; subqueries!</td>
+              <td><span class="badge-pass">YES</span> (<code>INNER JOIN</code>, <code>LEFT JOIN</code>)</td>
+              <td><span class="badge-fail">NO</span></td>
+            </tr>
+            <tr>
+              <td><strong>Can Modify Data?</strong></td>
+              <td><span class="badge-fail">READ-ONLY!</span> (Writes use Apex DML: <code>insert</code>/<code>update</code>/<code>delete</code>)</td>
+              <td><span class="badge-pass">YES</span> (<code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>)</td>
+              <td><span class="badge-fail">READ-ONLY!</span></td>
+            </tr>
+            <tr>
+              <td><strong>When to Use?</strong></td>
+              <td class="wrap-cell">You know WHICH object(s) you want and exact filter criteria.</td>
+              <td class="wrap-cell">Non-Salesforce SQL databases.</td>
+              <td class="wrap-cell">You have a search keyword like <code>"Acme"</code> and don't know if it's in Account, Contact, Lead, or Case!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-title">You Are Officially Ready to Write SOQL!</div>
+      <p>
+        You now understand Objects (Tables), Fields (Columns), Records (Rows), Data Types, <code>NULL</code>, Primary Keys (<code>Id</code>), Foreign Keys (<code>AccountId</code>), Custom Suffixes (<code>__c</code> / <code>__r</code>), and how SOQL differs from SQL &amp; SOSL.
+        In <strong>Chapter 2</strong>, you will write your first real SOQL queries and see every word and execution step come alive visually!
+      </p>
+    </div>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script src="js/soql-engine.js"></script>
+  <script src="js/search-index.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

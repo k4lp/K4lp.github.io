@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chapter 9: SOQL in Apex, Security, Governor Limits &amp; Query Tuning — SOQL Visual Mastery</title>
+  <link rel="stylesheet" href="css/theme.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body data-page="09-apex-and-performance.html">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" class="page-content">
+    <section class="chapter-hero">
+      <div class="hero-eyebrow">Chapter 09 &bull; Production Apex &amp; Architect Tuning</div>
+      <h1>SOQL in Apex, Bind Variables, Injection Defense, Bulkification &amp; Selectivity</h1>
+      <p class="hero-lead">
+        Knowing how to write SOQL is only half the battle — writing <strong>production-safe SOQL inside Apex</strong> that never crashes on empty rows,
+        never gets hacked by SOQL Injection, never blows Salesforce's <strong>100-query Governor Limit</strong>, and stays lightning fast on <strong>10 million records</strong> is what separates beginners from Salesforce Architects!
+      </p>
+      <div class="hero-meta-row">
+        <span class="meta-pill">12 Real Apex Before/After Demos</span>
+        <span class="meta-pill">SOQL Injection Attack Visual</span>
+        <span class="meta-pill">Index &amp; Selectivity Blueprint</span>
+      </div>
+    </section>
+
+    <div class="jump-strip">
+      <span class="jump-strip-label">Jump to:</span>
+      <a class="jump-pill" href="#static-soql">1. Static SOQL &amp; Return Types</a>
+      <a class="jump-pill" href="#bind-variables">2. Bind Variables (:var)</a>
+      <a class="jump-pill" href="#dynamic-soql">3. Dynamic SOQL &amp; Injection Defense</a>
+      <a class="jump-pill" href="#soql-for-loops">4. SOQL For Loops (Heap Safety)</a>
+      <a class="jump-pill" href="#bulkification-limits">5. Bulkification &amp; Governor Limits</a>
+      <a class="jump-pill" href="#selectivity-indexing">6. Query Plan, Indexes &amp; Selectivity</a>
+    </div>
+
+    <!-- ================================================================
+         1. STATIC SOQL & RETURN TYPES
+         ================================================================ -->
+    <h2 id="static-soql">1. Static SOQL in Apex &amp; The 4 Return Shapes</h2>
+    <p>
+      In Apex, you wrap a SOQL query inside square brackets <strong><code>[ SELECT ... ]</code></strong>. Salesforce checks your field &amp; object names at <strong>compile time</strong> (so typos won't even save!).
+      Depending on what variable type sits on the left of <code>=</code>, SOQL returns one of 4 shapes:
+    </p>
+
+    <div class="grid-2">
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Apex Shape 1 &bull; <code>List&lt;Account&gt;</code> (Safest Default!)</span><h3 class="demo-title">Returns 0, 1, or Many Records — Never Crashes on 0!</h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-playground="false">
+            <div class="query-box-bar"><span class="query-box-label">Apex</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-apex">List&lt;Account&gt;</span> techAccounts <span class="q-op">=</span> <span class="q-punct">[</span>
+    <span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">AnnualRevenue</span>
+    <span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+    <span class="q-kw">WHERE</span> <span class="q-fld">Industry</span> <span class="q-op">=</span> <span class="q-val">'Technology'</span>
+    <span class="q-kw">WITH USER_MODE</span>
+<span class="q-punct">];</span>
+<span class="q-cmt">// Safe even if 0 rows match -> techAccounts.isEmpty() is true!</span></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge gotcha">Apex Shape 2 &bull; Single <code>Account</code> (Crash Trap!)</span><h3 class="demo-title">Crashes With <code>QueryException</code> If 0 OR &gt;1 Rows Match!</h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-playground="false">
+            <div class="query-box-bar"><span class="query-box-label">Dangerous vs Safe Pattern</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-cmt">// RISKY: Throws QueryException if 0 rows OR 2+ rows!</span>
+<span class="q-apex">Account</span> oneAcct <span class="q-op">=</span> <span class="q-punct">[</span><span class="q-kw">SELECT</span> <span class="q-fld">Name</span> <span class="q-kw">FROM</span> <span class="q-obj">Account</span> <span class="q-kw">WHERE</span> <span class="q-fld">Id</span> <span class="q-op">=</span> <span class="q-apex">:acctId</span><span class="q-punct">];</span>
+
+<span class="q-cmt">// SAFE: Always query into a List and check isEmpty()!</span>
+<span class="q-apex">List&lt;Account&gt;</span> rows <span class="q-op">=</span> <span class="q-punct">[</span><span class="q-kw">SELECT</span> <span class="q-fld">Name</span> <span class="q-kw">FROM</span> <span class="q-obj">Account</span> <span class="q-kw">WHERE</span> <span class="q-fld">Id</span> <span class="q-op">=</span> <span class="q-apex">:acctId</span> <span class="q-kw">LIMIT</span> <span class="q-val">1</span><span class="q-punct">];</span>
+<span class="q-apex">Account</span> safeAcct <span class="q-op">=</span> rows.isEmpty<span class="q-punct">()</span> <span class="q-op">?</span> <span class="q-val">null</span> <span class="q-op">:</span> rows<span class="q-punct">[</span><span class="q-val">0</span><span class="q-punct">];</span></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Apex Shape 3 &bull; <code>Map&lt;Id, Account&gt;</code> Shortcut!</span><h3 class="demo-title">Instant O(1) Lookup Dictionary Keyed by Record <code>Id</code></h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-playground="false">
+            <div class="query-box-bar"><span class="query-box-label">Zero-Loop Map Constructor</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-apex">Map&lt;Id, Account&gt;</span> acctById <span class="q-op">=</span> <span class="q-kw">new</span> <span class="q-apex">Map&lt;Id, Account&gt;</span><span class="q-punct">([</span>
+    <span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Rating</span> <span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-punct">]);</span>
+<span class="q-cmt">// Instant lookup: acctById.get('001A01').Name -> 'Acme Corp'</span></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Apex Shape 4 &bull; <code>Integer</code> &amp; <code>AggregateResult</code></span><h3 class="demo-title">Reading <code>COUNT()</code> and <code>GROUP BY</code> Totals in Apex</h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-playground="false">
+            <div class="query-box-bar"><span class="query-box-label">Aggregates in Apex</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-apex">Integer</span> wonCount <span class="q-op">=</span> <span class="q-punct">[</span><span class="q-kw">SELECT</span> <span class="q-fn">COUNT</span><span class="q-punct">()</span> <span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span> <span class="q-kw">WHERE</span> <span class="q-fld">IsWon</span> <span class="q-op">=</span> <span class="q-val">true</span><span class="q-punct">];</span>
+
+<span class="q-apex">List&lt;AggregateResult&gt;</span> totals <span class="q-op">=</span> <span class="q-punct">[</span>
+    <span class="q-kw">SELECT</span> <span class="q-fld">StageName</span><span class="q-punct">,</span> <span class="q-fn">SUM</span><span class="q-punct">(</span><span class="q-fld">Amount</span><span class="q-punct">)</span> <span class="q-fld">totalAmt</span>
+    <span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span> <span class="q-kw">GROUP BY</span> <span class="q-fld">StageName</span>
+<span class="q-punct">];</span>
+<span class="q-apex">Decimal</span> wonSum <span class="q-op">=</span> <span class="q-punct">(</span><span class="q-apex">Decimal</span><span class="q-punct">)</span> totals<span class="q-punct">[</span><span class="q-val">0</span><span class="q-punct">]</span>.get<span class="q-punct">(</span><span class="q-val">'totalAmt'</span><span class="q-punct">);</span></pre>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- ================================================================
+         2. BIND VARIABLES (:var)
+         ================================================================ -->
+    <h2 id="bind-variables">2. Passing Apex Variables Into SOQL: Bind Variables (<code>:varName</code>)</h2>
+    <p>
+      Prefixing any Apex variable with a colon (<strong><code>:</code></strong>) safely injects its value into <code>WHERE</code>, <code>IN</code>, <code>LIMIT</code>, or <code>OFFSET</code>!
+      Bind variables are <strong>100% immune to SOQL Injection</strong> AND work directly with Apex <code>Set&lt;Id&gt;</code>, <code>List&lt;String&gt;</code>, and <code>Map.keySet()</code>!
+    </p>
+
+    <div class="grid-2">
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Bind Case 1 of 2 &bull; Single Value + Dynamic LIMIT</span><h3 class="demo-title">Binding Strings, Numbers &amp; Limit Size</h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-playground="false">
+            <div class="query-box-bar"><span class="query-box-label">Apex Bind Variables</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-apex">String</span> targetIndustry <span class="q-op">=</span> <span class="q-val">'Technology'</span><span class="q-punct">;</span>
+<span class="q-apex">Decimal</span> minRev <span class="q-op">=</span> <span class="q-val">2000000</span><span class="q-punct">;</span>
+<span class="q-apex">Integer</span> maxRows <span class="q-op">=</span> <span class="q-val">5</span><span class="q-punct">;</span>
+
+<span class="q-apex">List&lt;Account&gt;</span> results <span class="q-op">=</span> <span class="q-punct">[</span>
+    <span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">AnnualRevenue</span>
+    <span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+    <span class="q-kw">WHERE</span> <span class="q-fld">Industry</span> <span class="q-op">=</span> <span class="q-apex">:targetIndustry</span>
+      <span class="q-op">AND</span> <span class="q-fld">AnnualRevenue</span> <span class="q-op">&gt;=</span> <span class="q-apex">:minRev</span>
+    <span class="q-kw">LIMIT</span> <span class="q-apex">:maxRows</span>
+<span class="q-punct">];</span>
+<span class="q-cmt">// Output: Acme Corp (5M), Acme Europe (2.2M)</span></pre>
+          </div>
+        </div>
+      </article>
+
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge">Bind Case 2 of 2 &bull; Binding a <code>Set&lt;Id&gt;</code> to <code>IN</code></span><h3 class="demo-title">Passing a Whole Collection Into <code>WHERE AccountId IN :acctIds</code></h3></div></div>
+        <div class="demo-body">
+          <div class="query-box" data-playground="false">
+            <div class="query-box-bar"><span class="query-box-label">Collection Bind Variable</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-apex">Set&lt;Id&gt;</span> acctIds <span class="q-op">=</span> <span class="q-kw">new</span> <span class="q-apex">Set&lt;Id&gt;</span><span class="q-punct">{</span><span class="q-val">'001A01'</span><span class="q-punct">,</span> <span class="q-val">'001A05'</span><span class="q-punct">};</span>
+
+<span class="q-apex">List&lt;Contact&gt;</span> people <span class="q-op">=</span> <span class="q-punct">[</span>
+    <span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Email</span><span class="q-punct">,</span> <span class="q-fld">AccountId</span>
+    <span class="q-kw">FROM</span> <span class="q-obj">Contact</span>
+    <span class="q-kw">WHERE</span> <span class="q-fld">AccountId</span> <span class="q-op">IN</span> <span class="q-apex">:acctIds</span>
+<span class="q-punct">];</span>
+<span class="q-cmt">// Output: Aarav, Maya (001A01), Priya, Noah (001A05)</span></pre>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- ================================================================
+         3. DYNAMIC SOQL & SOQL INJECTION PREVENTION
+         ================================================================ -->
+    <h2 id="dynamic-soql">3. Dynamic SOQL &amp; Defending Against SOQL Injection Attacks!</h2>
+    <p>
+      When the field list or object name isn't known until runtime (e.g., a user picks columns in an LWC screen), you build the query as a <code>String</code> and run <strong><code>Database.query()</code></strong> or the modern <strong><code>Database.queryWithBinds()</code></strong> (API v57+).
+      <strong>WARNING:</strong> Never glue raw user input straight into a query string — an attacker can hijack your query via <strong>SOQL Injection</strong>!
+    </p>
+
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge gotcha">Security Attack Visual &bull; Vulnerable vs Bulletproof Dynamic SOQL</span>
+          <h3 class="demo-title">Watch What Happens When a Hacker Types <code>' OR Name != '</code> Into a Search Box!</h3>
+          <p class="demo-question">Compare string concatenation (HACKED — leaks EVERY private record!) against <code>Database.queryWithBinds()</code> (100% SAFE!).</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="grid-2">
+          <div class="io-panel error">
+            <div class="io-panel-head"><span>VULNERABLE: String Concatenation (HACKED!)</span></div>
+            <div class="query-box" data-playground="false" style="margin:0;border-radius:0;border:none;">
+              <pre class="query-pre"><span class="q-cmt">// Attacker enters:  x' OR Industry != '</span>
+<span class="q-apex">String</span> q <span class="q-op">=</span> <span class="q-val">'SELECT Name FROM Account WHERE Name = \''</span>
+         <span class="q-op">+</span> userInput <span class="q-op">+</span> <span class="q-val">'\''</span><span class="q-punct">;</span>
+<span class="q-cmt">// Resulting query Salesforce runs:
+// WHERE Name = 'x' OR Industry != ''
+// LEAKS EVERY ACCOUNT IN THE DATABASE!</span></pre>
+            </div>
+          </div>
+
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>BULLETPROOF: <code>Database.queryWithBinds()</code> (Modern Best!)</span></div>
+            <div class="query-box" data-playground="false" style="margin:0;border-radius:0;border:none;">
+              <pre class="query-pre"><span class="q-apex">Map&lt;String, Object&gt;</span> binds <span class="q-op">=</span> <span class="q-kw">new</span> <span class="q-apex">Map&lt;String, Object&gt;</span><span class="q-punct">{</span>
+    <span class="q-val">'searchName'</span> <span class="q-op">=&gt;</span> userInput
+<span class="q-punct">};</span>
+<span class="q-apex">String</span> q <span class="q-op">=</span> <span class="q-val">'SELECT Name FROM Account WHERE Name = :searchName'</span><span class="q-punct">;</span>
+<span class="q-apex">List&lt;Account&gt;</span> safe <span class="q-op">=</span> <span class="q-apex">Database</span>.queryWithBinds<span class="q-punct">(</span>
+    q<span class="q-punct">,</span> binds<span class="q-punct">,</span> <span class="q-apex">AccessLevel</span>.USER_MODE
+<span class="q-punct">);</span> <span class="q-cmt">// Returns 0 rows! Attack completely neutralized!</span></pre>
+            </div>
+          </div>
+        </div>
+        <div class="demo-takeaway">
+          <strong>Case 2 (Dynamic Sort Column / Field List):</strong> Bind variables CANNOT replace column names or keywords (like <code>ORDER BY :col</code>). For dynamic columns, validate against an explicit <strong>Allow-List <code>Set&lt;String&gt;</code></strong> first (e.g., <code>Set&lt;String&gt; allowed = new Set&lt;String&gt;{'Name','AnnualRevenue'};</code>) before building the query string!
+        </div>
+      </div>
+    </article>
+
+    <!-- ================================================================
+         4. SOQL FOR LOOPS (HEAP SAFETY)
+         ================================================================ -->
+    <h2 id="soql-for-loops">4. SOQL For Loops &mdash; Avoiding <code>Heap Size Limit Exceeded</code></h2>
+    <p>
+      If you load 40,000 large Accounts into a normal <code>List&lt;Account&gt;</code>, ALL 40,000 sit in RAM at the same time &rarr; boom: <strong><code>Apex heap size too large (6 MB sync / 12 MB async)</code></strong>!
+      Putting the SOQL query <strong>directly inside the <code>for (...)</code> header</strong> makes Salesforce stream records automatically in tiny <strong>200-record chunks</strong> using an internal <code>queryMore</code> cursor!
+    </p>
+
+    <div class="grid-2">
+      <div class="concept-card" style="border-top:3px solid var(--fail-border);">
+        <h4>Standard List Query (High Memory!)</h4>
+        <div class="query-box" data-playground="false">
+          <pre class="query-pre"><span class="q-apex">List&lt;Account&gt;</span> allAccts <span class="q-op">=</span> <span class="q-punct">[</span><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Description</span> <span class="q-kw">FROM</span> <span class="q-obj">Account</span><span class="q-punct">];</span>
+<span class="q-kw">for</span> <span class="q-punct">(</span><span class="q-apex">Account</span> a <span class="q-op">:</span> allAccts<span class="q-punct">)</span> <span class="q-punct">{</span> <span class="q-cmt">/* 40,000 rows in RAM! */</span> <span class="q-punct">}</span></pre>
+        </div>
+      </div>
+      <div class="concept-card" style="border-top:3px solid var(--pass-border);">
+        <h4>Batch SOQL For Loop (200-Row Streaming!)</h4>
+        <div class="query-box" data-playground="false">
+          <pre class="query-pre"><span class="q-kw">for</span> <span class="q-punct">(</span><span class="q-apex">List&lt;Account&gt;</span> batch <span class="q-op">:</span> <span class="q-punct">[</span><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Description</span> <span class="q-kw">FROM</span> <span class="q-obj">Account</span><span class="q-punct">])</span> <span class="q-punct">{</span>
+    <span class="q-cmt">// Only 200 records in RAM at once! Perfect for bulk DML!</span>
+    <span class="q-kw">for</span> <span class="q-punct">(</span><span class="q-apex">Account</span> a <span class="q-op">:</span> batch<span class="q-punct">)</span> <span class="q-punct">{</span> a.Rating <span class="q-op">=</span> <span class="q-val">'Warm'</span><span class="q-punct">;</span> <span class="q-punct">}</span>
+    <span class="q-kw">update</span> batch<span class="q-punct">;</span>
+<span class="q-punct">}</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         5. BULKIFICATION & GOVERNOR LIMITS
+         ================================================================ -->
+    <h2 id="bulkification-limits">5. Bulkification (NEVER SOQL in a Loop!) &amp; Governor Limits</h2>
+    <p>
+      Salesforce is a <strong>multi-tenant cloud</strong> (many companies share database hardware), so Salesforce enforces strict <strong>Governor Limits</strong> per transaction.
+      If a trigger receives 200 Contacts and you put a SOQL query INSIDE the <code>for</code> loop, query #101 immediately crashes the entire transaction with <strong><code>System.LimitException: Too many SOQL queries: 101</code></strong>!
+    </p>
+
+    <div class="grid-2">
+      <div class="io-panel error">
+        <div class="io-panel-head"><span>BAD: SOQL Inside a Loop (200 Queries &rarr; CRASHES AT #101!)</span></div>
+        <div class="query-box" data-playground="false" style="margin:0;border-radius:0;border:none;">
+          <pre class="query-pre"><span class="q-kw">for</span> <span class="q-punct">(</span><span class="q-apex">Contact</span> c <span class="q-op">:</span> Trigger.new<span class="q-punct">)</span> <span class="q-punct">{</span>
+    <span class="q-cmt">// TERRIBLE! Fires 1 query PER Contact!</span>
+    <span class="q-apex">Account</span> a <span class="q-op">=</span> <span class="q-punct">[</span><span class="q-kw">SELECT</span> <span class="q-fld">Industry</span> <span class="q-kw">FROM</span> <span class="q-obj">Account</span> <span class="q-kw">WHERE</span> <span class="q-fld">Id</span> <span class="q-op">=</span> <span class="q-apex">:c.AccountId</span><span class="q-punct">];</span>
+<span class="q-punct">}</span></pre>
+        </div>
+      </div>
+      <div class="io-panel output">
+        <div class="io-panel-head"><span>GOOD: Collect IDs &rarr; 1 Bulkified Query &rarr; Map Lookup!</span></div>
+        <div class="query-box" data-playground="false" style="margin:0;border-radius:0;border:none;">
+          <pre class="query-pre"><span class="q-apex">Set&lt;Id&gt;</span> acctIds <span class="q-op">=</span> <span class="q-kw">new</span> <span class="q-apex">Set&lt;Id&gt;</span><span class="q-punct">();</span>
+<span class="q-kw">for</span> <span class="q-punct">(</span><span class="q-apex">Contact</span> c <span class="q-op">:</span> Trigger.new<span class="q-punct">)</span> <span class="q-punct">{</span>
+    <span class="q-kw">if</span> <span class="q-punct">(</span>c.AccountId <span class="q-op">!=</span> <span class="q-val">null</span><span class="q-punct">)</span> acctIds.add<span class="q-punct">(</span>c.AccountId<span class="q-punct">);</span>
+<span class="q-punct">}</span>
+<span class="q-apex">Map&lt;Id, Account&gt;</span> acctMap <span class="q-op">=</span> <span class="q-kw">new</span> <span class="q-apex">Map&lt;Id, Account&gt;</span><span class="q-punct">([</span>
+    <span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Industry</span> <span class="q-kw">FROM</span> <span class="q-obj">Account</span> <span class="q-kw">WHERE</span> <span class="q-fld">Id</span> <span class="q-op">IN</span> <span class="q-apex">:acctIds</span>
+<span class="q-punct">]);</span> <span class="q-cmt">// ONLY 1 SOQL QUERY FOR ALL 200 CONTACTS!</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="io-panel" style="margin-top:1.2rem;">
+      <div class="io-panel-head"><span>Essential SOQL Governor Limits Reference Card</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Governor Limit</th><th>Synchronous Apex</th><th>Asynchronous Apex (Batch / Queueable)</th></tr></thead>
+          <tbody>
+            <tr><td>Max SOQL queries issued</td><td><strong>100</strong></td><td><strong>200</strong></td></tr>
+            <tr><td>Max total rows retrieved by SOQL</td><td><strong>50,000</strong></td><td><strong>50,000</strong> (Batch <code>QueryLocator</code>: <strong>50,000,000!</strong>)</td></tr>
+            <tr><td>Max rows retrieved by <code>Database.getQueryLocator</code></td><td>10,000</td><td><strong>50,000,000</strong></td></tr>
+            <tr><td>Max SOQL query string length</td><td colspan="2"><strong>100,000 characters</strong></td></tr>
+            <tr><td>Max <code>OFFSET</code> value</td><td colspan="2"><strong>2,000 rows</strong> (use Keyset Pagination beyond 2,000!)</td></tr>
+            <tr><td>Max Child-to-Parent levels / relationships</td><td colspan="2"><strong>5 levels up</strong> / max <strong>55</strong> per query</td></tr>
+            <tr><td>Max Parent-to-Child subqueries</td><td colspan="2"><strong>20</strong> subqueries per query (1 level in Apex; up to 5 in API v58+)</td></tr>
+            <tr><td>Max Semi-Join / Anti-Join subqueries</td><td colspan="2"><strong>2</strong> per query</td></tr>
+            <tr><td>Query execution timeout</td><td colspan="2"><strong>120 seconds</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         6. QUERY PLAN, INDEXES & SELECTIVITY
+         ================================================================ -->
+    <h2 id="selectivity-indexing">6. Large Data Volumes (LDV): Indexes, Selectivity &amp; Query Plan</h2>
+    <p>
+      Imagine an Account table with <strong>5,000,000 records</strong>! If your <code>WHERE</code> clause has to read all 5,000,000 rows one by one (<strong>Full Table Scan</strong>), it becomes painfully slow — and on tables with &gt; 200,000 rows, a non-selective query throws <strong><code>System.QueryException: Non-selective query against large object type</code></strong>!
+    </p>
+    <p>
+      <strong>What is an Index?</strong> Just like the alphabetical index at the back of a 1,000-page textbook! Instead of reading all 1,000 pages to find "Acme", Salesforce checks the sorted index and jumps straight to pages 42 and 43 in 2 milliseconds!
+    </p>
+
+    <div class="grid-2">
+      <div class="concept-card" style="border-left:4px solid var(--pass-border);">
+        <h4>Automatically Indexed Standard Fields</h4>
+        <ul style="font-size:0.84rem;margin-bottom:0;">
+          <li><code>Id</code> (Primary Key), <code>Name</code>, <code>OwnerId</code></li>
+          <li><code>CreatedDate</code>, <code>SystemModstamp</code>, <code>RecordTypeId</code></li>
+          <li>All <strong>Lookup</strong> &amp; <strong>Master-Detail</strong> Foreign Keys (<code>AccountId</code>, <code>Account__c</code>)</li>
+          <li>Custom fields marked <strong>External ID</strong> or <strong>Unique</strong>!</li>
+        </ul>
+      </div>
+      <div class="concept-card" style="border-left:4px solid var(--tok-keyword);">
+        <h4>Salesforce Selectivity Thresholds</h4>
+        <ul style="font-size:0.84rem;margin-bottom:0;">
+          <li><strong>Standard Index:</strong> Selective if filter matches <strong>&lt; 30%</strong> of first 1M rows, and <strong>&lt; 15%</strong> after 1M (max 1M rows).</li>
+          <li><strong>Custom Index:</strong> Selective if filter matches <strong>&lt; 10%</strong> of first 1M rows, and <strong>&lt; 5%</strong> after 1M (max 333,333 rows).</li>
+          <li>Check using Developer Console's <strong>Query Plan</strong> tool: aim for <strong>Relative Cost &lt; 1.0</strong>!</li>
+        </ul>
+      </div>
+    </div>
+
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge gotcha">Performance Cases 1 &amp; 2 &bull; Index-Killing Anti-Patterns vs Selective Rewrites!</span>
+          <h3 class="demo-title">4 Patterns That Break Salesforce Indexes (And How to Fix Each One!)</h3>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Index Killer (Full Table Scan!)</th><th>Why It Breaks the Index</th><th>Fast, Selective Rewrite!</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>Name LIKE '%Acme%'</code></td>
+                <td class="wrap-cell">Leading <code>%</code> means index can't jump to 'A' — must scan every row!</td>
+                <td><code>Name LIKE 'Acme%'</code> (or use <strong>SOSL</strong>!)</td>
+              </tr>
+              <tr>
+                <td><code>Status != 'Closed'</code></td>
+                <td class="wrap-cell">Negative filters (<code>!=</code>, <code>NOT IN</code>, <code>EXCLUDES</code>) are usually non-selective!</td>
+                <td><code>Status IN ('New', 'Working', 'Escalated')</code></td>
+              </tr>
+              <tr>
+                <td><code>Custom_ExtId__c = null</code></td>
+                <td class="wrap-cell">Standard custom indexes don't store <code>NULL</code> entries by default.</td>
+                <td>Combine with an indexed positive filter like <code>CreatedDate = LAST_N_DAYS:30</code></td>
+              </tr>
+              <tr>
+                <td><code>WHERE Formula_With_TODAY__c = true</code></td>
+                <td class="wrap-cell">Non-deterministic formulas (<code>TODAY()</code>, cross-object) CANNOT be indexed!</td>
+                <td>Filter directly on the real indexed Date field: <code>CloseDate = TODAY</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <script src="js/database.js"></script>
+  <script src="js/soql-engine.js"></script>
+  <script src="js/search-index.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
