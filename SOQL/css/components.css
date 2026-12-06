@@ -84,6 +84,7 @@
 .query-box-actions {
   display: flex;
   gap: 0.4rem;
+  flex-shrink: 0;
 }
 
 .q-btn {
@@ -96,6 +97,7 @@
   background: rgba(255, 255, 255, 0.06);
   color: #e2e8f0;
   text-decoration: none;
+  white-space: nowrap;
   transition: background 0.15s ease;
 }
 
@@ -156,6 +158,120 @@
   line-height: 1.55;
   color: var(--text-primary);
   overflow-x: auto;
+}
+
+/* ---------- Deterministic Specification & Compatibility Box ---------- */
+.spec-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin: 1rem 0 1.45rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.spec-box-head {
+  padding: 0.58rem 1rem;
+  background: var(--tok-keyword-bg);
+  border-bottom: 1px solid var(--tok-keyword-border);
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tok-keyword);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.spec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 0;
+}
+
+.spec-cell {
+  padding: 0.85rem 1rem;
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.83rem;
+}
+
+.spec-cell-title {
+  font-size: 0.71rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.4rem;
+  color: var(--text-muted);
+}
+
+.spec-cell.allowed .spec-cell-title { color: var(--pass-text); }
+.spec-cell.forbidden .spec-cell-title { color: var(--fail-text); }
+.spec-cell.rules .spec-cell-title { color: var(--info-text); }
+
+.spec-cell ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  font-size: 0.82rem;
+}
+
+.spec-cell li {
+  margin-bottom: 0.25rem;
+}
+
+/* ---------- Field Metadata Strip inside Every Demo Card ---------- */
+.field-spec-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.55rem 0.85rem;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  margin-bottom: 0.85rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.field-spec-label {
+  font-weight: 800;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-right: 0.2rem;
+}
+
+.field-spec-pill {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  padding: 0.14rem 0.48rem;
+  border-radius: var(--radius-xs);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+}
+
+.field-spec-pill strong {
+  color: var(--tok-field);
+}
+
+.field-spec-pill.type-pill {
+  background: var(--tok-fn-bg);
+  border-color: var(--tok-fn-border);
+  color: var(--tok-fn);
+  font-weight: 700;
+}
+
+.field-spec-pill.null-pill {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-text);
+  font-weight: 600;
 }
 
 /* ---------- Core Visual Demo Card (Input -> Anatomy -> Trace -> Output) ---------- */

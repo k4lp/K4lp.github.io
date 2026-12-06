@@ -21,9 +21,10 @@
         Picture sorting rows into <strong>labeled buckets</strong>, crunching the math inside each bucket, and optionally throwing away buckets with <code>HAVING</code>!
       </p>
       <div class="hero-meta-row">
-        <span class="meta-pill">13 Visual Demos</span>
+        <span class="meta-pill">15 Visual Demos</span>
+        <span class="meta-pill">Data-Type Compatibility Matrix</span>
         <span class="meta-pill">Bucket-Sorting Diagrams</span>
-        <span class="meta-pill">WHERE vs HAVING Visual Battle</span>
+        <span class="meta-pill">Real NULL vs Subtotal NULL Proof</span>
       </div>
     </section>
 
@@ -56,6 +57,57 @@
       <div class="concept-card" style="border-top:3px solid var(--tok-rel);">
         <h4><code>COUNT_DISTINCT(Field)</code></h4>
         <p style="font-size:0.84rem;margin:0;">Counts how many <strong>unique, non-null values</strong> exist (ignores duplicates and NULLs!).</p>
+      </div>
+    </div>
+
+    <div class="spec-box">
+      <div class="spec-box-head"><span>Deterministic Specification: Aggregate Functions &amp; GROUP BY Data-Type Matrix</span></div>
+      <div class="spec-grid">
+        <div class="spec-cell allowed">
+          <div class="spec-cell-title">&#10003; Supported Data Types Per Function</div>
+          <ul>
+            <li><strong><code>SUM(f)</code> &amp; <code>AVG(f)</code>:</strong> ONLY <strong>Number, Currency, Percent</strong>!</li>
+            <li><strong><code>MIN(f)</code> &amp; <code>MAX(f)</code>:</strong> Number, Currency, Percent, <strong>Date, DateTime, Text, Single-Select Picklist</strong>.</li>
+            <li><strong><code>COUNT(f)</code> &amp; <code>COUNT_DISTINCT(f)</code>:</strong> Any filterable field (including ID, Lookup, Picklist, Number, Date, Text).</li>
+            <li><strong><code>GROUP BY f</code>:</strong> Any field where Salesforce metadata <code>isGroupable() = true</code> (Picklist, Text &le;255, Lookup/ID, Checkbox, Date, Date Functions).</li>
+          </ul>
+        </div>
+        <div class="spec-cell forbidden">
+          <div class="spec-cell-title">&#10007; Forbidden Types &amp; Hard SOQL Errors</div>
+          <ul>
+            <li><code>SUM(Name)</code> or <code>AVG(CloseDate)</code> &rarr; <em>"Field does not support aggregate operator SUM/AVG"</em>!</li>
+            <li><code>GROUP BY</code> on <strong>Multi-Select Picklist, Long Text Area, Rich Text Area, or Formula fields</strong> &rarr; <em>"Field cannot be grouped"</em>!</li>
+            <li>Mixing ungrouped field in <code>SELECT</code>: <code>SELECT Name, COUNT(Id) FROM Account</code> (no <code>GROUP BY Name</code>) &rarr; <strong>Compile Error!</strong></li>
+            <li><code>COUNT()</code> combined with ANY other field, <code>GROUP BY</code>, or <code>OFFSET</code> &rarr; <strong>Compile Error!</strong></li>
+          </ul>
+        </div>
+        <div class="spec-cell rules">
+          <div class="spec-cell-title">Deterministic NULL &amp; Limit Rules</div>
+          <ul>
+            <li><strong>All-NULL Group:</strong> If every row in a group has <code>Amount = NULL</code>, then <code>COUNT(Amount) = 0</code>, while <code>SUM/AVG/MIN/MAX(Amount)</code> deterministically return <strong><code>NULL</code></strong> (NOT <code>0</code>!).</li>
+            <li><strong>Row Cap:</strong> Aggregate queries return up to <strong>2,000</strong> <code>AggregateResult</code> rows per query (and scanned input rows still count toward the 50,000 query-row governor limit!).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="io-panel input" style="margin-bottom:1.15rem;">
+      <div class="io-panel-head"><span>SHARED INPUT TABLE FOR SECTIONS 1&ndash;4: Opportunity (All 9 Active Rows)</span><span class="io-count-pill">Verify Every Count &amp; Sum Below!</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Id</th><th>Name</th><th class="col-filter">StageName (Picklist)</th><th class="col-filter">Amount (Currency)</th><th class="col-filter">IsWon (Checkbox)</th><th>AccountId</th></tr></thead>
+          <tbody>
+            <tr><td>006O01</td><td>Acme Cloud Upgrade</td><td>Closed Won</td><td>120000</td><td><code>true</code></td><td>001A01</td></tr>
+            <tr><td>006O02</td><td>Acme AI Add-On</td><td>Negotiation</td><td>85000</td><td><code>false</code></td><td>001A01</td></tr>
+            <tr><td>006O03</td><td>Globex Analytics</td><td>Closed Won</td><td>250000</td><td><code>true</code></td><td>001A02</td></tr>
+            <tr><td>006O04</td><td>Globex Renewal</td><td>Prospecting</td><td>180000</td><td><code>false</code></td><td>001A02</td></tr>
+            <tr><td>006O05</td><td>Initech Starter</td><td>Closed Lost</td><td>45000</td><td><code>false</code></td><td>001A03</td></tr>
+            <tr><td>006O06</td><td>Umbrella Lab Suite</td><td>Closed Won</td><td>310000</td><td><code>true</code></td><td>001A04</td></tr>
+            <tr><td>006O07</td><td>Stark Grid Platform</td><td>Negotiation</td><td>500000</td><td><code>false</code></td><td>001A05</td></tr>
+            <tr><td>006O08</td><td>Stark Support Pack</td><td>Closed Won</td><td>95000</td><td><code>true</code></td><td>001A05</td></tr>
+            <tr class="row-warn"><td>006O09</td><td><strong>Wayne Discovery Pilot</strong></td><td>Prospecting</td><td><span class="badge-null">NULL</span></td><td><code>false</code></td><td><strong>001A06</strong></td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -179,12 +231,20 @@
     <article class="demo-card">
       <div class="demo-header">
         <div>
-          <span class="demo-badge custom">Math Case 2 of 2 &bull; MIN/MAX on Dates + SUM on Custom Object</span>
+          <span class="demo-badge custom">Math Case 2 of 3 &bull; MIN/MAX on Dates + SUM on Custom Object</span>
           <h3 class="demo-title">Earliest &amp; Latest Milestone Due Dates + Total Work Hours on <code>Milestone__c</code></h3>
           <p class="demo-question">Proves <code>MIN()</code> and <code>MAX()</code> work cleanly on Date columns, not just numbers!</p>
         </div>
       </div>
       <div class="demo-body">
+        <div class="field-spec-strip">
+          <span class="field-spec-pill"><strong>Milestone__c.Hours__c</strong> (Custom Number)</span>
+          <span class="field-spec-pill type-pill"><strong>Milestone__c.Due_Date__c</strong> (Custom Date &mdash; ISO YYYY-MM-DD)</span>
+        </div>
+        <div class="io-panel input" style="margin-bottom:0.85rem;">
+          <div class="io-panel-head"><span>INPUT: Milestone__c (All 5 Rows)</span></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th class="col-filter">Hours__c</th><th class="col-filter">Due_Date__c</th></tr></thead><tbody><tr><td>Schema Discovery</td><td>40</td><td>2026-04-20</td></tr><tr><td>Data Cutover</td><td>85</td><td>2026-06-30</td></tr><tr class="row-pass"><td>ETL Pipelines</td><td>120</td><td><strong>2026-07-15 (MAX!)</strong></td></tr><tr class="row-pass"><td>Penetration Test</td><td>60</td><td><strong>2026-03-10 (MIN!)</strong></td></tr><tr><td>Final Sign-Off</td><td>15</td><td>2026-03-25</td></tr></tbody></table></div>
+        </div>
         <div class="query-box" data-query="SELECT SUM(Hours__c) totalHours, AVG(Hours__c) avgHours, MIN(Due_Date__c) earliestDue, MAX(Due_Date__c) latestDue FROM Milestone__c">
           <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
           <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fn">SUM</span><span class="q-punct">(</span><span class="q-fld">Hours__c</span><span class="q-punct">)</span> <span class="q-fld">totalHours</span><span class="q-punct">,</span>
@@ -204,6 +264,37 @@
         </div>
       </div>
     </article>
+
+    <!-- MATH CASE 3: MIN/MAX ON TEXT + ALL-NULL SUM PROOF! -->
+    <div class="grid-2">
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge edge">Math Case 3A &bull; MIN/MAX on Text Strings</span><h3 class="demo-title">Alphabetically First &amp; Last Account Name</h3></div></div>
+        <div class="demo-body">
+          <div class="field-spec-strip"><span class="field-spec-pill"><strong>Account.Name</strong> (Text &mdash; A&rarr;Z order)</span></div>
+          <div class="query-box" data-query="SELECT MIN(Name) firstAlpha, MAX(Name) lastAlpha FROM Account">
+            <div class="query-box-bar"><span class="query-box-label">Text MIN &amp; MAX</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fn">MIN</span><span class="q-punct">(</span><span class="q-fld">Name</span><span class="q-punct">)</span> <span class="q-fld">firstAlpha</span><span class="q-punct">,</span>
+       <span class="q-fn">MAX</span><span class="q-punct">(</span><span class="q-fld">Name</span><span class="q-punct">)</span> <span class="q-fld">lastAlpha</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span></pre>
+          </div>
+          <div class="io-panel output"><div class="io-panel-head"><span>OUTPUT (A&rarr;Z)</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>firstAlpha</th><th>lastAlpha</th></tr></thead><tbody><tr><td><strong>Acme Corp</strong></td><td><strong>Wayne Retail</strong></td></tr></tbody></table></div></div>
+        </div>
+      </article>
+
+      <article class="demo-card" style="margin:0.5rem 0;">
+        <div class="demo-header"><div><span class="demo-badge gotcha">Math Case 3B &bull; All-NULL Group Returns NULL (NOT 0!)</span><h3 class="demo-title">Wayne Retail's Opportunity Has <code>Amount = NULL</code></h3></div></div>
+        <div class="demo-body">
+          <div class="field-spec-strip"><span class="field-spec-pill"><strong>Opportunity.Amount</strong> (Only row for 001A06 is NULL!)</span></div>
+          <div class="query-box" data-query="SELECT COUNT(Id) rowCnt, COUNT(Amount) nonNullAmt, SUM(Amount) totalAmt FROM Opportunity WHERE AccountId = '001A06'">
+            <div class="query-box-bar"><span class="query-box-label">All-NULL Aggregate Proof</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fn">COUNT</span><span class="q-punct">(</span><span class="q-fld">Id</span><span class="q-punct">)</span> <span class="q-fld">rowCnt</span><span class="q-punct">,</span> <span class="q-fn">COUNT</span><span class="q-punct">(</span><span class="q-fld">Amount</span><span class="q-punct">)</span> <span class="q-fld">nonNullAmt</span><span class="q-punct">,</span>
+       <span class="q-fn">SUM</span><span class="q-punct">(</span><span class="q-fld">Amount</span><span class="q-punct">)</span> <span class="q-fld">totalAmt</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span> <span class="q-kw">WHERE</span> <span class="q-fld">AccountId</span> <span class="q-op">=</span> <span class="q-val">'001A06'</span></pre>
+          </div>
+          <div class="io-panel output"><div class="io-panel-head"><span>OUTPUT (Guard against NULL in Apex!)</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>rowCnt</th><th>nonNullAmt</th><th>totalAmt (SUM)</th></tr></thead><tbody><tr><td><strong>1</strong></td><td><strong>0</strong></td><td><span class="badge-null">NULL</span> (NOT 0!)</td></tr></tbody></table></div></div>
+        </div>
+      </article>
+    </div>
 
     <!-- ================================================================
          3. GROUP BY — VISUAL BUCKETS!
@@ -302,6 +393,10 @@
         </div>
       </div>
       <div class="demo-body">
+        <div class="io-panel input" style="margin-bottom:0.85rem;">
+          <div class="io-panel-head"><span>INPUT TABLE FOR ACCOUNT GROUPING, HAVING &amp; ROLLUP DEMOS: Account (8 Active Rows)</span></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th class="col-filter">BillingCountry</th><th class="col-filter">Industry</th><th class="col-filter">Rating (Nullable!)</th></tr></thead><tbody><tr><td>Acme Corp</td><td>USA</td><td>Technology</td><td>Hot</td></tr><tr><td>Globex Inc</td><td>UK</td><td>Finance</td><td>Warm</td></tr><tr><td>Initech Labs</td><td>USA</td><td>Technology</td><td>Hot</td></tr><tr><td>Umbrella Bio</td><td>Germany</td><td>Healthcare</td><td>Cold</td></tr><tr><td>Stark Energy</td><td>USA</td><td>Energy</td><td>Hot</td></tr><tr class="row-warn"><td><strong>Wayne Retail</strong></td><td>India</td><td>Retail</td><td><span class="badge-null">NULL</span> (Real blank!)</td></tr><tr><td>Soylent Foods</td><td>USA</td><td>Food</td><td>Warm</td></tr><tr><td>Acme Europe</td><td>UK</td><td>Technology</td><td>Warm</td></tr></tbody></table></div>
+        </div>
         <div class="query-box" data-query="SELECT BillingCountry, Industry, COUNT(Id) acctCount FROM Account GROUP BY BillingCountry, Industry">
           <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
           <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">BillingCountry</span><span class="q-punct">,</span> <span class="q-fld">Industry</span><span class="q-punct">,</span> <span class="q-fn">COUNT</span><span class="q-punct">(</span><span class="q-fld">Id</span><span class="q-punct">)</span> <span class="q-fld">acctCount</span>
@@ -431,7 +526,7 @@
     <article class="demo-card">
       <div class="demo-header">
         <div>
-          <span class="demo-badge">Subtotal Case 1 of 2 &bull; <code>GROUP BY ROLLUP</code> + <code>GROUPING()</code></span>
+          <span class="demo-badge">Subtotal Case 1 of 3 &bull; <code>GROUP BY ROLLUP</code> + <code>GROUPING()</code></span>
           <h3 class="demo-title">Account Count by Country &amp; Industry — With Per-Country Subtotals + Grand Total!</h3>
           <p class="demo-question">Watch the highlighted subtotal rows automatically appended by <code>ROLLUP</code>!</p>
         </div>
@@ -472,7 +567,7 @@
     <article class="demo-card">
       <div class="demo-header">
         <div>
-          <span class="demo-badge edge">Subtotal Case 2 of 2 &bull; <code>GROUP BY CUBE</code> (Every Combination!)</span>
+          <span class="demo-badge edge">Subtotal Case 2 of 3 &bull; <code>GROUP BY CUBE</code> (Every Combination!)</span>
           <h3 class="demo-title">Cross-Tab Subtotals by BOTH Country AND Industry (Plus Grand Total!)</h3>
           <p class="demo-question"><code>CUBE</code> gives you everything <code>ROLLUP</code> gave PLUS extra subtotals for EVERY <code>Industry</code> across all countries (e.g. <code>(NULL, Technology) = 3</code>)!</p>
         </div>
@@ -496,6 +591,47 @@
               </tbody>
             </table>
           </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- GROUPING() REAL NULL VS SUBTOTAL NULL PROOF! -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge gotcha">Subtotal Case 3 of 3 &bull; Why <code>GROUPING()</code> Exists: Real <code>NULL</code> vs Grand Total <code>NULL</code>!</span>
+          <h3 class="demo-title">Distinguishing Wayne Retail's Real <code>Rating = NULL</code> From <code>ROLLUP</code>'s Grand Total Row</h3>
+          <p class="demo-question">Look at the last 2 rows below: BOTH display <code>Rating = NULL</code>! Only <code>GROUPING(Rating)</code> deterministically tells them apart (<code>0</code> = real NULL data, <code>1</code> = Grand Total)!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="field-spec-strip">
+          <span class="field-spec-pill"><strong>Account.Rating</strong> (Nullable Picklist &mdash; Wayne Retail is genuinely NULL!)</span>
+          <span class="field-spec-pill type-pill"><code>GROUPING(Rating)</code> returns 0 or 1</span>
+        </div>
+        <div class="query-box" data-playground="false">
+          <div class="query-box-bar"><span class="query-box-label">Deterministic GROUPING() Disambiguation</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Rating</span><span class="q-punct">,</span> <span class="q-fn">GROUPING</span><span class="q-punct">(</span><span class="q-fld">Rating</span><span class="q-punct">)</span> <span class="q-fld">isGrandTotal</span><span class="q-punct">,</span> <span class="q-fn">COUNT</span><span class="q-punct">(</span><span class="q-fld">Id</span><span class="q-punct">)</span> <span class="q-fld">cnt</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">GROUP BY</span> <span class="q-kw">ROLLUP</span><span class="q-punct">(</span><span class="q-fld">Rating</span><span class="q-punct">)</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Two NULL Rows Side-by-Side &mdash; Disambiguated Deterministically by isGrandTotal!</span><span class="io-count-pill">5 rows</span></div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Rating</th><th class="col-selected">isGrandTotal = GROUPING(Rating)</th><th>cnt</th><th>Deterministic Interpretation in Apex</th></tr></thead>
+              <tbody>
+                <tr><td>Hot</td><td><code>0</code></td><td>3</td><td>Real bucket: Acme, Initech, Stark</td></tr>
+                <tr><td>Warm</td><td><code>0</code></td><td>3</td><td>Real bucket: Globex, Soylent, Acme Europe</td></tr>
+                <tr><td>Cold</td><td><code>0</code></td><td>1</td><td>Real bucket: Umbrella Bio</td></tr>
+                <tr class="row-warn"><td><span class="badge-null">NULL</span></td><td><strong><code>0</code> (NOT a subtotal!)</strong></td><td><strong>1</strong></td><td><strong>REAL NULL bucket: Wayne Retail (blank Rating)!</strong></td></tr>
+                <tr class="row-pass"><td><span class="badge-null">NULL</span></td><td><strong><code>1</code> (IS a subtotal!)</strong></td><td><strong>8</strong></td><td><strong>GRAND TOTAL across all 8 Accounts!</strong></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="demo-takeaway">
+          <strong>Exact Apex Check:</strong> <code>Boolean isTotal = (Integer) ar.get('isGrandTotal') == 1;</code> — NEVER check <code>ar.get('Rating') == null</code> because Wayne Retail would be misidentified as the Grand Total!
         </div>
       </div>
     </article>

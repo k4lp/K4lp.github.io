@@ -180,63 +180,102 @@
     </p>
 
     <div class="io-panel">
-      <div class="io-panel-head"><span>Every Common Salesforce Data Type &amp; How to Write It in SOQL</span></div>
+      <div class="io-panel-head"><span>Complete Deterministic Salesforce Field Data-Type Matrix (Every Type &amp; Every Rule!)</span></div>
       <div class="table-wrap">
         <table class="data-table">
           <thead>
             <tr>
-              <th>Data Type</th>
-              <th>What It Stores</th>
-              <th>How to Write in SOQL</th>
-              <th>WRONG Way (Common Beginner Mistake!)</th>
+              <th>Salesforce Data Type</th>
+              <th>What Is Stored in the Cell</th>
+              <th>Can Be NULL?</th>
+              <th>Exact SOQL Literal Syntax</th>
+              <th>Allowed in WHERE / ORDER BY / GROUP BY?</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td><strong>Text / Email / Picklist</strong></td>
-              <td class="wrap-cell">Words, letters, names, choices</td>
+              <td><strong>Text / Email / Phone / URL</strong></td>
+              <td class="wrap-cell">Short character string (&le;255 chars), e.g. <code>Acme Corp</code>, <code>aarav@acme.com</code></td>
+              <td><span class="badge-pass">YES</span> (empty <code>''</code> = <code>null</code>)</td>
+              <td><span class="tok tok-val">'Acme Corp'</span> (Single quotes!)</td>
+              <td class="wrap-cell"><code>=</code>, <code>!=</code>, <code>&lt;/&gt;</code>, <code>LIKE</code>, <code>IN</code>, <code>ORDER BY</code>, <code>GROUP BY</code></td>
+            </tr>
+            <tr>
+              <td><strong>Single-Select Picklist</strong></td>
+              <td class="wrap-cell"><strong>1 dropdown choice</strong> stored as text, e.g. <code>Account.Industry = 'Technology'</code></td>
+              <td><span class="badge-pass">YES</span></td>
               <td><span class="tok tok-val">'Technology'</span> (Single quotes!)</td>
-              <td><code>"Technology"</code> (double quotes FAIL!) or <code>Technology</code> (unquoted FAILS!)</td>
-            </tr>
-            <tr>
-              <td><strong>Number / Currency / Percent</strong></td>
-              <td class="wrap-cell">Math numbers, money, percentages</td>
-              <td><span class="tok tok-val">5000000</span> or <span class="tok tok-val">99.5</span></td>
-              <td><code>'$5,000,000'</code> (no quotes, no <code>$</code>, no commas!)</td>
-            </tr>
-            <tr>
-              <td><strong>Checkbox (Boolean)</strong></td>
-              <td class="wrap-cell">Yes / No switch</td>
-              <td><span class="tok tok-val">true</span> or <span class="tok tok-val">false</span></td>
-              <td><code>'true'</code> (no quotes!) or <code>1</code> / <code>0</code></td>
-            </tr>
-            <tr>
-              <td><strong>Date</strong></td>
-              <td class="wrap-cell">Calendar day (no clock time)</td>
-              <td><span class="tok tok-val">2026-06-15</span> or <span class="tok tok-val">TODAY</span></td>
-              <td><code>'2026-06-15'</code> (NO single quotes around dates in SOQL!)</td>
-            </tr>
-            <tr>
-              <td><strong>DateTime</strong></td>
-              <td class="wrap-cell">Exact day + time + timezone (UTC)</td>
-              <td><span class="tok tok-val">2026-06-15T09:30:00Z</span></td>
-              <td><code>'2026-06-15 09:30'</code> (must use <code>T</code> and <code>Z</code>, no quotes!)</td>
+              <td class="wrap-cell"><code>=</code>, <code>!=</code>, <code>LIKE</code>, <code>IN</code>, <code>NOT IN</code>, <code>ORDER BY</code> (Admin order!), <code>GROUP BY</code></td>
             </tr>
             <tr>
               <td><strong>Multi-Select Picklist</strong></td>
-              <td class="wrap-cell">Multiple tags stored with <code>;</code></td>
-              <td><code>Skills__c INCLUDES ('Apex;SOQL')</code></td>
-              <td><code>Skills__c = 'Apex'</code> only matches if ONLY Apex is picked!</td>
+              <td class="wrap-cell">Multiple dropdown tags joined by <code>;</code>, e.g. <code>'Apex;SOQL;LWC'</code></td>
+              <td><span class="badge-pass">YES</span></td>
+              <td><code>INCLUDES ('Apex;SOQL')</code></td>
+              <td class="wrap-cell"><code>INCLUDES</code>, <code>EXCLUDES</code>, <code>=</code>, <code>!=</code>. <span class="badge-fail">NO LIKE / NO &lt;,&gt; / NO ORDER BY / NO GROUP BY!</span></td>
+            </tr>
+            <tr class="row-warn">
+              <td><strong>Long Text Area / Rich Text</strong></td>
+              <td class="wrap-cell">Large paragraphs (&gt;255 chars, e.g. <code>Account.Description</code>)</td>
+              <td><span class="badge-pass">YES</span></td>
+              <td>Selectable ONLY!</td>
+              <td class="wrap-cell"><span class="badge-fail">FORBIDDEN in WHERE, ORDER BY, and GROUP BY!</span> (Throws <em>"cannot be filtered in a query call"</em>!)</td>
             </tr>
             <tr>
-              <td><strong>ID / Lookup</strong></td>
-              <td class="wrap-cell">Unique 15 or 18 character record ID</td>
+              <td><strong>Number / Currency / Percent</strong></td>
+              <td class="wrap-cell">Numeric values, e.g. <code>5000000</code>, <code>80</code>, <code>99.5</code></td>
+              <td><span class="badge-pass">YES</span></td>
+              <td><span class="tok tok-val">5000000</span> (NO quotes, NO <code>$</code>, NO commas!)</td>
+              <td class="wrap-cell"><code>=</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>IN</code>, <code>SUM/AVG/MIN/MAX</code>, <code>ORDER BY</code>, <code>GROUP BY</code>. <span class="badge-fail">NO LIKE!</span></td>
+            </tr>
+            <tr>
+              <td><strong>Checkbox (Boolean)</strong></td>
+              <td class="wrap-cell">Binary switch: ONLY <code>true</code> or <code>false</code></td>
+              <td><span class="badge-fail">NEVER NULL!</span> (Always true/false)</td>
+              <td><span class="tok tok-val">true</span> or <span class="tok tok-val">false</span> (NO quotes!)</td>
+              <td class="wrap-cell"><code>=</code>, <code>!=</code>, <code>ORDER BY</code>, <code>GROUP BY</code>. <span class="badge-fail">NO &lt;,&gt; / NO LIKE / NO IN / NO SUM!</span></td>
+            </tr>
+            <tr>
+              <td><strong>Date (Calendar Day)</strong></td>
+              <td class="wrap-cell">Year-Month-Day with NO clock time, e.g. <code>2026-06-15</code></td>
+              <td><span class="badge-pass">YES</span></td>
+              <td><span class="tok tok-val">2026-06-15</span> or <span class="tok tok-val">TODAY</span> (NO quotes!)</td>
+              <td class="wrap-cell"><code>=</code>, <code>!=</code>, <code>&lt;/&lt;=/&gt;/&gt;=</code>, <code>IN</code>, Date Literals, <code>MIN/MAX</code>, <code>CALENDAR_YEAR()</code>. <span class="badge-fail">NO LIKE!</span></td>
+            </tr>
+            <tr>
+              <td><strong>DateTime (ISO Timestamp)</strong></td>
+              <td class="wrap-cell">Exact day + clock + timezone (stored internally in UTC!), e.g. <code>2026-06-15T08:15:00Z</code></td>
+              <td><span class="badge-pass">YES</span></td>
+              <td><span class="tok tok-val">2026-06-15T08:15:00Z</span> or <span class="tok tok-val">2026-06-15T13:45:00+05:30</span> (NO quotes!)</td>
+              <td class="wrap-cell"><code>=</code>, <code>!=</code>, <code>&lt;/&lt;=/&gt;/&gt;=</code>, Date Literals, <code>DAY_ONLY()</code>, <code>HOUR_IN_DAY()</code>, <code>convertTimezone()</code>. <span class="badge-fail">NO LIKE!</span></td>
+            </tr>
+            <tr>
+              <td><strong>ID (PK) / Lookup / Master-Detail</strong></td>
+              <td class="wrap-cell">15- or 18-char Salesforce record ID, e.g. <code>001A01</code></td>
+              <td>PK &amp; MD: <span class="badge-fail">NO</span><br>Lookup: <span class="badge-pass">YES</span></td>
               <td><span class="tok tok-val">'001A01'</span> (Single quotes!)</td>
-              <td><code>001A01</code> (IDs are strings in SOQL, so quotes are required!)</td>
+              <td class="wrap-cell"><code>=</code>, <code>!=</code>, <code>&lt;/&gt;</code>, <code>IN</code>, <code>NOT IN</code>, <code>ORDER BY</code>, <code>GROUP BY</code>, dot notation. <span class="badge-fail">NO LIKE!</span></td>
+            </tr>
+            <tr>
+              <td><strong>Geolocation (Compound)</strong></td>
+              <td class="wrap-cell">Latitude + Longitude pair, e.g. <code>(37.7749, -122.4194)</code></td>
+              <td><span class="badge-pass">YES</span></td>
+              <td><code>GEOLOCATION(37.77, -122.41)</code></td>
+              <td class="wrap-cell"><code>DISTANCE(field, GEOLOCATION(...), 'mi'|'km') &lt; N</code> in <code>WHERE</code> &amp; <code>ORDER BY</code>.</td>
             </tr>
           </tbody>
         </table>
       </div>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-title">Deterministic ISO-8601 Date &amp; DateTime Anatomy (Read Every Character!)</div>
+      <p style="font-family:var(--font-mono);font-size:0.86rem;margin-bottom:0.45rem;">
+        Date:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>2026</strong>-<strong>06</strong>-<strong>15</strong> &nbsp;&rarr; 4-digit Year, hyphen, 2-digit Month (01&ndash;12), hyphen, 2-digit Day (01&ndash;31)<br>
+        DateTime (UTC): <strong>2026-06-15</strong><strong>T</strong><strong>08:15:00</strong><strong>Z</strong> &nbsp;&rarr; Date + literal <code>T</code> ("Time starts here") + 24-hr <code>HH:MM:SS</code> + <code>Z</code> ("Zulu / UTC+00:00")<br>
+        DateTime (IST): <strong>2026-06-15</strong><strong>T</strong><strong>13:45:00</strong><strong>+05:30</strong> &nbsp;&rarr; Exact same instant as <code>08:15:00Z</code> written in India Standard Time (+5h30m)!
+      </p>
+      <p style="margin:0;font-size:0.85rem;">Notice: <strong>NEVER</strong> put single quotes around ISO Dates or DateTimes in SOQL! Writing <code>'2026-06-15'</code> or <code>'2026-06-15T08:15:00Z'</code> causes an immediate syntax error: <em>"value of filter criterion for field must be of type date/datetime and should not be enclosed in quotes."</em></p>
     </div>
 
     <h3>The Most Misunderstood Concept in Databases: What Is <span class="badge-null">NULL</span>?</h3>

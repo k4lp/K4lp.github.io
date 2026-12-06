@@ -21,9 +21,9 @@
         <strong><code>USING SCOPE</code></strong>, <strong><code>WITH DATA CATEGORY</code></strong>, and <strong><code>FIELDS()</code></strong> — each with visual diagrams and 2+ concrete Input &rarr; Output demos!
       </p>
       <div class="hero-meta-row">
-        <span class="meta-pill">14 Advanced Visual Demos</span>
-        <span class="meta-pill">Switchboard &amp; Filter Diagrams</span>
-        <span class="meta-pill">Modern API v57+ Security Rules</span>
+        <span class="meta-pill">18 Advanced Visual Demos</span>
+        <span class="meta-pill">Explicit Input Tables &amp; ID Sets</span>
+        <span class="meta-pill">Permission Matrix &amp; Category Tree</span>
       </div>
     </section>
 
@@ -53,11 +53,42 @@
       <span class="flow-step-chip">Step 2: Outer Account checks WHERE Id IN Badge Set!</span>
     </div>
 
+    <div class="spec-box">
+      <div class="spec-box-head"><span>Deterministic Specification: Semi-Join &amp; Anti-Join Grammar &amp; Hard Limits</span></div>
+      <div class="spec-grid">
+        <div class="spec-cell allowed">
+          <div class="spec-cell-title">&#10003; Exact Required Structure</div>
+          <ul>
+            <li>Left side of <code>IN</code>/<code>NOT IN</code> MUST be an <strong>ID or Lookup field</strong> (e.g. <code>Account.Id</code>).</li>
+            <li>Inner <code>SELECT</code> MUST pick <strong>EXACTLY ONE matching ID/Lookup field</strong> (e.g. <code>SELECT AccountId</code>).</li>
+            <li>Inner <code>FROM</code> MUST use the <strong>Object API Name</strong> (<code>Opportunity</code>, <code>Project__c</code>) — NOT the plural child relationship name (<code>Opportunities</code>)!</li>
+          </ul>
+        </div>
+        <div class="spec-cell forbidden">
+          <div class="spec-cell-title">&#10007; Exact Restrictions &amp; Compile Errors</div>
+          <ul>
+            <li><strong>Max 2</strong> semi-join / anti-join subqueries per outer SOQL query (a 3rd throws compile error!).</li>
+            <li><strong>NO Self-Semi-Join:</strong> <code>FROM Account WHERE Id IN (SELECT ParentId FROM Account)</code> &rarr; <em>"The inner and outer selects should not be on the same object type"</em>!</li>
+            <li><strong>NO nesting</strong> (semi-join inside semi-join) and <strong>NO <code>LIMIT</code> / <code>OFFSET</code> / <code>ORDER BY</code></strong> inside the inner subquery!</li>
+            <li><strong>NULL Trap in Anti-Join:</strong> Always add <code>WHERE AccountId != null</code> inside <code>NOT IN (SELECT AccountId FROM Contact)</code> for clarity and index selectivity!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="io-panel input" style="margin-bottom:1.1rem;">
+      <div class="io-panel-head"><span>SHARED INPUT DATA FOR SEMI-JOIN &amp; ANTI-JOIN DEMOS (Account IDs vs Child Foreign Keys)</span></div>
+      <div class="grid-2" style="padding:0.65rem;gap:0.65rem;">
+        <div class="table-wrap"><table class="data-table"><thead><tr><th class="col-filter">Account.Id</th><th>Account.Name</th><th>Has Won Opp?</th><th>Has Active Project?</th></tr></thead><tbody><tr class="row-pass"><td><span class="badge-pk">001A01</span></td><td>Acme Corp</td><td>&#10003; Yes</td><td>&#10003; Yes</td></tr><tr class="row-pass"><td><span class="badge-pk">001A02</span></td><td>Globex Inc</td><td>&#10003; Yes</td><td>&#10003; Yes</td></tr><tr><td><span class="badge-pk">001A03</span></td><td>Initech Labs</td><td>&#10007; (Lost only)</td><td>&#10007; (Planning)</td></tr><tr><td><span class="badge-pk">001A04</span></td><td>Umbrella Bio</td><td>&#10003; Yes</td><td>&#10007; (0 projects)</td></tr><tr><td><span class="badge-pk">001A05</span></td><td>Stark Energy</td><td>&#10003; Yes</td><td>&#10007; (Completed)</td></tr><tr><td><span class="badge-pk">001A06</span></td><td>Wayne Retail</td><td>&#10007; (0 contacts!)</td><td>&#10007;</td></tr><tr><td><span class="badge-pk">001A07</span></td><td>Soylent Foods</td><td>&#10007; (0 contacts, 0 opps!)</td><td>&#10007;</td></tr><tr><td><span class="badge-pk">001A08</span></td><td>Acme Europe</td><td>&#10007; (0 opps!)</td><td>&#10007;</td></tr></tbody></table></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Inner Query</th><th>Resulting Intermediate ID Set</th></tr></thead><tbody><tr><td><code>Opportunity</code> (<code>StageName='Closed Won'</code>)</td><td><code>{'001A01','001A02','001A04','001A05'}</code></td></tr><tr><td><code>Project__c</code> (<code>Status__c='Active'</code>)</td><td><code>{'001A01','001A02'}</code></td></tr><tr><td><code>Contact</code> (<code>AccountId != null</code>)</td><td><code>{'001A01','001A02','001A03','001A04','001A05','001A08'}</code></td></tr><tr><td>All <code>Opportunity</code> rows</td><td><code>{'001A01','001A02','001A03','001A04','001A05','001A06'}</code></td></tr></tbody></table></div>
+      </div>
+    </div>
+
     <!-- SEMI-JOIN CASE 1 -->
     <article class="demo-card">
       <div class="demo-header">
         <div>
-          <span class="demo-badge">Semi-Join Case 1 of 2 &bull; Standard Cross-Object</span>
+          <span class="demo-badge">Semi-Join Case 1 of 3 &bull; Standard Cross-Object</span>
           <h3 class="demo-title">Find ONLY Accounts That Have At Least One Closed-Won Opportunity</h3>
           <p class="demo-question">Drops Initech (Closed Lost only), Wayne (Prospecting only), Soylent (0 deals), and Acme Europe (0 deals)!</p>
         </div>
@@ -98,7 +129,7 @@
     <article class="demo-card">
       <div class="demo-header">
         <div>
-          <span class="demo-badge custom">Semi-Join Case 2 of 2 &bull; Custom Object Lookup (<code>Project__c</code>)</span>
+          <span class="demo-badge custom">Semi-Join Case 2 of 3 &bull; Custom Object Lookup (<code>Project__c</code>)</span>
           <h3 class="demo-title">Find Accounts Currently Running an Active Custom <code>Project__c</code></h3>
           <p class="demo-question">Inner query extracts <code>Account__c</code> values from Active projects: <code>{'001A01', '001A02'}</code>!</p>
         </div>
@@ -112,6 +143,30 @@
         </div>
         <div class="io-panel output">
           <div class="io-panel-head"><span>OUTPUT</span><span class="io-count-pill">2 records</span></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Id</th><th>Name</th></tr></thead><tbody><tr><td><span class="badge-pk">001A01</span></td><td>Acme Corp</td></tr><tr><td><span class="badge-pk">001A02</span></td><td>Globex Inc</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </article>
+
+    <!-- SEMI-JOIN CASE 3: COMBINING TWO SEMI-JOINS WITH AND (MAX 2 ALLOWED!) -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge edge">Semi-Join Case 3 of 3 &bull; Two Semi-Joins Combined With <code>AND</code> (Max 2 Allowed!)</span>
+          <h3 class="demo-title">Accounts Having BOTH a Closed-Won Deal AND an Active Project__c</h3>
+          <p class="demo-question">Intersects Set A <code>{'001A01','001A02','001A04','001A05'}</code> &cap; Set B <code>{'001A01','001A02'}</code> &rarr; <strong>Only Acme Corp &amp; Globex Inc!</strong></p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Id, Name FROM Account WHERE Id IN (SELECT AccountId FROM Opportunity WHERE IsWon = true) AND Id IN (SELECT Account__c FROM Project__c WHERE Status__c = 'Active')">
+          <div class="query-box-bar"><span class="query-box-label">Dual Semi-Join Intersection (2 of 2 Max)</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Id</span> <span class="q-op">IN</span> <span class="q-punct">(</span><span class="q-kw">SELECT</span> <span class="q-fld">AccountId</span> <span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span> <span class="q-kw">WHERE</span> <span class="q-fld">IsWon</span> <span class="q-op">=</span> <span class="q-val">true</span><span class="q-punct">)</span>
+  <span class="q-op">AND</span> <span class="q-fld">Id</span> <span class="q-op">IN</span> <span class="q-punct">(</span><span class="q-kw">SELECT</span> <span class="q-fld">Account__c</span> <span class="q-kw">FROM</span> <span class="q-obj">Project__c</span> <span class="q-kw">WHERE</span> <span class="q-fld">Status__c</span> <span class="q-op">=</span> <span class="q-val">'Active'</span><span class="q-punct">)</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Set Intersection (Umbrella &amp; Stark dropped — no Active project!)</span><span class="io-count-pill">2 records</span></div>
           <div class="table-wrap"><table class="data-table"><thead><tr><th>Id</th><th>Name</th></tr></thead><tbody><tr><td><span class="badge-pk">001A01</span></td><td>Acme Corp</td></tr><tr><td><span class="badge-pk">001A02</span></td><td>Globex Inc</td></tr></tbody></table></div>
         </div>
       </div>
@@ -192,11 +247,19 @@
       <strong>Solution: <code>TYPEOF</code></strong> acts like a railroad switchboard: <em>"WHEN What is an Account, grab Industry; WHEN What is an Opportunity, grab Amount!"</em>
     </p>
 
+    <div class="io-panel input" style="margin-bottom:1.1rem;">
+      <div class="io-panel-head"><span>INPUT TABLES FOR POLYMORPHIC DEMOS: Task (6 Rows) &amp; Case.OwnerId (6 Rows) &mdash; Notice the 3-Char ID Prefixes!</span></div>
+      <div class="grid-2" style="padding:0.65rem;gap:0.65rem;">
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Task.Subject</th><th class="col-filter">WhoId (003=Contact, 00Q=Lead)</th><th class="col-filter">WhatId (001=Acct, 006=Opp)</th></tr></thead><tbody><tr><td>Send architecture deck</td><td><code>003C01</code> (Contact)</td><td><code>001A01</code> (Account)</td></tr><tr><td>Review AI contract terms</td><td><code>003C02</code> (Contact)</td><td><code>006O02</code> (Opportunity)</td></tr><tr><td>Intro call with prospect</td><td><code>00QL01</code> (Lead)</td><td><span class="badge-null">NULL</span></td></tr><tr><td>Q3 renewal check-in</td><td><code>003C03</code> (Contact)</td><td><code>006O04</code> (Opportunity)</td></tr><tr><td>Qualify inbound lead</td><td><code>00QL02</code> (Lead)</td><td><span class="badge-null">NULL</span></td></tr><tr><td>Executive sponsor briefing</td><td><code>003C06</code> (Contact)</td><td><code>001A05</code> (Account)</td></tr></tbody></table></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>CaseNumber</th><th>Subject</th><th class="col-filter">OwnerId (005=User, 00G=Group)</th></tr></thead><tbody><tr><td>00001001</td><td>Login SSO timeout</td><td><code>005U01</code> (User: Rohan)</td></tr><tr><td>00001002</td><td>Invoice PDF mismatch</td><td><code>005U02</code> (User: Claire)</td></tr><tr class="row-pass"><td><strong>00001003</strong></td><td>API rate limit question</td><td><strong><code>00GQ01</code> (Group Queue!)</strong></td></tr><tr><td>00001004</td><td>Password reset help</td><td><code>005U03</code> (User: David)</td></tr><tr class="row-pass"><td><strong>00001005</strong></td><td>Dashboard slow loading</td><td><strong><code>00GQ01</code> (Group Queue!)</strong></td></tr><tr><td>00001006</td><td>Export CSV encoding</td><td><code>005U01</code> (User: Rohan)</td></tr></tbody></table></div>
+      </div>
+    </div>
+
     <!-- TYPEOF CASE 1: TASK.WHAT -->
     <article class="demo-card">
       <div class="demo-header">
         <div>
-          <span class="demo-badge">Polymorphic Case 1 of 3 &bull; <code>TYPEOF What</code> (Account vs Opportunity)</span>
+          <span class="demo-badge">Polymorphic Case 1 of 4 &bull; <code>TYPEOF What</code> (Account vs Opportunity)</span>
           <h3 class="demo-title">Dynamically Pull Different Fields Based on Whether <code>Task.WhatId</code> Is an Account or Opportunity!</h3>
           <p class="demo-question">Also shows <code>What.Type</code> — a magic virtual field telling you the exact target object name!</p>
         </div>
@@ -234,7 +297,7 @@
     <!-- TYPEOF CASE 2 & 3: WHO & CASE.OWNER.TYPE -->
     <div class="grid-2">
       <article class="demo-card" style="margin:0.5rem 0;">
-        <div class="demo-header"><div><span class="demo-badge">Polymorphic Case 2 of 3 &bull; <code>TYPEOF Who</code></span><h3 class="demo-title">Contact (Email) vs Lead (Company)</h3></div></div>
+        <div class="demo-header"><div><span class="demo-badge">Polymorphic Case 2 of 4 &bull; <code>TYPEOF Who</code></span><h3 class="demo-title">Contact (Email) vs Lead (Company)</h3></div></div>
         <div class="demo-body">
           <div class="query-box" data-query="SELECT Subject, Who.Type, TYPEOF Who WHEN Contact THEN Name, Email WHEN Lead THEN Name, Company END FROM Task">
             <div class="query-box-bar"><span class="query-box-label">TYPEOF Who</span><div class="query-box-actions"></div></div>
@@ -252,7 +315,7 @@
       </article>
 
       <article class="demo-card" style="margin:0.5rem 0;">
-        <div class="demo-header"><div><span class="demo-badge">Polymorphic Case 3 of 3 &bull; Filtering by <code>Owner.Type</code></span><h3 class="demo-title">Find Cases Assigned to a Queue (<code>Group</code>) vs a Person (<code>User</code>)!</h3></div></div>
+        <div class="demo-header"><div><span class="demo-badge">Polymorphic Case 3 of 4 &bull; Filtering by <code>Owner.Type</code></span><h3 class="demo-title">Find Cases Assigned to a Queue (<code>Group</code>) vs a Person (<code>User</code>)!</h3></div></div>
         <div class="demo-body">
           <div class="query-box" data-query="SELECT CaseNumber, Subject, Owner.Type, Owner.Name FROM Case WHERE Owner.Type = 'Group'">
             <div class="query-box-bar"><span class="query-box-label">WHERE Owner.Type = 'Group'</span><div class="query-box-actions"></div></div>
@@ -267,6 +330,32 @@
         </div>
       </article>
     </div>
+
+    <!-- TYPEOF CASE 4: EXPLICIT ELSE BRANCH FIRING! -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge edge">Polymorphic Case 4 of 4 &bull; Watching the <code>ELSE</code> Catch-All Branch Actually Fire!</span>
+          <h3 class="demo-title">Handling Account Specially, While Catching Opportunity (or Any Other Object) via <code>ELSE Name</code></h3>
+          <p class="demo-question">When a non-null <code>WhatId</code> does NOT match any <code>WHEN</code> branch, Salesforce deterministically falls into <code>ELSE</code> (Note: <code>ELSE</code> ONLY fires for non-null IDs — a <code>NULL</code> <code>WhatId</code> always yields <code>NULL</code>!).</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="query-box" data-query="SELECT Subject, What.Type, TYPEOF What WHEN Account THEN Name, Industry ELSE Name END FROM Task WHERE WhatId != null">
+          <div class="query-box-bar"><span class="query-box-label">TYPEOF With Active ELSE Fallback</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Subject</span><span class="q-punct">,</span> <span class="q-rel">What.Type</span><span class="q-punct">,</span>
+       <span class="q-kw">TYPEOF</span> <span class="q-rel">What</span>
+         <span class="q-kw">WHEN</span> <span class="q-obj">Account</span> <span class="q-kw">THEN</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Industry</span>
+         <span class="q-kw">ELSE</span> <span class="q-fld">Name</span>
+       <span class="q-kw">END</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Task</span> <span class="q-kw">WHERE</span> <span class="q-fld">WhatId</span> <span class="q-op">!=</span> <span class="q-val">null</span></pre>
+        </div>
+        <div class="io-panel output">
+          <div class="io-panel-head"><span>OUTPUT: Account Rows Take WHEN; Opportunity Rows Take ELSE Name!</span><span class="io-count-pill">4 Tasks</span></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Subject</th><th>What.Type</th><th>Branch Triggered</th><th>Returned Data</th></tr></thead><tbody><tr class="row-pass"><td>Send architecture deck</td><td>Account</td><td><code>WHEN Account</code></td><td>Name=Acme Corp &bull; Industry=Technology</td></tr><tr class="row-warn"><td><strong>Review AI contract terms</strong></td><td><strong>Opportunity</strong></td><td><strong><code>ELSE</code> fired!</strong></td><td>Name=Acme AI Add-On (only <code>Name</code>!)</td></tr><tr class="row-warn"><td><strong>Q3 renewal check-in</strong></td><td><strong>Opportunity</strong></td><td><strong><code>ELSE</code> fired!</strong></td><td>Name=Globex Renewal (only <code>Name</code>!)</td></tr><tr class="row-pass"><td>Executive sponsor briefing</td><td>Account</td><td><code>WHEN Account</code></td><td>Name=Stark Energy &bull; Industry=Energy</td></tr></tbody></table></div>
+        </div>
+      </div>
+    </article>
 
     <!-- ================================================================
          4. SECURITY MODES
@@ -291,9 +380,22 @@
       </div>
     </div>
 
+    <div class="io-panel input" style="margin:1rem 0;">
+      <div class="io-panel-head"><span>INPUT PERMISSION MATRIX: User A (Sales Rep) vs User B (Intern) on Account</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>User Profile</th><th>Account Read CRUD</th><th><code>Name</code> FLS</th><th><code>AnnualRevenue</code> FLS</th><th>Sharing Visibility (OWD = Private)</th></tr></thead>
+          <tbody>
+            <tr class="row-pass"><td><strong>User A (Rohan &mdash; Sales Rep)</strong></td><td><span class="badge-pass">&#10003; Yes</span></td><td><span class="badge-pass">&#10003; Yes</span></td><td><span class="badge-pass">&#10003; Yes</span></td><td>Owns 3 Accounts (001A01, 001A03, 001A05)</td></tr>
+            <tr class="row-warn"><td><strong>User B (Intern)</strong></td><td><span class="badge-pass">&#10003; Yes</span></td><td><span class="badge-pass">&#10003; Yes</span></td><td><span class="badge-fail">&#10007; NO ACCESS!</span></td><td>Shared 2 Accounts (001A01, 001A02)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <div class="grid-2">
       <article class="demo-card" style="margin:0.5rem 0;">
-        <div class="demo-header"><div><span class="demo-badge">Security Case 1 of 2 &bull; User HAS Access vs NO Access</span><h3 class="demo-title"><code>WITH USER_MODE</code> Protecting <code>AnnualRevenue</code></h3></div></div>
+        <div class="demo-header"><div><span class="demo-badge">Security Case 1 of 2 &bull; <code>WITH USER_MODE</code> (Strict Block + Diagnostics)</span><h3 class="demo-title">User A Succeeds vs User B Throws <code>QueryException</code></h3></div></div>
         <div class="demo-body">
           <div class="query-box" data-query="SELECT Id, Name, AnnualRevenue FROM Account WITH USER_MODE">
             <div class="query-box-bar"><span class="query-box-label">Modern Recommended Syntax</span><div class="query-box-actions"></div></div>
@@ -301,15 +403,15 @@
 <span class="q-kw">FROM</span> <span class="q-obj">Account</span>
 <span class="q-kw">WITH USER_MODE</span></pre>
           </div>
-          <div class="concept-card" style="font-size:0.84rem;">
-            <strong>User A (Sales Rep — can read AnnualRevenue):</strong> Returns matching shared Accounts normally.<br>
-            <strong>User B (Intern — NO FLS on AnnualRevenue):</strong> Immediately throws <code>System.QueryException</code> &mdash; zero sensitive data leaks!
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>EXACT DETERMINISTIC OUTPUT PER USER</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Caller</th><th>Result</th></tr></thead><tbody><tr class="row-pass"><td><strong>User A (Sales Rep)</strong></td><td>Returns <strong>3 owned rows</strong> (Acme, Initech, Stark) with <code>AnnualRevenue</code> intact! (Sharing enforced!)</td></tr><tr class="row-fail"><td><strong>User B (Intern)</strong></td><td>Throws <code>System.QueryException</code>! Calling <code>e.getInaccessibleFields()</code> returns exact map: <code>{Account =&gt; {AnnualRevenue}}</code>!</td></tr></tbody></table></div>
           </div>
         </div>
       </article>
 
       <article class="demo-card" style="margin:0.5rem 0;">
-        <div class="demo-header"><div><span class="demo-badge edge">Security Case 2 of 2 &bull; Graceful Stripping Without Crashing!</span><h3 class="demo-title"><code>Security.stripInaccessible()</code> Alternative</h3></div></div>
+        <div class="demo-header"><div><span class="demo-badge edge">Security Case 2 of 2 &bull; Graceful Stripping + <code>WITH SYSTEM_MODE</code></span><h3 class="demo-title"><code>Security.stripInaccessible()</code> vs <code>WITH SYSTEM_MODE</code></h3></div></div>
         <div class="demo-body">
           <div class="query-box" data-playground="false">
             <div class="query-box-bar"><span class="query-box-label">Apex Graceful FLS Pattern</span><div class="query-box-actions"></div></div>
@@ -319,8 +421,9 @@
 <span class="q-punct">);</span>
 <span class="q-apex">List&lt;Account&gt;</span> safeAccts <span class="q-op">=</span> dec.getRecords<span class="q-punct">();</span></pre>
           </div>
-          <div class="concept-card" style="font-size:0.84rem;">
-            <strong>Result for User B (Intern):</strong> Does NOT throw an error! Instead returns <code>Name</code> cleanly while silently stripping <code>AnnualRevenue</code> out of every record!
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>EXACT OUTPUT FOR USER B (Intern)</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Approach</th><th>User B Receives</th></tr></thead><tbody><tr class="row-pass"><td><code>stripInaccessible</code></td><td>No crash! Returns <code>[{Name:'Acme Corp'}, {Name:'Globex Inc'}]</code> — <code>AnnualRevenue</code> removed &amp; logged in <code>dec.getRemovedFields()</code>!</td></tr><tr class="row-warn"><td><code>WITH SYSTEM_MODE</code></td><td>Bypasses CRUD/FLS AND sharing &rarr; returns <strong>ALL 8 Accounts + AnnualRevenue</strong> (use ONLY for audited backend rollups!).</td></tr></tbody></table></div>
           </div>
         </div>
       </article>
@@ -340,34 +443,39 @@
       <article class="demo-card" style="margin:0.5rem 0;">
         <div class="demo-header"><div><span class="demo-badge">Scope Cases 1 &amp; 2 &bull; <code>MINE</code> vs <code>EVERYTHING</code></span><h3 class="demo-title"><code>USING SCOPE MINE</code> vs <code>USING SCOPE EVERYTHING</code></h3></div></div>
         <div class="demo-body">
-          <div class="query-box" data-playground="false">
-            <div class="query-box-bar"><span class="query-box-label">Case 1: USING SCOPE MINE (Only Running User's Rows)</span><div class="query-box-actions"></div></div>
-            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Amount</span>
-<span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
-<span class="q-kw">USING SCOPE</span> <span class="q-val">MINE</span>
-<span class="q-kw">WHERE</span> <span class="q-fld">IsClosed</span> <span class="q-op">=</span> <span class="q-val">false</span></pre>
+          <div class="io-panel input" style="margin-bottom:0.75rem;">
+            <div class="io-panel-head"><span>INPUT: Open Opportunities (IsClosed = false) &mdash; Logged in as Rohan (005U01)</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Name</th><th class="col-filter">OwnerId</th><th>In MINE?</th><th>In EVERYTHING?</th></tr></thead><tbody><tr class="row-pass"><td>Acme AI Add-On</td><td><code>005U01</code> (Rohan)</td><td><span class="badge-pass">&#10003;</span></td><td><span class="badge-pass">&#10003;</span></td></tr><tr class="row-pass"><td>Stark Grid Platform</td><td><code>005U01</code> (Rohan)</td><td><span class="badge-pass">&#10003;</span></td><td><span class="badge-pass">&#10003;</span></td></tr><tr><td>Globex Renewal</td><td><code>005U02</code> (Claire)</td><td><span class="badge-fail">&#10007;</span></td><td><span class="badge-pass">&#10003;</span></td></tr><tr><td>Wayne Discovery Pilot</td><td><code>005U02</code> (Claire)</td><td><span class="badge-fail">&#10007;</span></td><td><span class="badge-pass">&#10003;</span></td></tr></tbody></table></div>
           </div>
-          <div class="concept-card" style="font-size:0.83rem;margin-bottom:0.7rem;">
-            <strong>Case 1 (Rohan runs <code>MINE</code>):</strong> Returns ONLY Rohan's 2 open deals (<em>Acme AI Add-On</em> &amp; <em>Stark Grid Platform</em>).<br>
-            <strong>Case 2 (Rohan runs <code>USING SCOPE EVERYTHING</code>):</strong> Returns ALL 4 open deals visible via sharing rules (including Claire's <em>Globex Renewal</em> &amp; <em>Wayne Discovery Pilot</em>)!
+          <div class="query-box" data-playground="false">
+            <div class="query-box-bar"><span class="query-box-label">Case 1: USING SCOPE MINE vs Case 2: EVERYTHING</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Amount</span> <span class="q-kw">FROM</span> <span class="q-obj">Opportunity</span>
+<span class="q-kw">USING SCOPE</span> <span class="q-val">MINE</span>          <span class="q-cm">// &rarr; 2 rows (Rohan's only!)</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">IsClosed</span> <span class="q-op">=</span> <span class="q-val">false</span>    <span class="q-cm">// Swap to EVERYTHING &rarr; 4 rows!</span></pre>
+          </div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>EXACT ROW COUNTS BY SCOPE</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Scope Keyword</th><th>Rows Returned for Rohan</th></tr></thead><tbody><tr><td><code>USING SCOPE MINE</code></td><td><strong>2 rows</strong> (Acme AI Add-On, Stark Grid Platform)</td></tr><tr><td><code>USING SCOPE EVERYTHING</code></td><td><strong>4 rows</strong> (All 4 open deals visible via sharing)</td></tr><tr><td><code>USING SCOPE TEAM</code></td><td>Rohan's deals + deals where Rohan is on the OpportunityTeam!</td></tr></tbody></table></div>
           </div>
         </div>
       </article>
 
       <article class="demo-card" style="margin:0.5rem 0;">
-        <div class="demo-header"><div><span class="demo-badge">Knowledge Cases 1 &amp; 2 &bull; <code>BELOW</code> vs <code>AT</code></span><h3 class="demo-title"><code>WITH DATA CATEGORY</code> Hierarchy Matching</h3></div></div>
+        <div class="demo-header"><div><span class="demo-badge">Knowledge Cases 1&ndash;4 &bull; <code>AT</code>, <code>BELOW</code>, <code>ABOVE</code>, <code>ABOVE_OR_BELOW</code></span><h3 class="demo-title"><code>WITH DATA CATEGORY</code> Visual Tree &amp; Exact Matches</h3></div></div>
         <div class="demo-body">
-          <div class="query-box" data-playground="false">
-            <div class="query-box-bar"><span class="query-box-label">Case 1: BELOW Europe__c AND AT Cloud_CRM__c</span><div class="query-box-actions"></div></div>
-            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Title</span><span class="q-punct">,</span> <span class="q-fld">Summary</span>
-<span class="q-kw">FROM</span> <span class="q-obj">Knowledge__kav</span>
-<span class="q-kw">WHERE</span> <span class="q-fld">PublishStatus</span> <span class="q-op">=</span> <span class="q-val">'Online'</span>
-<span class="q-kw">WITH DATA CATEGORY</span> <span class="q-fld">Geography__c</span> <span class="q-op">BELOW</span> <span class="q-val">Europe__c</span>
-  <span class="q-op">AND</span> <span class="q-fld">Product__c</span> <span class="q-op">AT</span> <span class="q-val">Cloud_CRM__c</span></pre>
+          <div class="io-panel input" style="margin-bottom:0.75rem;">
+            <div class="io-panel-head"><span>INPUT TREE: All__c &rarr; Europe__c &rarr; {UK__c, Germany__c} | All__c &rarr; USA__c</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Article Title</th><th class="col-filter">Geography__c Tag</th></tr></thead><tbody><tr><td>Art-1: Global Privacy Policy</td><td><code>All__c</code> (Root)</td></tr><tr><td>Art-2: EU GDPR Overview</td><td><code>Europe__c</code> (Mid)</td></tr><tr><td>Art-3: UK VAT Billing Guide</td><td><code>UK__c</code> (Child of Europe)</td></tr><tr><td>Art-4: US Tax Compliance</td><td><code>USA__c</code> (Sibling branch)</td></tr></tbody></table></div>
           </div>
-          <div class="concept-card" style="font-size:0.83rem;">
-            <strong>Case 1 (<code>BELOW Europe__c</code>):</strong> Matches articles tagged <code>Europe</code>, <code>UK</code>, <code>Germany</code>, or <code>France</code>!<br>
-            <strong>Case 2 (<code>AT Europe__c</code>):</strong> Matches ONLY articles tagged directly at <code>Europe</code> (skips UK/Germany sub-tags!). Use <code>ABOVE_OR_BELOW</code> for the whole vertical branch!
+          <div class="query-box" data-playground="false">
+            <div class="query-box-bar"><span class="query-box-label">Knowledge Article Category Query</span><div class="query-box-actions"></div></div>
+            <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Title</span> <span class="q-kw">FROM</span> <span class="q-obj">Knowledge__kav</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">PublishStatus</span> <span class="q-op">=</span> <span class="q-val">'Online'</span>
+<span class="q-kw">WITH DATA CATEGORY</span> <span class="q-fld">Geography__c</span> <span class="q-op">BELOW</span> <span class="q-val">Europe__c</span></pre>
+          </div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>EXACT ARTICLES MATCHED BY EACH OPERATOR</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Operator</th><th>Articles Returned</th></tr></thead><tbody><tr><td><code>AT Europe__c</code></td><td><strong>Art-2 ONLY</strong> (exact node)</td></tr><tr><td><code>BELOW Europe__c</code></td><td><strong>Art-2, Art-3</strong> (Europe + descendants!)</td></tr><tr><td><code>ABOVE UK__c</code></td><td><strong>Art-3, Art-2, Art-1</strong> (UK + ancestors!)</td></tr><tr><td><code>ABOVE_OR_BELOW Europe__c</code></td><td><strong>Art-1, Art-2, Art-3</strong> (whole vertical chain; drops Art-4 USA!)</td></tr></tbody></table></div>
           </div>
         </div>
       </article>
@@ -381,6 +489,26 @@
       Remember in Chapter 2 we learned SOQL has NO <code>SELECT *</code>? In API v51+, Salesforce introduced <strong><code>FIELDS()</code></strong> as a controlled, safe way to select groups of fields!
     </p>
 
+    <div class="spec-box">
+      <div class="spec-box-head"><span>Deterministic Specification: Bounded vs Unbounded FIELDS() Rules</span></div>
+      <div class="spec-grid">
+        <div class="spec-cell allowed">
+          <div class="spec-cell-title">&#10003; Bounded: <code>FIELDS(STANDARD)</code></div>
+          <ul>
+            <li>Allowed in <strong>Static Apex</strong>, Dynamic Apex, and REST/SOAP API!</li>
+            <li>NO 200-row <code>LIMIT</code> required (bounded set of standard fields!).</li>
+          </ul>
+        </div>
+        <div class="spec-cell forbidden">
+          <div class="spec-cell-title">&#10007; Unbounded: <code>FIELDS(CUSTOM)</code> &amp; <code>FIELDS(ALL)</code></div>
+          <ul>
+            <li><strong>MUST include <code>LIMIT &le; 200</code></strong> (omitting <code>LIMIT</code> or writing <code>LIMIT 201</code> throws an error!).</li>
+            <li><strong>NOT allowed in Static Apex</strong> (use REST API, Developer Console, CLI, or Dynamic <code>Database.query()</code>!).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
     <div class="grid-3">
       <article class="demo-card" style="margin:0.5rem 0;">
         <div class="demo-header"><div><span class="demo-badge">Case 1 &bull; STANDARD</span><h3 class="demo-title"><code>FIELDS(STANDARD)</code></h3></div></div>
@@ -391,7 +519,7 @@
 <span class="q-kw">FROM</span> <span class="q-obj">Project__c</span>
 <span class="q-kw">LIMIT</span> <span class="q-val">2</span></pre>
           </div>
-          <p style="font-size:0.82rem;margin:0;"><strong>Bounded!</strong> Works in static Apex AND REST API with NO 200-row limit requirement! Returns <code>Id, Name, IsDeleted</code>...</p>
+          <div class="io-panel output"><div class="io-panel-head"><span>OUTPUT (3 Standard Cols Only)</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Id</th><th>Name</th><th>IsDeleted</th></tr></thead><tbody><tr><td>a01P01</td><td>Acme Cloud Migration</td><td>false</td></tr><tr><td>a01P02</td><td>Globex Data Lake</td><td>false</td></tr></tbody></table></div></div>
         </div>
       </article>
 
@@ -404,7 +532,7 @@
 <span class="q-kw">FROM</span> <span class="q-obj">Project__c</span>
 <span class="q-kw">LIMIT</span> <span class="q-val">2</span></pre>
           </div>
-          <p style="font-size:0.82rem;margin:0;"><strong>Unbounded!</strong> Grabs every <code>__c</code> field (<code>Account__c, Budget__c, Status__c, Tags__c, Start_Date__c</code>). MUST include <code>LIMIT &lt;= 200</code>!</p>
+          <div class="io-panel output"><div class="io-panel-head"><span>OUTPUT (All 5 __c Cols Only)</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Account__c</th><th>Budget__c</th><th>Status__c</th><th>Tags__c</th></tr></thead><tbody><tr><td>001A01</td><td>150000</td><td>Active</td><td>Cloud;Mig...</td></tr><tr><td>001A02</td><td>280000</td><td>Active</td><td>Data;AI</td></tr></tbody></table></div></div>
         </div>
       </article>
 
@@ -417,7 +545,7 @@
 <span class="q-kw">FROM</span> <span class="q-obj">Project__c</span>
 <span class="q-kw">LIMIT</span> <span class="q-val">2</span></pre>
           </div>
-          <p style="font-size:0.82rem;margin:0;">Grabs EVERY standard + custom field the user can read! Must include <code>LIMIT &lt;= 200</code>; not allowed in static Apex (only dynamic/API/CLI).</p>
+          <div class="io-panel output"><div class="io-panel-head"><span>OUTPUT (All 8 Standard + __c Cols!)</span></div><div class="table-wrap"><table class="data-table"><thead><tr><th>Id</th><th>Name</th><th>Account__c</th><th>Budget__c</th><th>+4 more</th></tr></thead><tbody><tr><td>a01P01</td><td>Acme Cloud...</td><td>001A01</td><td>150000</td><td>Status, Tags...</td></tr><tr><td>a01P02</td><td>Globex Data...</td><td>001A02</td><td>280000</td><td>Status, Tags...</td></tr></tbody></table></div></div>
         </div>
       </article>
     </div>

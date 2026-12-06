@@ -45,6 +45,58 @@
       <div class="syntax-ref-title">Quick Reference Syntax</div>
       <pre>ORDER BY Field1 [ASC | DESC] [NULLS FIRST | NULLS LAST], Field2 [ASC | DESC]</pre>
     </div>
+
+    <div class="spec-box">
+      <div class="spec-box-head"><span>Deterministic Specification: ORDER BY (Data Types, Picklist Quirk &amp; NULL Defaults!)</span></div>
+      <div class="spec-grid">
+        <div class="spec-cell allowed">
+          <div class="spec-cell-title">&#10003; Sortable Data Types &amp; Sort Rules</div>
+          <ul>
+            <li><strong>Text / Email / ID:</strong> Case-insensitive alphabetical (A&rarr;Z for <code>ASC</code>).</li>
+            <li><strong>Number / Currency / Percent:</strong> Numeric order (-&infin; &rarr; +&infin;).</li>
+            <li><strong>Date / DateTime:</strong> Chronological (oldest &rarr; newest).</li>
+            <li><strong>Checkbox:</strong> <code>false</code> comes BEFORE <code>true</code> in <code>ASC</code>!</li>
+            <li><strong>Single-Select Picklist QUIRK:</strong> Sorted by the <strong>Admin's Picklist Value Order in Setup</strong> (e.g., <code>Prospecting &rarr; Negotiation &rarr; Closed Won</code>), NOT necessarily alphabetically!</li>
+          </ul>
+        </div>
+        <div class="spec-cell forbidden">
+          <div class="spec-cell-title">&#10007; UNSORTABLE Data Types (Throws Error!)</div>
+          <ul>
+            <li><strong>Multi-Select Picklist</strong> (<code>Skills__c</code>)</li>
+            <li><strong>Long Text Area / Rich Text Area</strong> (<code>Description</code>)</li>
+            <li><strong>Encrypted Text Fields</strong> &amp; <strong>Data Category Group Reference</strong></li>
+          </ul>
+        </div>
+        <div class="spec-cell rules">
+          <div class="spec-cell-title">Deterministic NULL Placement Table</div>
+          <ul>
+            <li><code>ORDER BY col ASC</code> &rarr; defaults to <strong><code>NULLS FIRST</code></strong>!</li>
+            <li><code>ORDER BY col DESC</code> &rarr; ALSO defaults to <strong><code>NULLS FIRST</code></strong>! (Opposite of Postgres/Oracle!)</li>
+            <li>To push NULLs to the bottom, ALWAYS write <code>NULLS LAST</code>!</li>
+            <li>Cannot combine <code>ORDER BY</code> with <code>FOR UPDATE</code>!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="io-panel input" style="margin-bottom:1.15rem;">
+      <div class="io-panel-head"><span>INPUT TABLE (Unsorted Raw Storage Order): Account (8 Active Rows)</span><span class="io-count-pill">Compare Against All ORDER BY Outputs Below!</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Id</th><th>Name (Text)</th><th>Industry (Picklist)</th><th>BillingCountry (Text)</th><th>AnnualRevenue (Currency)</th></tr></thead>
+          <tbody>
+            <tr><td>001A01</td><td>Acme Corp</td><td>Technology</td><td>USA</td><td>5000000</td></tr>
+            <tr><td>001A02</td><td>Globex Inc</td><td>Finance</td><td>UK</td><td>12000000</td></tr>
+            <tr><td>001A03</td><td>Initech Labs</td><td>Technology</td><td>USA</td><td>1500000</td></tr>
+            <tr><td>001A04</td><td>Umbrella Bio</td><td>Healthcare</td><td>Germany</td><td>8500000</td></tr>
+            <tr><td>001A05</td><td>Stark Energy</td><td>Energy</td><td>USA</td><td>25000000</td></tr>
+            <tr><td>001A06</td><td>Wayne Retail</td><td>Retail</td><td>India</td><td><span class="badge-null">NULL</span></td></tr>
+            <tr><td>001A07</td><td>Soylent Foods</td><td>Food</td><td>USA</td><td>900000</td></tr>
+            <tr><td>001A08</td><td>Acme Europe</td><td>Technology</td><td>UK</td><td>2200000</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
     <p>
       Without <code>ORDER BY</code>, Salesforce does <strong>NOT guarantee</strong> what order rows come back in!
       <span class="tok tok-kw">ASC</span> (Ascending: A&rarr;Z, 1&rarr;9, Old&rarr;New) is the default if you omit it.
@@ -240,6 +292,47 @@
     <p>
       <code>LIMIT N</code> chops off everything after the first <code>N</code> rows. Because <code>LIMIT</code> runs at the <strong>very end</strong> (AFTER <code>WHERE</code> and <code>ORDER BY</code>), combining <code>ORDER BY ... DESC NULLS LAST LIMIT 3</code> gives you instant "Top 3" leaderboards!
     </p>
+    <div class="spec-box">
+      <div class="spec-box-head"><span>Deterministic Specification: LIMIT &amp; OFFSET</span></div>
+      <div class="spec-grid">
+        <div class="spec-cell allowed">
+          <div class="spec-cell-title">&#10003; Exact Numeric Rules</div>
+          <ul>
+            <li><code>LIMIT</code> accepts non-negative integer <code>0 .. 50000</code> (or an Apex <code>Integer</code> bind <code>:maxRows</code>).</li>
+            <li><code>OFFSET</code> accepts integer <code>0 .. 2000</code> (or Apex bind <code>:skipRows</code>).</li>
+            <li>Pagination math: <code>OFFSET = (pageNumber - 1) * pageSize</code>.</li>
+          </ul>
+        </div>
+        <div class="spec-cell forbidden">
+          <div class="spec-cell-title">&#10007; Exact Restrictions &amp; Errors</div>
+          <ul>
+            <li><code>OFFSET 2001</code> &rarr; throws <code>NUMBER_OUTSIDE_VALID_RANGE</code>!</li>
+            <li><code>OFFSET</code> CANNOT be used inside a <code>WHERE</code> semi-join subquery or with no-arg <code>COUNT()</code>!</li>
+            <li><code>LIMIT 0</code> is valid and returns <code>[]</code> (0 rows).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="io-panel input" style="margin-bottom:1.1rem;">
+      <div class="io-panel-head"><span>INPUT TABLE FOR LIMIT DEMOS: Opportunity (All 9 Deals)</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>StageName</th><th class="col-filter">Amount (Currency)</th><th>CloseDate</th></tr></thead>
+          <tbody>
+            <tr><td>Acme Cloud Upgrade</td><td>Closed Won</td><td>120000</td><td>2026-05-20</td></tr>
+            <tr><td>Acme AI Add-On</td><td>Negotiation</td><td>85000</td><td>2026-06-28</td></tr>
+            <tr class="row-pass"><td><strong>Globex Analytics (#3)</strong></td><td>Closed Won</td><td><strong>250000</strong></td><td>2025-11-10</td></tr>
+            <tr><td>Globex Renewal</td><td>Prospecting</td><td>180000</td><td>2026-07-18</td></tr>
+            <tr><td>Initech Starter</td><td>Closed Lost</td><td>45000</td><td>2026-06-14</td></tr>
+            <tr class="row-pass"><td><strong>Umbrella Lab Suite (#2)</strong></td><td>Closed Won</td><td><strong>310000</strong></td><td>2026-06-15</td></tr>
+            <tr class="row-pass"><td><strong>Stark Grid Platform (#1)</strong></td><td>Negotiation</td><td><strong>500000</strong></td><td>2026-06-16</td></tr>
+            <tr><td>Stark Support Pack</td><td>Closed Won</td><td>95000</td><td>2026-06-05</td></tr>
+            <tr><td>Wayne Discovery Pilot</td><td>Prospecting</td><td><span class="badge-null">NULL</span></td><td>2027-01-20</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
 
     <!-- LIMIT CASE 1 -->
     <article class="demo-card">
@@ -418,6 +511,28 @@
       These optional clauses sit near the end of your query. They don't change <em>which</em> rows are returned — instead they trigger a <strong>special side effect inside Salesforce</strong>!
     </p>
 
+    <div class="spec-box">
+      <div class="spec-box-head"><span>Deterministic Specification: FOR VIEW, FOR REFERENCE &amp; FOR UPDATE</span></div>
+      <div class="spec-grid">
+        <div class="spec-cell allowed">
+          <div class="spec-cell-title">&#10003; Exact Side Effects</div>
+          <ul>
+            <li><code>FOR VIEW</code>: Updates <code>LastViewedDate</code> on returned rows AND inserts/moves them to top of user's <code>RecentlyViewed</code> object.</li>
+            <li><code>FOR REFERENCE</code>: Updates <code>LastReferencedDate</code> AND updates <code>RecentlyViewed</code> (does NOT change <code>LastViewedDate</code>!).</li>
+            <li><code>FOR UPDATE</code>: Acquires a pessimistic database row lock (in <code>Id</code> order) until the Apex transaction commits or rolls back.</li>
+          </ul>
+        </div>
+        <div class="spec-cell forbidden">
+          <div class="spec-cell-title">&#10007; Exact Restrictions &amp; Errors</div>
+          <ul>
+            <li><code>FOR UPDATE</code> + <code>ORDER BY</code> &rarr; <strong>Compile Error!</strong> (Salesforce forces Id-order locking to prevent deadlocks.)</li>
+            <li><code>FOR VIEW</code> &amp; <code>FOR REFERENCE</code> work ONLY on objects that support <code>RecentlyViewed</code> (most standard &amp; custom objects with a tab).</li>
+            <li>You can combine <code>FOR VIEW</code> and <code>FOR REFERENCE</code> in one query, e.g. <code>FOR VIEW, REFERENCE</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
     <!-- FOR VIEW & FOR REFERENCE -->
     <article class="demo-card">
       <div class="demo-header">
@@ -440,6 +555,10 @@
             <div class="concept-card" style="font-size:0.84rem;">
               <strong>Side Effect:</strong> Updates <code>LastViewedDate</code> on <code>001A01</code> AND adds <em>Acme Corp</em> to the current user's <code>RecentlyViewed</code> list in Salesforce UI!
             </div>
+            <div class="io-panel output" style="margin-top:0.65rem;">
+              <div class="io-panel-head"><span>BEFORE &rarr; AFTER State on Account 001A01 (Run at 10:00Z)</span></div>
+              <div class="table-wrap"><table class="data-table"><thead><tr><th>System Field</th><th>Before Query</th><th>After <code>FOR VIEW</code></th></tr></thead><tbody><tr><td><code>LastViewedDate</code></td><td><code>2026-06-10T09:00Z</code></td><td><strong><code>2026-06-15T10:00Z</code></strong></td></tr><tr><td><code>LastReferencedDate</code></td><td><code>2026-06-10T09:00Z</code></td><td><strong><code>2026-06-15T10:00Z</code></strong></td></tr><tr><td><code>RecentlyViewed</code></td><td>Not at #1</td><td><strong>Moved to #1!</strong></td></tr></tbody></table></div>
+            </div>
           </div>
           <div>
             <div class="query-box" data-query="SELECT Id, Name FROM Account WHERE Id = '001A02' FOR REFERENCE">
@@ -451,6 +570,10 @@
             </div>
             <div class="concept-card" style="font-size:0.84rem;">
               <strong>Side Effect:</strong> Updates <code>LastReferencedDate</code> (and adds to <code>RecentlyViewed</code>) when a custom UI shows a link/reference to <em>Globex Inc</em> without opening its full detail page!
+            </div>
+            <div class="io-panel output" style="margin-top:0.65rem;">
+              <div class="io-panel-head"><span>BEFORE &rarr; AFTER State on Account 001A02 (Run at 10:00Z)</span></div>
+              <div class="table-wrap"><table class="data-table"><thead><tr><th>System Field</th><th>Before Query</th><th>After <code>FOR REFERENCE</code></th></tr></thead><tbody><tr><td><code>LastViewedDate</code></td><td><code>2026-06-01T08:00Z</code></td><td><code>2026-06-01T08:00Z</code> (unchanged!)</td></tr><tr><td><code>LastReferencedDate</code></td><td><code>2026-06-01T08:00Z</code></td><td><strong><code>2026-06-15T10:00Z</code></strong></td></tr><tr><td><code>RecentlyViewed</code></td><td>Not at #1</td><td><strong>Moved to #1!</strong></td></tr></tbody></table></div>
             </div>
           </div>
         </div>
@@ -498,8 +621,21 @@
     <h2 id="all-rows">6. Peeking Inside the Recycle Bin: <code>ALL ROWS</code></h2>
     <p>
       When someone deletes a record in Salesforce, it isn't erased immediately — Salesforce sets <code>IsDeleted = true</code> and moves it to the <strong>Recycle Bin</strong> for 15 days.
-      Normal SOQL queries silently add <code>IsDeleted = false</code> behind the scenes. Adding <code>ALL ROWS</code> (in Apex!) lifts that curtain so you can see active, soft-deleted, AND archived Task/Event records!
+      Normal SOQL queries silently add <code>IsDeleted = false</code> behind the scenes. Adding <code>ALL ROWS</code> (in Apex!) lifts that curtain so you can see active, soft-deleted, AND archived Task/Event records (<code>IsArchived = true</code> for activities older than 365 days)!
     </p>
+
+    <div class="io-panel input" style="margin-bottom:1.1rem;">
+      <div class="io-panel-head"><span>INPUT STORAGE STATE: Account Table (8 Active + 1 Recycle Bin Row!)</span></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Id</th><th>Name</th><th class="col-filter">IsDeleted</th><th>Visible in Normal Query?</th><th>Visible With ALL ROWS?</th></tr></thead>
+          <tbody>
+            <tr class="row-pass"><td>001A01..001A08</td><td>Acme Corp .. Acme Europe</td><td><code>false</code></td><td><span class="badge-pass">&#10003; YES</span></td><td><span class="badge-pass">&#10003; YES</span></td></tr>
+            <tr class="row-warn"><td><strong>001A99</strong></td><td><strong>OldCo Legacy</strong></td><td><span class="badge-fail">true</span></td><td><span class="badge-fail">&#10007; HIDDEN!</span></td><td><span class="badge-pass">&#10003; REVEALED!</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
 
     <!-- ALL ROWS CASE 1 -->
     <article class="demo-card">
@@ -562,6 +698,41 @@
         </div>
         <div class="demo-takeaway">
           <strong>Important Platform Note:</strong> <code>ALL ROWS</code> works in Apex SOQL (and via REST API's <code>/queryAll</code> endpoint), NOT in Developer Console's standard Query Editor box!
+        </div>
+      </div>
+    </article>
+
+    <!-- ALL ROWS CASE 3: ARCHIVED TASKS (>365 DAYS OLD!) -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge edge">ALL ROWS Case 3 of 3 &bull; Archived Activities (<code>IsArchived = true</code>)</span>
+          <h3 class="demo-title">Recovering Archived Tasks Older Than 365 Days</h3>
+          <p class="demo-question">Salesforce automatically archives closed Tasks/Events older than 1 year (setting <code>IsArchived = true</code>). Normal SOQL hides them completely — ONLY <code>ALL ROWS</code> brings them back!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="field-spec-strip">
+          <span class="field-spec-pill"><strong>Task.IsArchived</strong> (Checkbox &bull; System-managed)</span>
+          <span class="field-spec-pill type-pill">Auto-set to true when closed &gt;365 days ago</span>
+        </div>
+        <div class="query-box" data-playground="false">
+          <div class="query-box-bar"><span class="query-box-label">Apex SOQL for Archived Activities</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Id</span><span class="q-punct">,</span> <span class="q-fld">Subject</span><span class="q-punct">,</span> <span class="q-fld">ActivityDate</span><span class="q-punct">,</span> <span class="q-fld">IsArchived</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Task</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">IsArchived</span> <span class="q-op">=</span> <span class="q-val">true</span>
+<span class="q-kw">ALL ROWS</span></pre>
+        </div>
+        <div class="io-split">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT STORAGE: Active vs Archived Tasks</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Id</th><th>Subject</th><th>ActivityDate</th><th class="col-filter">IsArchived</th></tr></thead><tbody><tr class="row-fail"><td>00TT01</td><td>Send architecture deck</td><td>2026-06-14</td><td><code>false</code></td></tr><tr class="row-pass"><td><strong>00TT88</strong></td><td><strong>2024 Annual Audit Call</strong></td><td>2024-03-10</td><td><span class="badge-pass">true</span></td></tr></tbody></table></div>
+          </div>
+          <div style="align-self:center;font-weight:800;font-size:1.3rem;color:var(--text-muted);">&rarr;</div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT (With ALL ROWS)</span><span class="io-count-pill">1 archived task</span></div>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Id</th><th>Subject</th><th>ActivityDate</th><th>IsArchived</th></tr></thead><tbody><tr><td><span class="badge-pk">00TT88</span></td><td>2024 Annual Audit Call</td><td>2024-03-10</td><td><code>true</code></td></tr></tbody></table></div>
+          </div>
         </div>
       </div>
     </article>

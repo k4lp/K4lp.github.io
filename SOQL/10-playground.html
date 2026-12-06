@@ -16,7 +16,7 @@
       <div class="hero-eyebrow">Interactive Lab &bull; Live Visual SOQL Engine</div>
       <h1>Interactive Visual SOQL Playground</h1>
       <p class="hero-lead">
-        Type any SOQL query below (or pick from <strong>31 guided presets</strong>) to run it live against <strong>NovaTech CRM</strong> (Reference <code>TODAY = 2026-06-15</code>).
+        Type any SOQL query below (or pick from <strong>43 guided presets</strong>) to run it live against <strong>NovaTech CRM</strong> (Reference <code>TODAY = 2026-06-15</code>).
         Watch the <strong>Word-by-Word Breakdown</strong>, inspect the <strong>Row-by-Row WHERE Trace</strong> (<span class="badge-pass">&#10003; PASS</span> / <span class="badge-fail">&#10007; FAIL</span>),
         see <strong>GROUP BY Buckets</strong>, and view the exact <strong>Final Output</strong>!
       </p>
@@ -77,18 +77,26 @@ ORDER BY AnnualRevenue DESC</textarea>
         { group: 'Ch 2: Basics', label: 'Select 3 columns from Account', q: "SELECT Id, Name, Industry FROM Account" },
         { group: 'Ch 2: Basics', label: 'Custom Object Project__c', q: "SELECT Name, Budget__c, Status__c, Start_Date__c FROM Project__c" },
         { group: 'Ch 3: WHERE & Operators', label: '= Exact match (Technology)', q: "SELECT Name, Industry, AnnualRevenue FROM Account WHERE Industry = 'Technology'" },
+        { group: 'Ch 3: WHERE & Operators', label: '= ISO DateTime UTC (No quotes!)', q: "SELECT CaseNumber, Subject, CreatedDate FROM Case WHERE CreatedDate = 2026-06-15T08:15:00Z" },
+        { group: 'Ch 3: WHERE & Operators', label: '> ISO DateTime +05:30 Timezone Offset', q: "SELECT CaseNumber, Subject, CreatedDate FROM Case WHERE CreatedDate > 2026-06-15T14:30:00+05:30" },
         { group: 'Ch 3: WHERE & Operators', label: '!= NULL Trap (Rating != Hot)', q: "SELECT Name, Rating FROM Account WHERE Rating != 'Hot'" },
+        { group: 'Ch 3: WHERE & Operators', label: '<> Not-Equal Alias (StageName)', q: "SELECT Name, StageName FROM Opportunity WHERE StageName <> 'Closed Won'" },
         { group: 'Ch 3: WHERE & Operators', label: '< Numeric & NULL excluded', q: "SELECT Name, AnnualRevenue FROM Account WHERE AnnualRevenue < 2200000" },
+        { group: 'Ch 3: WHERE & Operators', label: '< Alphabetical Text (Name < G)', q: "SELECT Name FROM Account WHERE Name < 'G'" },
         { group: 'Ch 3: WHERE & Operators', label: '<= Exact boundary (<= 160)', q: "SELECT Name, NumberOfEmployees FROM Account WHERE NumberOfEmployees <= 160" },
         { group: 'Ch 3: WHERE & Operators', label: 'LIKE Starts with (Acme%)', q: "SELECT Name, BillingCountry FROM Account WHERE Name LIKE 'Acme%'" },
         { group: 'Ch 3: WHERE & Operators', label: 'LIKE Single char (U_ -> UK)', q: "SELECT Name, BillingCountry FROM Account WHERE BillingCountry LIKE 'U_'" },
-        { group: 'Ch 3: WHERE & Operators', label: 'IN list (Tech or Finance)', q: "SELECT Name, Industry FROM Account WHERE Industry IN ('Technology', 'Finance')" },
+        { group: 'Ch 3: WHERE & Operators', label: 'IN Picklist (Tech or Finance)', q: "SELECT Name, Industry FROM Account WHERE Industry IN ('Technology', 'Finance')" },
+        { group: 'Ch 3: WHERE & Operators', label: 'IN Numbers (Hours__c IN (40, 60))', q: "SELECT Name, Hours__c FROM Milestone__c WHERE Hours__c IN (40, 60)" },
+        { group: 'Ch 3: WHERE & Operators', label: 'IN ISO Dates (Unquoted!)', q: "SELECT Name, CloseDate FROM Opportunity WHERE CloseDate IN (2026-06-14, 2026-06-15)" },
         { group: 'Ch 3: WHERE & Operators', label: 'NOT IN (Open Deals)', q: "SELECT Name, StageName, Amount FROM Opportunity WHERE StageName NOT IN ('Closed Won', 'Closed Lost')" },
         { group: 'Ch 3: WHERE & Operators', label: 'INCLUDES Semicolon (AND)', q: "SELECT Name, Skills__c FROM Contact WHERE Skills__c INCLUDES ('Apex;SOQL')" },
         { group: 'Ch 3: WHERE & Operators', label: 'INCLUDES Comma (OR)', q: "SELECT Name, Skills__c FROM Contact WHERE Skills__c INCLUDES ('Apex', 'Flow')" },
+        { group: 'Ch 3: WHERE & Operators', label: 'INCLUDES Mixed ((A;B) OR C)', q: "SELECT Name, Skills__c FROM Contact WHERE Skills__c INCLUDES ('Apex;SOQL', 'Admin')" },
         { group: 'Ch 3: WHERE & Operators', label: 'EXCLUDES Semicolon vs Comma', q: "SELECT Name, Skills__c FROM Contact WHERE Skills__c EXCLUDES ('Apex;SOQL')" },
         { group: 'Ch 3: WHERE & Operators', label: 'Parentheses (A OR B) AND C', q: "SELECT Name, Industry, BillingCountry FROM Account WHERE (Industry = 'Technology' OR Industry = 'Finance') AND BillingCountry = 'UK'" },
         { group: 'Ch 3: WHERE & Operators', label: 'Orphan Contacts (AccountId = null)', q: "SELECT Name, Email, AccountId FROM Contact WHERE AccountId = null" },
+        { group: 'Ch 3: WHERE & Operators', label: 'Checkbox NULL Proof (0 rows!)', q: "SELECT Name, IsWon FROM Opportunity WHERE IsWon = null" },
         { group: 'Ch 4: Sort & Slice', label: 'ORDER BY DESC NULLS LAST LIMIT 3', q: "SELECT Name, AnnualRevenue FROM Account ORDER BY AnnualRevenue DESC NULLS LAST LIMIT 3" },
         { group: 'Ch 4: Sort & Slice', label: 'Pagination Page 2 (LIMIT 3 OFFSET 3)', q: "SELECT Name, Industry FROM Account ORDER BY Name ASC LIMIT 3 OFFSET 3" },
         { group: 'Ch 4: Sort & Slice', label: 'ALL ROWS (Show Recycle Bin!)', q: "SELECT Id, Name, IsDeleted FROM Account ALL ROWS" },
@@ -99,11 +107,15 @@ ORDER BY AnnualRevenue DESC</textarea>
         { group: 'Ch 5: Relationships', label: 'Custom Child Subquery (Milestones__r)', q: "SELECT Name, Status__c, (SELECT Name, Hours__c, Is_Completed__c FROM Milestones__r) FROM Project__c" },
         { group: 'Ch 6: Aggregates', label: 'GROUP BY StageName (COUNT, SUM, AVG)', q: "SELECT StageName, COUNT(Id) deals, SUM(Amount) total, AVG(Amount) avgAmt FROM Opportunity GROUP BY StageName" },
         { group: 'Ch 6: Aggregates', label: 'GROUP BY + HAVING SUM > 200K', q: "SELECT StageName, COUNT(Id) deals, SUM(Amount) total FROM Opportunity GROUP BY StageName HAVING SUM(Amount) > 200000" },
+        { group: 'Ch 6: Aggregates', label: 'All-NULL Group SUM = NULL Proof', q: "SELECT COUNT(Id) rowCnt, COUNT(Amount) nonNullAmt, SUM(Amount) totalAmt FROM Opportunity WHERE AccountId = '001A06'" },
         { group: 'Ch 7: Dates & Functions', label: 'Date Literal: THIS_MONTH', q: "SELECT Name, CloseDate, Amount FROM Opportunity WHERE CloseDate = THIS_MONTH ORDER BY CloseDate ASC" },
+        { group: 'Ch 7: Dates & Functions', label: 'Date Literal Range: < THIS_MONTH', q: "SELECT Name, CloseDate FROM Opportunity WHERE CloseDate < THIS_MONTH" },
         { group: 'Ch 7: Dates & Functions', label: 'Date Function: CALENDAR_YEAR', q: "SELECT CALENDAR_YEAR(CloseDate) yr, COUNT(Id) deals, SUM(Amount) total FROM Opportunity GROUP BY CALENDAR_YEAR(CloseDate)" },
         { group: 'Ch 8: Advanced', label: 'Semi-Join (Accounts w/ Won Deals)', q: "SELECT Id, Name, Industry FROM Account WHERE Id IN (SELECT AccountId FROM Opportunity WHERE StageName = 'Closed Won')" },
+        { group: 'Ch 8: Advanced', label: 'Dual Semi-Join AND (Won + Active)', q: "SELECT Id, Name FROM Account WHERE Id IN (SELECT AccountId FROM Opportunity WHERE IsWon = true) AND Id IN (SELECT Account__c FROM Project__c WHERE Status__c = 'Active')" },
         { group: 'Ch 8: Advanced', label: 'Anti-Join (Accounts w/ 0 Contacts)', q: "SELECT Id, Name FROM Account WHERE Id NOT IN (SELECT AccountId FROM Contact WHERE AccountId != null)" },
         { group: 'Ch 8: Advanced', label: 'Polymorphic TYPEOF What (Task)', q: "SELECT Subject, What.Type, TYPEOF What WHEN Account THEN Name, Industry WHEN Opportunity THEN Name, Amount ELSE Name END FROM Task" },
+        { group: 'Ch 8: Advanced', label: 'TYPEOF Active ELSE Fallback', q: "SELECT Subject, What.Type, TYPEOF What WHEN Account THEN Name, Industry ELSE Name END FROM Task WHERE WhatId != null" },
         { group: 'Ch 8: Advanced', label: 'FIELDS(CUSTOM) on Project__c', q: "SELECT FIELDS(CUSTOM) FROM Project__c LIMIT 4" }
       ];
 

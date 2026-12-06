@@ -77,6 +77,7 @@ FROM ObjectType [alias]
       <section class="cheat-card" data-cat="operators">
         <div class="cheat-card-head"><span>3. All WHERE Filter Operators</span><a href="03-where-and-operators.html" style="font-size:0.75rem;">Ch 3 &rarr;</a></div>
         <div class="cheat-card-body">
+          <div class="table-wrap">
           <table class="data-table" style="font-size:0.78rem;">
             <thead><tr><th>Operator</th><th>Meaning / NULL Quirk</th></tr></thead>
             <tbody>
@@ -90,6 +91,7 @@ FROM ObjectType [alias]
               <tr><td><code>AND / OR / NOT</code></td><td class="wrap-cell">Precedence: <code>NOT</code> &rarr; <code>AND</code> &rarr; <code>OR</code>. Always wrap <code>(A OR B) AND C</code>!</td></tr>
             </tbody>
           </table>
+          </div>
         </div>
       </section>
 
@@ -98,7 +100,8 @@ FROM ObjectType [alias]
         <div class="cheat-card-head"><span>4. ORDER BY, LIMIT, OFFSET, FOR &amp; ALL ROWS</span><a href="04-sorting-and-slicing.html" style="font-size:0.75rem;">Ch 4 &rarr;</a></div>
         <div class="cheat-card-body">
           <ul style="font-size:0.83rem;margin:0;padding-left:1.2rem;">
-            <li><strong>Top-N Safe Pattern:</strong> <code>ORDER BY Amount DESC NULLS LAST LIMIT 5</code> (default is <code>NULLS FIRST</code>!).</li>
+            <li><strong>Top-N Safe Pattern:</strong> <code>ORDER BY Amount DESC NULLS LAST LIMIT 5</code> (default is <code>NULLS FIRST</code> for BOTH ASC &amp; DESC!).</li>
+            <li><strong>Picklist Sort Quirk:</strong> Single-Select Picklists sort by <strong>Admin Setup value order</strong> (NOT alphabetical!). Checkboxes sort <code>false</code> before <code>true</code>.</li>
             <li><strong>OFFSET Cap:</strong> Max <strong>2,000</strong> rows. Beyond 2,000, use Keyset Pagination: <code>WHERE Id &gt; :lastId ORDER BY Id ASC LIMIT 50</code>.</li>
             <li><strong><code>FOR VIEW</code> / <code>FOR REFERENCE</code>:</strong> Updates <code>RecentlyViewed</code> / <code>LastReferencedDate</code>.</li>
             <li><strong><code>FOR UPDATE</code>:</strong> Locks rows in Apex (cannot combine with <code>ORDER BY</code>!).</li>
@@ -111,15 +114,17 @@ FROM ObjectType [alias]
       <section class="cheat-card" data-cat="relationships">
         <div class="cheat-card-head"><span>5. Relationship Naming Decoder (__c vs __r)</span><a href="05-relationships.html" style="font-size:0.75rem;">Ch 5 &rarr;</a></div>
         <div class="cheat-card-body">
+          <div class="table-wrap">
           <table class="data-table" style="font-size:0.78rem;">
             <thead><tr><th>Direction</th><th>Standard</th><th>Custom</th></tr></thead>
             <tbody>
-              <tr><td><strong>Child &rarr; Parent (UP)</strong></td><td>Drop <code>Id</code>: <code>Account.Name</code>, <code>Owner.Name</code></td><td>Swap <code>__c</code> &rarr; <code>__r</code>: <code>Account__r.Name</code></td></tr>
-              <tr><td><strong>Parent &rarr; Child (DOWN)</strong></td><td>Plural subquery: <code>(SELECT Name FROM Contacts)</code></td><td>Plural + <code>__r</code>: <code>(SELECT Name FROM Milestones__r)</code></td></tr>
-              <tr><td><strong>Self-Hierarchy</strong></td><td>UP: <code>Parent.Name</code> / DOWN: <code>ChildAccounts</code></td><td>UP: <code>Parent__r.Name</code> / DOWN: <code>Children__r</code></td></tr>
-              <tr><td><strong>Depth Limit</strong></td><td colspan="2">UP: <strong>5 levels</strong> (55 rels). DOWN: <strong>1 level</strong> in Apex (5 levels in API v58+; max 20 subqueries).</td></tr>
+              <tr><td><strong>Child &rarr; Parent (UP)</strong></td><td class="wrap-cell">Drop <code>Id</code>: <code>Account.Name</code>, <code>Owner.Name</code></td><td class="wrap-cell">Swap <code>__c</code> &rarr; <code>__r</code>: <code>Account__r.Name</code></td></tr>
+              <tr><td><strong>Parent &rarr; Child (DOWN)</strong></td><td class="wrap-cell">Plural subquery: <code>(SELECT Name FROM Contacts)</code></td><td class="wrap-cell">Plural + <code>__r</code>: <code>(SELECT Name FROM Milestones__r)</code></td></tr>
+              <tr><td><strong>Self-Hierarchy</strong></td><td class="wrap-cell">UP: <code>Parent.Name</code> / DOWN: <code>ChildAccounts</code></td><td class="wrap-cell">UP: <code>Parent__r.Name</code> / DOWN: <code>Children__r</code></td></tr>
+              <tr><td><strong>Depth Limit</strong></td><td colspan="2" class="wrap-cell">UP: <strong>5 levels</strong> (55 rels). DOWN: <strong>1 level</strong> in Apex (5 levels in API v58+; max 20 subqueries).</td></tr>
             </tbody>
           </table>
+          </div>
         </div>
       </section>
 
@@ -144,7 +149,8 @@ FROM ObjectType [alias]
         <div class="cheat-card-head"><span>7. Dates &amp; Relative Date Literals (NO Quotes!)</span><a href="07-dates-and-functions.html" style="font-size:0.75rem;">Ch 7 &rarr;</a></div>
         <div class="cheat-card-body">
           <ul style="font-size:0.82rem;margin:0;padding-left:1.2rem;">
-            <li><strong>ISO Date:</strong> <code>2026-06-15</code> &nbsp;|&nbsp; <strong>ISO DateTime:</strong> <code>2026-06-15T09:30:00Z</code></li>
+            <li><strong>ISO Date:</strong> <code>2026-06-15</code> &nbsp;|&nbsp; <strong>UTC DateTime:</strong> <code>2026-06-15T09:30:00Z</code> &nbsp;|&nbsp; <strong>Offset:</strong> <code>2026-06-15T14:30:00+05:30</code></li>
+            <li><strong>Range Literal Operators:</strong> <code>&lt; THIS_MONTH</code> = before start (<code>&lt; Jun 1</code>); <code>&lt;= THIS_MONTH</code> = up to end (<code>&lt;= Jun 30</code>); <code>&gt; THIS_MONTH</code> = after end (<code>&gt; Jun 30</code>)!</li>
             <li><strong>Days:</strong> <code>YESTERDAY</code>, <code>TODAY</code>, <code>TOMORROW</code>, <code>N_DAYS_AGO:n</code></li>
             <li><strong>Calendar:</strong> <code>THIS|LAST|NEXT_WEEK</code>, <code>_MONTH</code>, <code>_QUARTER</code>, <code>_YEAR</code></li>
             <li><strong>Rolling N:</strong> <code>LAST_90_DAYS</code>, <code>NEXT_90_DAYS</code>, <code>LAST_N_DAYS:n</code>, <code>NEXT_N_DAYS:n</code>, <code>LAST_N_MONTHS:n</code>, <code>LAST_N_YEARS:n</code></li>
@@ -192,6 +198,28 @@ FROM ObjectType [alias]
             <li><strong>Indexed Fields:</strong> <code>Id</code>, <code>Name</code>, <code>OwnerId</code>, <code>CreatedDate</code>, <code>SystemModstamp</code>, Lookups, Master-Detail, External ID, Unique.</li>
             <li><strong>Avoid Index Killers:</strong> Leading <code>'%abc'</code>, <code>!=</code>, <code>NOT IN</code>, non-deterministic formulas. Target Query Plan Cost <strong>&lt; 1.0</strong>!</li>
           </ul>
+        </div>
+      </section>
+
+      <!-- 11. Deterministic Data-Type Compatibility Matrix -->
+      <section class="cheat-card" data-cat="operators" style="grid-column:1 / -1;">
+        <div class="cheat-card-head"><span>11. Deterministic Salesforce Field Data-Type Compatibility Matrix</span><a href="01-database-basics.html#data-types-null" style="font-size:0.75rem;">Ch 1 &rarr;</a></div>
+        <div class="cheat-card-body">
+          <div class="table-wrap">
+            <table class="data-table" style="font-size:0.76rem;">
+              <thead><tr><th>Data Type</th><th>Literal Format</th><th><code>= / != / IN</code></th><th><code>&lt; / &lt;= / &gt; / &gt;=</code></th><th><code>LIKE</code></th><th><code>INCLUDES</code></th><th><code>ORDER BY / GROUP BY</code></th><th><code>SUM / AVG</code></th><th>Nullable?</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Text / Email / Phone</strong></td><td><code>'Acme'</code> (quoted)</td><td>&#10003;</td><td>&#10003; (A&rarr;Z)</td><td>&#10003;</td><td>&#10007;</td><td>&#10003; / &#10003;</td><td>&#10007;</td><td>Yes (<code>''</code> = null)</td></tr>
+                <tr><td><strong>Single-Select Picklist</strong></td><td><code>'Technology'</code></td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td><td>&#10007;</td><td>&#10003; (Setup order!) / &#10003;</td><td>&#10007;</td><td>Yes</td></tr>
+                <tr><td><strong>Multi-Select Picklist</strong></td><td><code>('Apex;SOQL')</code></td><td>Exact full set</td><td>&#10007;</td><td>&#10007;</td><td><strong>&#10003; ONLY!</strong></td><td>&#10007; / &#10007;</td><td>&#10007;</td><td>Yes</td></tr>
+                <tr><td><strong>Long Text / Rich Text</strong></td><td>N/A in WHERE</td><td>&#10007;</td><td>&#10007;</td><td>&#10007;</td><td>&#10007;</td><td>&#10007; / &#10007;</td><td>&#10007;</td><td>Yes</td></tr>
+                <tr><td><strong>Number / Currency / %</strong></td><td><code>120000</code> (unquoted)</td><td>&#10003;</td><td>&#10003;</td><td>&#10007;</td><td>&#10007;</td><td>&#10003; / &#10003;*</td><td><strong>&#10003; ONLY!</strong></td><td>Yes</td></tr>
+                <tr><td><strong>Checkbox (Boolean)</strong></td><td><code>true</code> / <code>false</code></td><td><code>= / !=</code> (No IN)</td><td>&#10007;</td><td>&#10007;</td><td>&#10007;</td><td>&#10003; (false&lt;true) / &#10003;</td><td>&#10007;</td><td><strong>NEVER!</strong></td></tr>
+                <tr><td><strong>Date / DateTime</strong></td><td><code>2026-06-15</code> / <code>...Z</code></td><td>&#10003;</td><td>&#10003;</td><td>&#10007;</td><td>&#10007;</td><td>&#10003; / &#10003;</td><td>&#10007;</td><td>Yes</td></tr>
+                <tr><td><strong>ID / Lookup / M-D</strong></td><td><code>'001A01'</code></td><td>&#10003;</td><td>&#10003;</td><td>&#10007;</td><td>&#10007;</td><td>&#10003; / &#10003;</td><td>&#10007;</td><td>Id: No / FK: Lookup Yes</td></tr>
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
     </div>

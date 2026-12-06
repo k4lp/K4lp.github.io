@@ -271,6 +271,92 @@ FROM ObjectApiName</pre>
       </p>
     </div>
 
+    <!-- EXECUTION ORDER PROOF DEMO -->
+    <article class="demo-card">
+      <div class="demo-header">
+        <div>
+          <span class="demo-badge">Execution Proof &bull; Filtering &amp; Sorting on UNSELECTED Columns!</span>
+          <h3 class="demo-title">Watch <code>WHERE Rating = 'Hot'</code> and <code>ORDER BY AnnualRevenue DESC</code> Work Even When Only <code>Name</code> Is Selected!</h3>
+          <p class="demo-question">Proof that <code>FROM</code> and <code>WHERE</code> run BEFORE <code>SELECT</code> discards columns!</p>
+        </div>
+      </div>
+      <div class="demo-body">
+        <div class="field-spec-strip">
+          <span class="field-spec-label">Fields Used:</span>
+          <span class="field-spec-pill"><strong>Account.Name</strong> (Text &bull; Selected)</span>
+          <span class="field-spec-pill type-pill">Account.Rating (Picklist &bull; Filter Only)</span>
+          <span class="field-spec-pill type-pill">Account.AnnualRevenue (Currency &bull; Sort Only)</span>
+        </div>
+        <div class="query-box" data-query="SELECT Name FROM Account WHERE Rating = 'Hot' ORDER BY AnnualRevenue DESC">
+          <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
+          <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span>
+<span class="q-kw">FROM</span> <span class="q-obj">Account</span>
+<span class="q-kw">WHERE</span> <span class="q-fld">Rating</span> <span class="q-op">=</span> <span class="q-val">'Hot'</span>
+<span class="q-kw">ORDER BY</span> <span class="q-fld">AnnualRevenue</span> <span class="q-kw">DESC</span></pre>
+        </div>
+        <div class="io-flow">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>STEP 1 (FROM Account) + STEP 2 (WHERE Rating = 'Hot') &mdash; All Columns Still Present!</span><span class="io-count-pill">3 PASS / 5 FAIL</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th class="col-selected">Name (Will Keep)</th><th class="col-filter">Rating (Step 2 Filter)</th><th class="col-filter">AnnualRevenue (Step 6 Sort)</th><th>Verdict</th></tr></thead>
+                <tbody>
+                  <tr class="row-pass"><td>Acme Corp</td><td class="cell-match">Hot</td><td>5000000</td><td><span class="badge-pass">&#10003; PASS</span></td></tr>
+                  <tr class="row-fail"><td>Globex Inc</td><td>Warm</td><td>12000000</td><td><span class="badge-fail">&#10007; Warm != Hot</span></td></tr>
+                  <tr class="row-pass"><td>Initech Labs</td><td class="cell-match">Hot</td><td>1500000</td><td><span class="badge-pass">&#10003; PASS</span></td></tr>
+                  <tr class="row-fail"><td>Umbrella Bio</td><td>Cold</td><td>8500000</td><td><span class="badge-fail">&#10007; Cold != Hot</span></td></tr>
+                  <tr class="row-pass"><td>Stark Energy</td><td class="cell-match">Hot</td><td>25000000</td><td><span class="badge-pass">&#10003; PASS</span></td></tr>
+                  <tr class="row-fail"><td>Wayne Retail</td><td><span class="badge-null">NULL</span></td><td><span class="badge-null">NULL</span></td><td><span class="badge-fail">&#10007; NULL != Hot</span></td></tr>
+                  <tr class="row-fail"><td>Soylent Foods</td><td>Warm</td><td>900000</td><td><span class="badge-fail">&#10007; Warm != Hot</span></td></tr>
+                  <tr class="row-fail"><td>Acme Europe</td><td>Warm</td><td>2200000</td><td><span class="badge-fail">&#10007; Warm != Hot</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="flow-connector">
+            <span class="flow-step-chip">Step 5: SELECT Name</span> keeps ONLY <code>Name</code> &rarr;
+            <span class="flow-step-chip">Step 6: ORDER BY AnnualRevenue DESC</span> sorts Stark (25M) &rarr; Acme (5M) &rarr; Initech (1.5M)!
+          </div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>FINAL OUTPUT: Only 1 Column Returned, Yet Filtered &amp; Sorted by Hidden Columns!</span><span class="io-count-pill">3 records</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Name</th><th>(Hidden Sort Proof)</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Stark Energy</strong></td><td style="color:var(--text-muted);font-size:0.78rem;">AnnualRevenue = 25,000,000 (#1)</td></tr>
+                  <tr><td><strong>Acme Corp</strong></td><td style="color:var(--text-muted);font-size:0.78rem;">AnnualRevenue = 5,000,000 (#2)</td></tr>
+                  <tr><td><strong>Initech Labs</strong></td><td style="color:var(--text-muted);font-size:0.78rem;">AnnualRevenue = 1,500,000 (#3)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <div class="spec-box">
+      <div class="spec-box-head"><span>Deterministic SELECT &amp; FROM Rules &amp; Hard Errors</span></div>
+      <div class="spec-grid">
+        <div class="spec-cell allowed">
+          <div class="spec-cell-title">Always Allowed</div>
+          <ul>
+            <li>Any standard or custom field API name the running user can read (including Long Text Area, Formulas, System Fields).</li>
+            <li>Exactly <strong>1 main object</strong> after <code>FROM</code> (never <code>FROM Account, Contact</code> — SOQL has no SQL comma joins!).</li>
+            <li>Non-aggregate Apex queries ALWAYS populate <code>Id</code> automatically even if omitted from <code>SELECT</code>.</li>
+          </ul>
+        </div>
+        <div class="spec-cell forbidden">
+          <div class="spec-cell-title">Exact Errors to Avoid</div>
+          <ul>
+            <li><code>SELECT *</code> &rarr; <em>Malformed query: unexpected token '*'</em>.</li>
+            <li><code>SELECT Name, Name FROM Account</code> &rarr; <em>duplicate field selected: Name</em>!</li>
+            <li><code>SELECT Name, FROM Account</code> (trailing comma) &rarr; <em>unexpected token: 'FROM'</em>.</li>
+            <li>Aggregate queries (<code>GROUP BY</code> / <code>SUM()</code>) do <strong>NOT</strong> auto-return <code>Id</code>!</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
     <!-- ================================================================
          SECTION 3: NO SELECT * & AUTO-ID RULE
          ================================================================ -->
@@ -339,6 +425,19 @@ FROM ObjectApiName</pre>
         </div>
 
         <div class="io-flow">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: User Table (All Columns Stored in Salesforce)</span><span class="io-count-pill">3 active users</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th class="col-dim">Id (Auto-Loaded!)</th><th class="col-selected">Name (Selected)</th><th class="col-dim">Department (Dropped)</th><th class="col-dim">IsActive (Dropped)</th></tr></thead>
+                <tbody>
+                  <tr class="row-pass"><td><span class="badge-pk">005U01</span></td><td class="cell-hi">Rohan Sharma</td><td class="cell-dim">Enterprise Sales</td><td class="cell-dim">true</td></tr>
+                  <tr class="row-pass"><td><span class="badge-pk">005U02</span></td><td class="cell-hi">Claire Bennett</td><td class="cell-dim">EMEA Sales</td><td class="cell-dim">true</td></tr>
+                  <tr class="row-pass"><td><span class="badge-pk">005U03</span></td><td class="cell-hi">David Chen</td><td class="cell-dim">Customer Success</td><td class="cell-dim">true</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
           <div class="io-panel output">
             <div class="io-panel-head"><span>OUTPUT: In Developer Console vs Inside Apex Memory</span><span class="io-count-pill">3 records returned</span></div>
             <div class="table-wrap">
@@ -397,18 +496,34 @@ FROM ObjectApiName</pre>
           </div>
         </div>
 
-        <div class="io-panel output">
-          <div class="io-panel-head"><span>OUTPUT: Returned Lead Records</span><span class="io-count-pill">4 records returned</span></div>
-          <div class="table-wrap">
-            <table class="data-table">
-              <thead><tr><th>Id</th><th>Name</th><th>Company</th><th>CreatedDate</th><th>IsDeleted</th></tr></thead>
-              <tbody>
-                <tr><td><span class="badge-pk">00QL01</span></td><td>Kiran Verma</td><td>Nimbus AI</td><td>2026-06-13T10:00:00Z</td><td><code>false</code></td></tr>
-                <tr><td><span class="badge-pk">00QL02</span></td><td>Hannah Kim</td><td>Pulse Health</td><td>2026-06-15T09:00:00Z</td><td><code>false</code></td></tr>
-                <tr><td><span class="badge-pk">00QL03</span></td><td>Mateo Silva</td><td>Solaris Grid</td><td>2026-06-08T14:30:00Z</td><td><code>false</code></td></tr>
-                <tr><td><span class="badge-pk">00QL04</span></td><td>Chloe Martin</td><td>Atelier Retail</td><td>2026-05-20T12:00:00Z</td><td><code>false</code></td></tr>
-              </tbody>
-            </table>
+        <div class="io-flow">
+          <div class="io-panel input">
+            <div class="io-panel-head"><span>INPUT: Lead Table (Teal = Selected, Dimmed = Omitted)</span><span class="io-count-pill">4 leads</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th class="col-selected">Id</th><th class="col-selected">Name</th><th class="col-selected">Company</th><th class="col-dim">Status</th><th class="col-selected">CreatedDate</th><th class="col-selected">IsDeleted</th></tr></thead>
+                <tbody>
+                  <tr class="row-pass"><td><span class="badge-pk">00QL01</span></td><td class="cell-hi">Kiran Verma</td><td class="cell-hi">Nimbus AI</td><td class="cell-dim">Working - Contacted</td><td class="cell-hi">2026-06-13T10:00:00Z</td><td class="cell-hi">false</td></tr>
+                  <tr class="row-pass"><td><span class="badge-pk">00QL02</span></td><td class="cell-hi">Hannah Kim</td><td class="cell-hi">Pulse Health</td><td class="cell-dim">Open - Not Contacted</td><td class="cell-hi">2026-06-15T09:00:00Z</td><td class="cell-hi">false</td></tr>
+                  <tr class="row-pass"><td><span class="badge-pk">00QL03</span></td><td class="cell-hi">Mateo Silva</td><td class="cell-hi">Solaris Grid</td><td class="cell-dim">Working - Contacted</td><td class="cell-hi">2026-06-08T14:30:00Z</td><td class="cell-hi">false</td></tr>
+                  <tr class="row-pass"><td><span class="badge-pk">00QL04</span></td><td class="cell-hi">Chloe Martin</td><td class="cell-hi">Atelier Retail</td><td class="cell-dim">Open - Not Contacted</td><td class="cell-hi">2026-05-20T12:00:00Z</td><td class="cell-hi">false</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="io-panel output">
+            <div class="io-panel-head"><span>OUTPUT: Returned Lead Records</span><span class="io-count-pill">4 records returned</span></div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Id</th><th>Name</th><th>Company</th><th>CreatedDate</th><th>IsDeleted</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="badge-pk">00QL01</span></td><td>Kiran Verma</td><td>Nimbus AI</td><td>2026-06-13T10:00:00Z</td><td><code>false</code></td></tr>
+                  <tr><td><span class="badge-pk">00QL02</span></td><td>Hannah Kim</td><td>Pulse Health</td><td>2026-06-15T09:00:00Z</td><td><code>false</code></td></tr>
+                  <tr><td><span class="badge-pk">00QL03</span></td><td>Mateo Silva</td><td>Solaris Grid</td><td>2026-06-08T14:30:00Z</td><td><code>false</code></td></tr>
+                  <tr><td><span class="badge-pk">00QL04</span></td><td>Chloe Martin</td><td>Atelier Retail</td><td>2026-05-20T12:00:00Z</td><td><code>false</code></td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       </div>

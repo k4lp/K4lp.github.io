@@ -24,7 +24,7 @@
   var SEARCH_INDEX = [
     // Ch 1
     { title: 'What is a Database & sObject?', cat: 'Ch 1 Basics', url: '01-database-basics.html#what-is-db', desc: 'Tables vs sObjects, Rows vs Records, Columns vs Fields explained visually from zero.' },
-    { title: 'Data Types & NULL Explained', cat: 'Ch 1 Basics', url: '01-database-basics.html#data-types-null', desc: 'Text, Number, Currency, Date, Checkbox, Picklist, and why NULL is NOT zero or empty string.' },
+    { title: 'Data-Type Matrix, Long Text Area & NULL Explained', cat: 'Ch 1 Basics', url: '01-database-basics.html#data-types-null', desc: 'Complete 10-type matrix (Text, Picklist, Multi-Select, Long Text Area, Number, Checkbox NEVER NULL, ISO-8601 Date & DateTime).' },
     { title: 'Primary Key (Id) & Foreign Key (Lookup)', cat: 'Ch 1 Basics', url: '01-database-basics.html#keys-explained', desc: '15 vs 18 character Salesforce IDs, 3-char object prefixes (001, 003, 006), and sticky-note FK arrows.' },
     { title: 'Standard vs Custom Objects (__c & __r)', cat: 'Ch 1 Basics', url: '01-database-basics.html#standard-vs-custom', desc: 'How to read __c (custom field/object) and __r (custom relationship) instantly.' },
     { title: 'SOQL vs SQL vs SOSL', cat: 'Ch 1 Basics', url: '01-database-basics.html#soql-vs-sql-sosl', desc: 'Why SOQL has no SELECT *, no JOIN keyword, and no INSERT/UPDATE/DELETE.' },
@@ -36,20 +36,20 @@
     { title: 'System Fields, Aliases & Formatting Rules', cat: 'Ch 2 SELECT', url: '02-select-and-from.html#aliases-formatting', desc: 'Id, CreatedDate, LastModifiedDate, SystemModstamp, table aliases, case sensitivity.' },
 
     // Ch 3
-    { title: 'WHERE Clause & Equals (=)', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-equals', desc: 'Exact match on Text, Number, Boolean, and case-insensitivity demos.' },
-    { title: 'Not Equals (!= / <>) & The NULL Trap', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-not-equals', desc: 'Why Rating != \'Hot\' INCLUDES NULL rows in SOQL (unlike SQL!).' },
-    { title: 'Less Than (<) Operator', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-lt', desc: 'Strictly smaller numbers and earlier dates (excludes ties and NULLs).' },
-    { title: 'Less Than or Equal (<=) Operator', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-lte', desc: 'Includes exact boundary values on numbers, dates, and custom fields.' },
-    { title: 'Greater Than (>) Operator', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-gt', desc: 'Strictly larger numbers and budgets (excludes NULLs).' },
-    { title: 'Greater Than or Equal (>=) Operator', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-gte', desc: 'Includes exact boundary values plus empty-result edge case.' },
+    { title: 'WHERE Clause & Equals (=) Across All 6 Data Types', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-equals', desc: 'Exact match on Picklist, Currency, Checkbox, ISO Date, ISO DateTime UTC/Offset, and Lookup FK ID.' },
+    { title: 'Not Equals (!= / <>) & The NULL Trap', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-not-equals', desc: 'Why Rating != \'Hot\' INCLUDES NULL rows in SOQL, plus <> alias and ISO Date != demos.' },
+    { title: 'Less Than (<) Operator (Numbers, Dates, Timestamps, Text)', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-lt', desc: 'Strictly smaller numbers, ISO Dates, ISO UTC DateTimes, and alphabetical text (Name < \'G\').' },
+    { title: 'Less Than or Equal (<=) Operator', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-lte', desc: 'Includes exact boundary values on integers, custom numbers, and ISO dates.' },
+    { title: 'Greater Than (>) & Timezone-Offset Timestamps (+05:30)', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-gt', desc: 'Strictly larger currency, custom budgets, and ISO DateTime with +05:30 offset converted to UTC.' },
+    { title: 'Greater Than or Equal (>=) Operator', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-gte', desc: 'Percent boundary, Record ID range (Id >= \'001A05\'), and zero-match empty set.' },
     { title: 'LIKE Pattern Matching (% and _)', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-like', desc: 'Starts with, ends with, contains, single-character _, and escaping literal \\%.' },
-    { title: 'IN & NOT IN List Operators', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-in-notin', desc: 'Match or exclude lists of values cleanly, plus NULL behavior.' },
-    { title: 'INCLUDES & EXCLUDES (Multi-Select Picklists)', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-includes-excludes', desc: 'Semicolon (AND) vs Comma (OR) visual demos on Skills__c and Tags__c.' },
+    { title: 'IN & NOT IN (Picklist, IDs, Numbers, Dates & NULL Trap)', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-in-notin', desc: 'Multi-data-type IN/NOT IN demos across Picklist, Primary Key IDs, Numbers, ISO Dates, and NULL rules.' },
+    { title: 'INCLUDES & EXCLUDES (= vs INCLUDES Multi-Select Picklist)', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-includes-excludes', desc: 'Semicolon (AND) vs Comma (OR), mixed (A;B, C), EXCLUDES, and exact = vs INCLUDES proof.' },
     { title: 'Logical Operators: AND, OR, NOT & Parentheses', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-logical', desc: 'Operator precedence (AND binds tighter than OR!) with side-by-side output comparison.' },
     { title: 'Handling NULL (= null, != null)', cat: 'Ch 3 WHERE', url: '03-where-and-operators.html#op-null', desc: 'Finding empty fields and orphan Contacts with AccountId = null.' },
 
     // Ch 4
-    { title: 'ORDER BY (ASC, DESC, Multi-Column)', cat: 'Ch 4 Sort & Slice', url: '04-sorting-and-slicing.html#order-by', desc: 'Sorting text, numbers, dates, and tie-breaker second columns.' },
+    { title: 'ORDER BY (ASC, DESC, Multi-Column & Picklist Sort Order)', cat: 'Ch 4 Sort & Slice', url: '04-sorting-and-slicing.html#order-by', desc: 'Sorting text, numbers, dates, Admin Setup picklist order quirk, and checkbox false < true.' },
     { title: 'NULLS FIRST & NULLS LAST', cat: 'Ch 4 Sort & Slice', url: '04-sorting-and-slicing.html#nulls-order', desc: 'Controlling where NULL rows appear (Salesforce defaults to NULLS FIRST!).' },
     { title: 'LIMIT & Top-N Queries', cat: 'Ch 4 Sort & Slice', url: '04-sorting-and-slicing.html#limit-clause', desc: 'Capping output rows, Top-3 deals, and single-record queries.' },
     { title: 'OFFSET & Pagination (2,000 Row Cap)', cat: 'Ch 4 Sort & Slice', url: '04-sorting-and-slicing.html#offset-clause', desc: 'Page 1, Page 2, Page 3 visual slicing + Keyset pagination beyond 2,000.' },
@@ -71,8 +71,8 @@
     { title: 'GROUP BY ROLLUP, CUBE & GROUPING()', cat: 'Ch 6 Aggregates', url: '06-aggregates-and-grouping.html#rollup-cube', desc: 'Automatic hierarchical subtotals, cross-tab totals, and distinguishing subtotal NULLs.' },
 
     // Ch 7
-    { title: 'Date vs DateTime & ISO-8601 Formats', cat: 'Ch 7 Dates', url: '07-dates-and-functions.html#date-formats', desc: 'YYYY-MM-DD vs YYYY-MM-DDTHH:MM:SSZ (no single quotes!).' },
-    { title: 'Relative Date Literals (TODAY, LAST_N_DAYS:n, etc.)', cat: 'Ch 7 Dates', url: '07-dates-and-functions.html#date-literals', desc: 'Visual calendar timelines for Day, Week, Month, Quarter, Year, Rolling N, and Fiscal literals.' },
+    { title: 'Date vs DateTime, ISO-8601 & Timezone Offsets (+05:30)', cat: 'Ch 7 Dates', url: '07-dates-and-functions.html#date-formats', desc: 'YYYY-MM-DD vs YYYY-MM-DDTHH:MM:SSZ vs +05:30 offset (no single quotes!).' },
+    { title: 'Relative Date Literals, Exact Boundaries & < / <= / > Ranges', cat: 'Ch 7 Dates', url: '07-dates-and-functions.html#date-literals', desc: 'Full start-to-end boundary table plus < THIS_MONTH vs <= THIS_MONTH vs > THIS_MONTH proofs.' },
     { title: 'Date Functions (CALENDAR_YEAR, DAY_ONLY, etc.)', cat: 'Ch 7 Dates', url: '07-dates-and-functions.html#date-functions', desc: 'Extracting year, month, quarter, day, hour, and convertTimezone().' },
     { title: 'FORMAT(), toLabel() & convertCurrency()', cat: 'Ch 7 Dates', url: '07-dates-and-functions.html#formatting-functions', desc: 'Locale formatting, translated picklist labels, and multi-currency conversion.' },
     { title: 'DISTANCE() & GEOLOCATION()', cat: 'Ch 7 Dates', url: '07-dates-and-functions.html#geolocation', desc: 'Finding nearby Leads/Accounts within X miles or kilometers.' },
@@ -91,7 +91,7 @@
     { title: 'Dynamic SOQL & SOQL Injection Prevention', cat: 'Ch 9 Apex', url: '09-apex-and-performance.html#dynamic-soql', desc: 'Database.query, Database.queryWithBinds, and String.escapeSingleQuotes().' },
     { title: 'SOQL For Loops & Heap Optimization', cat: 'Ch 9 Apex', url: '09-apex-and-performance.html#soql-for-loops', desc: 'Streaming 200-record chunks automatically to avoid Heap Size Limit errors.' },
     { title: 'Bulkification & Governor Limits (No SOQL in Loops!)', cat: 'Ch 9 Apex', url: '09-apex-and-performance.html#bulkification-limits', desc: '100 sync / 200 async query limit, 50,000 rows, and collect-IDs-first pattern.' },
-    { title: 'Query Plan, Indexes & Selectivity', cat: 'Ch 9 Apex', url: '09-apex-and-performance.html#selectivity-indexing', desc: '30%/10% selectivity thresholds, indexed fields, and fixing non-selective queries.' },
+    { title: 'Query Plan, Relative Cost, Indexes & Selectivity', cat: 'Ch 9 Apex', url: '09-apex-and-performance.html#selectivity-indexing', desc: 'Real Developer Console Query Plan table, Relative Cost < 1.0, 30%/10% selectivity, and fixing TableScans.' },
 
     // Tools
     { title: 'Interactive Visual SOQL Playground', cat: 'Interactive Lab', url: '10-playground.html', desc: 'Run live SOQL queries against NovaTech CRM with step-by-step visual trace!' },

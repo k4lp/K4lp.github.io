@@ -851,7 +851,7 @@
       if (node.op === 'IN' || node.op === 'NOT IN') {
         var matched = false;
         for (var i = 0; i < node.values.length; i++) {
-          if (valuesEqual(lhsVal, node.values[i].value)) {
+          if (valuesEqual(lhsVal, node.values[i].value, node.values[i].type)) {
             matched = true;
             break;
           }
@@ -925,7 +925,7 @@
 
       // SOQL quirk: != non-null INCLUDES null rows!
       if (op === '!=') {
-        var neqPass = !valuesEqual(lhsVal, rhs.value);
+        var neqPass = !valuesEqual(lhsVal, rhs.value, rhs.type);
         return {
           pass: neqPass,
           reason: lhsLabel + '=' + formatVal(lhsVal) + ' != ' + formatVal(rhs.value) + (lhsVal === null ? ' (SOQL includes NULL!)' : '')
@@ -933,7 +933,7 @@
       }
 
       if (op === '=') {
-        var eqPass = valuesEqual(lhsVal, rhs.value);
+        var eqPass = valuesEqual(lhsVal, rhs.value, rhs.type);
         return { pass: eqPass, reason: lhsLabel + '=' + formatVal(lhsVal) + (eqPass ? ' == ' : ' != ') + formatVal(rhs.value) };
       }
 
@@ -945,8 +945,16 @@
       var a = lhsVal;
       var b = rhs.value;
       if (rhs.type === 'DATE') {
-        a = String(lhsVal).slice(0, rhs.value.length);
-        b = rhs.value;
+        if (String(rhs.value).indexOf('T') !== -1) {
+          a = parseIsoTimestampMs(lhsVal);
+          b = parseIsoTimestampMs(rhs.value);
+        } else {
+          a = String(lhsVal).slice(0, 10);
+          b = String(rhs.value).slice(0, 10);
+        }
+      } else if (typeof a === 'string' && typeof b === 'string') {
+        a = a.toLowerCase();
+        b = b.toLowerCase();
       }
       var relPass = false;
       if (op === '<') relPass = a < b;
@@ -959,9 +967,26 @@
     return { pass: false, reason: 'Unsupported expression' };
   }
 
-  function valuesEqual(a, b) {
+  /* Normalize ISO Date/DateTime (including timezone offsets like +05:30) to epoch ms */
+  function parseIsoTimestampMs(str) {
+    if (!str) return NaN;
+    var s = String(str);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) {
+      return Date.parse(s + 'T00:00:00Z');
+    }
+    return Date.parse(s);
+  }
+
+  function valuesEqual(a, b, rhsType) {
     if (a === null || a === undefined) return b === null || b === undefined;
     if (b === null || b === undefined) return false;
+    if (rhsType === 'DATE') {
+      var bs = String(b);
+      if (bs.indexOf('T') !== -1) {
+        return parseIsoTimestampMs(a) === parseIsoTimestampMs(bs);
+      }
+      return String(a).slice(0, 10) === bs;
+    }
     if (typeof a === 'string' && typeof b === 'string') {
       return a.toLowerCase() === b.toLowerCase();
     }

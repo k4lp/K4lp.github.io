@@ -80,6 +80,35 @@
       <li><strong>Custom Lookup Field:</strong> Change <code>__c</code> to <code>__r</code> &rarr; <code>Account__c</code> becomes <span class="tok tok-rel">Account__r.Name</span>, <code>Project__c</code> becomes <span class="tok tok-rel">Project__r.Name</span>!</li>
     </ul>
 
+    <div class="spec-box">
+      <div class="spec-box-head"><span>Deterministic Specification: Child &rarr; Parent (Dot Notation) Rules</span></div>
+      <div class="spec-grid">
+        <div class="spec-cell allowed">
+          <div class="spec-cell-title">&#10003; Exact Name Conversion Rule</div>
+          <ul>
+            <li><strong>Standard Lookup (ends in <code>Id</code>):</strong> Drop <code>Id</code> &rarr; <code>AccountId</code> becomes <code>Account.Name</code>; <code>OwnerId</code> &rarr; <code>Owner.Name</code>; <code>ParentId</code> &rarr; <code>Parent.Name</code>; <code>CreatedById</code> &rarr; <code>CreatedBy.Name</code>.</li>
+            <li><strong>Custom Lookup (ends in <code>__c</code>):</strong> Swap <code>__c</code> &rarr; <code>__r</code> &rarr; <code>Account__c</code> becomes <code>Account__r.Name</code>; <code>Project__c</code> &rarr; <code>Project__r.Budget__c</code>.</li>
+          </ul>
+        </div>
+        <div class="spec-cell rules">
+          <div class="spec-cell-title">Deterministic NULL &amp; Depth Rules</div>
+          <ul>
+            <li><strong>NULL-Safe Chaining in SOQL:</strong> If ANY link along <code>Contact.Account.Parent.Name</code> is <code>NULL</code>, SOQL safely returns <code>NULL</code> (never crashes!).</li>
+            <li><strong>Apex Reading Warning:</strong> In Apex code, reading <code>c.Account.Name</code> when <code>c.AccountId == null</code> throws <code>NullPointerException</code>! Always use safe navigation: <code>c.Account?.Name</code>!</li>
+            <li><strong>Hard Limits:</strong> Up to <strong>5 levels up</strong> per path, max <strong>55</strong> child-to-parent relationships per query.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="io-panel input" style="margin-bottom:1.15rem;">
+      <div class="io-panel-head"><span>INPUT TABLES SIDE-BY-SIDE: Contact (Child) &rarr; Account (Parent)</span><span class="io-count-pill">Follow AccountId &rarr; Account.Id!</span></div>
+      <div class="grid-2" style="padding:0.75rem;gap:0.75rem;">
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Contact.Name</th><th class="col-filter">AccountId (FK)</th></tr></thead><tbody><tr><td>Aarav Patel</td><td><span class="badge-fk">001A01</span></td></tr><tr><td>Maya Lin</td><td><span class="badge-fk">001A01</span></td></tr><tr><td>Liam OConnor</td><td><span class="badge-fk">001A02</span></td></tr><tr><td>Sofia Reyes</td><td><span class="badge-fk">001A03</span></td></tr><tr><td>Lukas Weber</td><td><span class="badge-fk">001A04</span></td></tr><tr><td>Priya Nair, Noah</td><td><span class="badge-fk">001A05</span></td></tr><tr class="row-warn"><td><strong>Elena Vance</strong></td><td><span class="badge-null">NULL</span></td></tr><tr><td>Oliver Grant</td><td><span class="badge-fk">001A08</span></td></tr></tbody></table></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th class="col-filter">Account.Id (PK)</th><th>Account.Name</th><th>Industry</th></tr></thead><tbody><tr><td><span class="badge-pk">001A01</span></td><td>Acme Corp</td><td>Technology</td></tr><tr><td><span class="badge-pk">001A02</span></td><td>Globex Inc</td><td>Finance</td></tr><tr><td><span class="badge-pk">001A03</span></td><td>Initech Labs</td><td>Technology</td></tr><tr><td><span class="badge-pk">001A04</span></td><td>Umbrella Bio</td><td>Healthcare</td></tr><tr><td><span class="badge-pk">001A05</span></td><td>Stark Energy</td><td>Energy</td></tr><tr><td><span class="badge-pk">001A06</span></td><td>Wayne Retail</td><td>Retail (0 contacts)</td></tr><tr><td><span class="badge-pk">001A07</span></td><td>Soylent Foods</td><td>Food (0 contacts)</td></tr><tr><td><span class="badge-pk">001A08</span></td><td>Acme Europe</td><td>Technology</td></tr></tbody></table></div>
+      </div>
+    </div>
+
     <div class="visual-diagram">
       <div class="visual-diagram-caption"><span>Visual Mental Model: Walking UP With Dot Notation (1 Child Row &rarr; 1 Flat Output Row!)</span></div>
       <svg viewBox="0 0 900 185" width="900" height="185" role="img" aria-label="Diagram showing Contact Aarav Patel following AccountId 001A01 to Account Acme Corp and merging fields into one flat output row">
@@ -205,6 +234,16 @@
         </div>
       </div>
       <div class="demo-body">
+        <div class="field-spec-strip">
+          <span class="field-spec-pill">Object: <code>Project__c</code> (Custom)</span>
+          <span class="field-spec-pill">Field: <code>Account__c</code></span>
+          <span class="field-spec-pill type-pill">Type: Custom Lookup(Account)</span>
+          <span class="field-spec-pill">Relationship Name: <code>Account__r</code></span>
+        </div>
+        <div class="io-panel input" style="margin-bottom:0.85rem;">
+          <div class="io-panel-head"><span>INPUT: Project__c Table (4 Custom Rows &mdash; Watch Account__c IDs)</span><span class="io-count-pill">4 rows</span></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Id (PK)</th><th>Name</th><th class="col-filter">Account__c (Custom FK)</th><th>Status__c</th><th>Budget__c</th></tr></thead><tbody><tr><td><span class="badge-pk">a01P01</span></td><td>Acme Cloud Migration</td><td><span class="badge-fk">001A01</span> (&rarr; Acme Corp)</td><td>Active</td><td>$150,000</td></tr><tr><td><span class="badge-pk">a01P02</span></td><td>Globex Data Lake</td><td><span class="badge-fk">001A02</span> (&rarr; Globex Inc)</td><td>Active</td><td>$280,000</td></tr><tr><td><span class="badge-pk">a01P03</span></td><td>Stark Security Audit</td><td><span class="badge-fk">001A05</span> (&rarr; Stark Energy)</td><td>Completed</td><td>$95,000</td></tr><tr><td><span class="badge-pk">a01P04</span></td><td>Initech Prototype</td><td><span class="badge-fk">001A03</span> (&rarr; Initech Labs)</td><td>Planning</td><td>$40,000</td></tr></tbody></table></div>
+        </div>
         <div class="query-box" data-query="SELECT Name, Account__c, Account__r.Name, Account__r.Rating FROM Project__c">
           <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
           <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Account__c</span><span class="q-punct">,</span> <span class="q-rel">Account__r.Name</span><span class="q-punct">,</span> <span class="q-rel">Account__r.Rating</span>
@@ -240,6 +279,13 @@
         </div>
       </div>
       <div class="demo-body">
+        <div class="field-spec-strip">
+          <span class="field-spec-pill">Hop 0: <code>Case</code> (00001003)</span>
+          <span class="field-spec-pill">Hop 1: <code>ContactId</code> &rarr; <code>Contact</code> (003C09)</span>
+          <span class="field-spec-pill">Hop 2: <code>AccountId</code> &rarr; <code>Account</code> (001A08)</span>
+          <span class="field-spec-pill">Hop 3: <code>ParentId</code> &rarr; <code>Account</code> (001A01)</span>
+          <span class="field-spec-pill">Hop 4: <code>OwnerId</code> &rarr; <code>User</code> (005U01)</span>
+        </div>
         <div class="query-box" data-query="SELECT CaseNumber, Contact.Name, Contact.Account.Name, Contact.Account.Parent.Name, Contact.Account.Parent.Owner.Name FROM Case WHERE CaseNumber = '00001003'">
           <div class="query-box-bar"><span class="query-box-label">4-Level Up SOQL Query</span><div class="query-box-actions"></div></div>
           <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">CaseNumber</span><span class="q-punct">,</span>
@@ -283,13 +329,41 @@
       One Account can have <strong>0, 1, 2, or 500 Contacts</strong>! You CANNOT cram 5 Contacts into 1 flat text cell — so SOQL places a <strong>nested mini-table (inner query)</strong> inside parentheses right inside the outer <code>SELECT</code> list!
     </p>
     <div class="callout warn">
-      <div class="callout-title">CRITICAL Naming Rule for Parent &rarr; Child Subqueries!</div>
+      <div class="callout-title">CRITICAL Naming &amp; Apex Reading Rules for Parent &rarr; Child Subqueries!</div>
       <p>
-        In the inner <code>FROM</code>, you do <strong>NOT</strong> write the child object name (<code>Contact</code> or <code>Milestone__c</code>).
-        You MUST write the <strong>Child Relationship Name</strong>:<br>
-        &bull; Standard child: usually <strong>Plural</strong> &rarr; <code>FROM Contacts</code>, <code>FROM Opportunities</code>, <code>FROM Cases</code>, <code>FROM Tasks</code>.<br>
-        &bull; Custom child: <strong>Plural + <code>__r</code></strong> &rarr; <code>FROM Milestones__r</code>, <code>FROM Projects__r</code>!
+        1. In the inner <code>FROM</code>, NEVER write the child object name (<code>Contact</code> or <code>Milestone__c</code>) — write the <strong>Child Relationship Name</strong>: Standard plural (<code>Contacts</code>, <code>Opportunities</code>, <code>Cases</code>, <code>Tasks</code>, <code>ChildAccounts</code>) or Custom plural + <code>__r</code> (<code>Milestones__r</code>, <code>Projects__r</code>)!<br>
+        2. <strong>Exact Behavior for 0 Children:</strong> Parent-to-Child behaves like a SQL <code>LEFT OUTER JOIN</code> — parent rows with 0 children STILL appear, and <code>acct.Contacts</code> is an empty list <code>[]</code> (size 0).<br>
+        3. <strong>How to Loop Safely in Apex:</strong> Use <code>for (Contact c : acct.Contacts)</code> — NEVER directly call <code>acct.Contacts.size()</code> if a parent might have &gt;200 children (use a nested for-loop to avoid <em>"Aggregate query has too many rows for direct assignment"</em>!).
       </p>
+    </div>
+
+    <div class="spec-box">
+      <div class="spec-box-head"><span>Deterministic Specification: Parent &rarr; Child (Nested Subquery) Rules</span></div>
+      <div class="spec-grid">
+        <div class="spec-cell allowed">
+          <div class="spec-cell-title">&#10003; Exact Child Relationship Name Rule</div>
+          <ul>
+            <li><strong>Standard Children (Plural, no suffix):</strong> <code>Contacts</code>, <code>Opportunities</code>, <code>Cases</code>, <code>Tasks</code>, <code>ChildAccounts</code>.</li>
+            <li><strong>Custom Children (Plural + <code>__r</code>):</strong> Set by the Admin in the Lookup/Master-Detail field's <em>"Child Relationship Name"</em> property &rarr; <code>Milestones__r</code>, <code>Projects__r</code>, <code>Enrollments__r</code>.</li>
+            <li><strong>Inner Clauses Supported:</strong> Inner <code>SELECT</code> can have its own <code>WHERE</code>, <code>ORDER BY</code>, <code>LIMIT</code>, and <code>OFFSET</code>!</li>
+          </ul>
+        </div>
+        <div class="spec-cell forbidden">
+          <div class="spec-cell-title">&#10007; Hard Restrictions &amp; Errors</div>
+          <ul>
+            <li><strong>Singular Object Name:</strong> <code>(SELECT Name FROM Contact)</code> &rarr; <em>"Didn't understand relationship 'Contact'"</em>! Must be <code>Contacts</code>.</li>
+            <li><strong>Custom <code>__c</code> Instead of <code>__r</code>:</strong> <code>(SELECT Name FROM Milestones__c)</code> &rarr; compile error!</li>
+            <li><strong>Apex Nesting Limit:</strong> Max <strong>1 level deep</strong> in Apex (REST/SOAP API v58+ allows 5 levels). Max <strong>20 child subqueries</strong> per query.</li>
+          </ul>
+        </div>
+        <div class="spec-cell rules">
+          <div class="spec-cell-title">Deterministic Output &amp; Empty-Child Rules</div>
+          <ul>
+            <li><strong>Always LEFT OUTER JOIN:</strong> A parent with 0 matching children STILL appears in the outer result with an empty list <code>[]</code>!</li>
+            <li><strong>Inner WHERE Never Deletes Parents:</strong> Filtering <code>(SELECT ... FROM Opportunities WHERE IsWon = true)</code> empties the nested box for losing accounts — it does NOT remove the parent row!</li>
+          </ul>
+        </div>
+      </div>
     </div>
 
     <div class="visual-diagram">
@@ -411,6 +485,15 @@
         </div>
       </div>
       <div class="demo-body">
+        <div class="field-spec-strip">
+          <span class="field-spec-pill">Parent: <code>Project__c</code></span>
+          <span class="field-spec-pill">Child: <code>Milestone__c</code> (FK: <code>Project__c</code>)</span>
+          <span class="field-spec-pill type-pill">Child Relationship Name: <code>Milestones__r</code></span>
+        </div>
+        <div class="io-panel input" style="margin-bottom:0.85rem;">
+          <div class="io-panel-head"><span>INPUT: Milestone__c Table (5 Custom Child Rows &mdash; Notice Initech Prototype a01P04 Has 0!)</span><span class="io-count-pill">5 rows</span></div>
+          <div class="table-wrap"><table class="data-table"><thead><tr><th>Id (PK)</th><th>Name</th><th class="col-filter">Project__c (Master-Detail FK)</th><th>Hours__c (Number)</th><th>Is_Completed__c (Checkbox)</th></tr></thead><tbody><tr><td><span class="badge-pk">a02M01</span></td><td>Schema Discovery</td><td><span class="badge-fk">a01P01</span> (Acme Cloud Migration)</td><td>40</td><td>true</td></tr><tr><td><span class="badge-pk">a02M02</span></td><td>Data Cutover</td><td><span class="badge-fk">a01P01</span> (Acme Cloud Migration)</td><td>85</td><td>false</td></tr><tr><td><span class="badge-pk">a02M03</span></td><td>ETL Pipelines</td><td><span class="badge-fk">a01P02</span> (Globex Data Lake)</td><td>120</td><td>false</td></tr><tr><td><span class="badge-pk">a02M04</span></td><td>Penetration Test</td><td><span class="badge-fk">a01P03</span> (Stark Security Audit)</td><td>60</td><td>true</td></tr><tr><td><span class="badge-pk">a02M05</span></td><td>Final Sign-Off</td><td><span class="badge-fk">a01P03</span> (Stark Security Audit)</td><td>15</td><td>true</td></tr></tbody></table></div>
+        </div>
         <div class="query-box" data-query="SELECT Name, Status__c, (SELECT Name, Hours__c, Is_Completed__c FROM Milestones__r) FROM Project__c">
           <div class="query-box-bar"><span class="query-box-label">SOQL Query</span><div class="query-box-actions"></div></div>
           <pre class="query-pre"><span class="q-kw">SELECT</span> <span class="q-fld">Name</span><span class="q-punct">,</span> <span class="q-fld">Status__c</span><span class="q-punct">,</span>
@@ -484,6 +567,11 @@
       Walking UP uses <code>Parent.Name</code>; walking DOWN uses <code>ChildAccounts</code>!
     </p>
 
+    <div class="io-panel input" style="margin-bottom:0.85rem;">
+      <div class="io-panel-head"><span>INPUT: Account Self-Hierarchy (Look at ParentId Pointing Back to Account.Id!)</span><span class="io-count-pill">2 linked rows shown of 8</span></div>
+      <div class="table-wrap"><table class="data-table"><thead><tr><th class="col-filter">Id (PK)</th><th>Name</th><th>BillingCountry</th><th class="col-filter">ParentId (Self-Lookup FK &rarr; Account.Id)</th></tr></thead><tbody><tr><td><span class="badge-pk">001A01</span></td><td><strong>Acme Corp</strong> (HQ)</td><td>USA</td><td><span class="badge-null">NULL</span> (Top-level parent)</td></tr><tr><td><span class="badge-pk">001A02</span> .. <span class="badge-pk">001A07</span></td><td>Globex, Initech, Umbrella, Stark, Wayne, Soylent</td><td>Various</td><td><span class="badge-null">NULL</span></td></tr><tr class="row-pass"><td><span class="badge-pk">001A08</span></td><td><strong>Acme Europe</strong> (Subsidiary)</td><td>UK</td><td><span class="badge-fk">001A01</span> (&rarr; points up to Acme Corp!)</td></tr></tbody></table></div>
+    </div>
+
     <div class="grid-2">
       <article class="demo-card" style="margin:0.5rem 0;">
         <div class="demo-header"><div><span class="demo-badge">Self-Rel Case 1 of 2 &bull; Subsidiary &rarr; HQ</span><h3 class="demo-title">Walk UP via <code>Parent.Name</code></h3></div></div>
@@ -526,6 +614,36 @@
       What if <strong>one Student can take MANY Courses</strong> AND <strong>one Course can have MANY Students</strong>?
       Databases solve Many-to-Many with a <strong>bridge table in the middle</strong> called a <strong>Junction Object</strong> (e.g. <code>Enrollment__c</code>), which has <strong>TWO Master-Detail lookups</strong> — one pointing to <code>Student__c</code> and one pointing to <code>Course__c</code>!
     </p>
+
+    <div class="spec-box">
+      <div class="spec-box-head"><span>Deterministic Specification: Many-to-Many Junction Object Query Patterns</span></div>
+      <div class="spec-grid">
+        <div class="spec-cell allowed">
+          <div class="spec-cell-title">&#10003; Two Deterministic Ways to Query Many-to-Many</div>
+          <ul>
+            <li><strong>Pattern A (Flat Table — Start at Junction):</strong> Query <code>FROM Enrollment__c</code> and walk UP to BOTH parents via dot-notation (<code>Student__r.Name, Course__r.Name</code>). Best for tabular reports!</li>
+            <li><strong>Pattern B (Grouped per Parent — Hybrid Down+Up):</strong> Query <code>FROM Student__c</code>, nest <code>(SELECT Course__r.Name, Grade__c FROM Enrollments__r)</code> to jump DOWN into the junction and then UP to the second parent in one step!</li>
+          </ul>
+        </div>
+        <div class="spec-cell rules">
+          <div class="spec-cell-title">Real Standard Salesforce Junctions You Will Meet</div>
+          <ul>
+            <li><code>OpportunityContactRole</code> bridges <code>Opportunity</code> &harr; <code>Contact</code>.</li>
+            <li><code>OpportunityLineItem</code> bridges <code>Opportunity</code> &harr; <code>PricebookEntry</code> / <code>Product2</code>.</li>
+            <li><code>CampaignMember</code> bridges <code>Campaign</code> &harr; <code>Lead</code> / <code>Contact</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="io-panel input" style="margin-bottom:1.15rem;">
+      <div class="io-panel-head"><span>INPUT: All 3 Tables of the Junction Model (Student__c + Enrollment__c + Course__c)</span><span class="io-count-pill">3 Tables Bridged</span></div>
+      <div class="grid-3" style="padding:0.75rem;gap:0.75rem;">
+        <div class="table-wrap"><table class="data-table"><thead><tr><th class="col-filter">Student__c.Id</th><th>Name</th></tr></thead><tbody><tr><td><span class="badge-pk">a02S01</span></td><td>Aarav</td></tr><tr><td><span class="badge-pk">a02S02</span></td><td>Maya</td></tr></tbody></table></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th class="col-filter">Student__c (FK)</th><th class="col-filter">Course__c (FK)</th><th>Grade__c</th></tr></thead><tbody><tr><td><span class="badge-fk">a02S01</span></td><td><span class="badge-fk">a03C01</span></td><td>A+</td></tr><tr><td><span class="badge-fk">a02S01</span></td><td><span class="badge-fk">a03C02</span></td><td>A</td></tr><tr><td><span class="badge-fk">a02S02</span></td><td><span class="badge-fk">a03C01</span></td><td>A</td></tr></tbody></table></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th class="col-filter">Course__c.Id</th><th>Name</th></tr></thead><tbody><tr><td><span class="badge-pk">a03C01</span></td><td>SOQL 101</td></tr><tr><td><span class="badge-pk">a03C02</span></td><td>Apex Pro</td></tr></tbody></table></div>
+      </div>
+    </div>
 
     <div class="visual-diagram">
       <div class="visual-diagram-caption"><span>Visual Many-to-Many Bridge: Student__c &larr; Enrollment__c (Junction) &rarr; Course__c</span></div>
