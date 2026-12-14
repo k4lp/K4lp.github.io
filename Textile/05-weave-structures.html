@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5 · Weave Structures — Silk Textile Design from Zero</title>
+<link rel="stylesheet" href="css/silk.css">
+<script>try{if(localStorage.getItem("silk-theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
+</head>
+<body data-page="05-weave-structures.html">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="shell">
+<aside id="sidebar" aria-label="Chapters"></aside>
+<div class="main-col">
+<header class="topbar" id="topbar"></header>
+<main class="content" id="main">
+
+<section class="chapter-hero">
+  <div class="eyebrow">Chapter 5 · Weaving</div>
+  <h1>Weave Structures: Plain, Twill, Satin (and Friends)</h1>
+  <p class="lead">Same silk, same colours — but change the over-under rule and you get crisp taffeta, soft twill or liquid satin. This chapter teaches you to <b>read a weave draft</b> (the "sheet music" of weaving) and shows how each weave changes shine, strength and drape. Then it decodes organza, georgette, crepe and the other fabric names.</p>
+  <div class="hero-meta"><span class="chip">⏱ ~40 min</span><span class="chip">Needs: Chapter 4</span><span class="chip">Weave draft simulator</span></div>
+</section>
+
+<nav class="toc" data-auto></nav>
+
+<h2>5.1 What a "weave" is</h2>
+<p>From Chapter 4: for every pick, some warp ends are lifted and the weft goes under them. A <span class="t" data-t="weave">weave</span> is simply the <b>rule</b> deciding which ends are lifted for each pick. The rule repeats after a few ends and picks — that block is the weave <span class="t" data-t="repeat">repeat</span>.</p>
+<div class="callout analogy"><span class="callout-title">Analogy</span><p>Think of the warp as piano keys and each pick as one moment in time. The weave is the tune: which keys are pressed at each moment. Plain weave is the simplest tune possible — alternate, alternate, alternate.</p></div>
+
+<h2>5.2 How to read a weave draft</h2>
+<p>A <span class="t" data-t="weave-draft">weave draft</span> is a grid drawing with four parts. Once you can read it, you can read any weave in any book. Here is plain weave, labelled:</p>
+
+<div class="fig">
+  <div id="draft-explainer"></div>
+  <div class="fig-cap"><b>The rule to fill any drawdown square:</b> find the warp end's shaft (in the threading), find the pick's treadle (in the treadling), and check the tie-up: <i>does that treadle lift that shaft?</i> Yes → filled (warp up, on top). No → empty (weft on top). The gold-outlined square is worked out in the box.</div>
+</div>
+
+<div class="tcards">
+  <div class="tcard"><div class="tcard-head"><h4>Threading</h4><div class="aka">top grid · drawing-in plan</div></div><dl>
+    <dt class="k-what">What</dt><dd>One column per warp end; a mark shows which <span class="t" data-t="shaft">shaft</span> that end goes through. Shaft 1 is the bottom row.</dd>
+    <dt class="k-does">Does</dt><dd>Groups the ends — all ends on a shaft always move together.</dd>
+    <dt class="k-affects">Affects</dt><dd>Changing just the threading can turn straight twill into chevrons (try "Chevron" below).</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Tie-up</h4><div class="aka">top-right small grid</div></div><dl>
+    <dt class="k-what">What</dt><dd>One column per treadle, one row per shaft. A mark = that treadle lifts that shaft.</dd>
+    <dt class="k-does">Does</dt><dd>Connects feet to shafts.</dd>
+    <dt class="k-affects">Affects</dt><dd>Flip every mark and you weave the cloth's back side on top.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Treadling</h4><div class="aka">right grid · read top → down</div></div><dl>
+    <dt class="k-what">What</dt><dd>One row per pick; a mark shows which treadle is pressed for that pick.</dd>
+    <dt class="k-does">Does</dt><dd>Is the weave's timeline.</dd>
+    <dt class="k-affects">Affects</dt><dd>Changing the order (e.g., forward-then-back) creates diamonds.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Drawdown</h4><div class="aka">big grid · the cloth</div></div><dl>
+    <dt class="k-what">What</dt><dd>The resulting cloth: filled square = <b class="c-warp">warp on top</b>; empty = <b class="c-weft">weft on top</b>.</dd>
+    <dt class="k-does">Does</dt><dd>Lets you see the weave before weaving.</dd>
+    <dt class="k-affects">Affects</dt><dd>Read runs of filled squares down a column = warp <span class="t" data-t="float">floats</span>; empty runs along a row = weft floats.</dd></dl></div>
+</div>
+
+<h2>5.3 Weave draft simulator</h2>
+<div class="widget wide">
+  <div class="widget-head"><h4>Weave draft → woven cloth</h4><span class="widget-tag">Interactive</span></div>
+  <div class="widget-body">
+    <div class="widget-how"><b>1.</b> Click the preset buttons one by one and compare the cloth. <b>2.</b> Hover over the big drawdown grid — the box below explains WHY each square is up or down. <b>3.</b> Click the threading, tie-up or treadling squares to change the weave and watch the cloth update. <b>4.</b> Switch "Zoomed out" to see the overall texture (diagonals, diamonds, smoothness).</div>
+    <div class="weave-widget" data-mode="basic" data-presets="plain,warprib,weftrib,basket,twill21,twill12,twill22,twill31,chevron,diamond,satin5,sateen5,satin8,random" data-start="plain"></div>
+  </div>
+</div>
+
+<h2>5.4 The plain-weave family</h2>
+<div class="tcards">
+  <div class="tcard"><div class="tcard-head"><h4>Plain weave</h4><div class="aka">Tabby · taffeta weave · 1/1 · needs 2 shafts</div></div><dl>
+    <dt class="k-what">What</dt><dd>Over 1, under 1; next pick the opposite.</dd>
+    <dt class="k-does">Does</dt><dd>Makes the maximum number of crossings (<span class="t" data-t="interlacement">interlacements</span>).</dd>
+    <dt class="k-affects">Affects</dt><dd>Strongest, firmest, flattest, crisp; same both sides; least shine. Shows shot colour clearly.</dd>
+    <dt class="k-look">Look for</dt><dd>Tiny even checkerboard under a magnifier. Body of most silk sarees.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Rib weave</h4><div class="aka">Warp rib · weft rib</div></div><dl>
+    <dt class="k-what">What</dt><dd>Plain weave with threads working in pairs (or groups) in one direction only.</dd>
+    <dt class="k-does">Does</dt><dd>Creates fine ridges.</dd>
+    <dt class="k-affects">Affects</dt><dd>Adds texture lines; slightly more body. Common in borders and as texture stripes.</dd>
+    <dt class="k-look">Look for</dt><dd>Parallel ridges you can feel with a fingernail.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Basket (matt) weave</h4><div class="aka">2/2 hopsack</div></div><dl>
+    <dt class="k-what">What</dt><dd>Pairs in both directions — 2 over, 2 under.</dd>
+    <dt class="k-does">Does</dt><dd>Halves the crossings vs plain weave.</dd>
+    <dt class="k-affects">Affects</dt><dd>Softer, more open, a little less stable; visible tiny chequers.</dd>
+    <dt class="k-look">Look for</dt><dd>Small square "basket" texture.</dd></dl></div>
+</div>
+
+<h2>5.5 Twill — the diagonal</h2>
+<div class="tcards">
+  <div class="tcard wide-card"><div class="tcard-head"><h4>Twill</h4><div class="aka">Diagonal weave · written as over/under, e.g. 2/1, 2/2, 3/1 · needs 3+ shafts</div></div><dl>
+    <dt class="k-what">What</dt><dd>Each pick, the over-under pattern shifts by one end, so floats line up into <b>diagonal lines</b>. "2/1" = each warp goes over 2 picks, under 1.</dd>
+    <dt class="k-does">Does</dt><dd>Fewer crossings than plain weave, so threads pack closer.</dd>
+    <dt class="k-affects">Affects</dt><dd>Softer, more fluid drape; denser and heavier; wrinkles less; hides marks. Warp-faced twills (2/1, 3/1) show warp colour; weft-faced (1/2, 1/3) show weft.</dd>
+    <dt class="k-look">Look for</dt><dd>Fine diagonal lines (like denim, or silk tie fabric). The diagonal can go right (Z-twill) or left (S-twill). Twill silk is used for scarves; twill textures appear in borders and dobby bodies.</dd></dl></div>
+</div>
+
+<h2>5.6 Satin &amp; sateen — maximum shine</h2>
+<div class="tcards">
+  <div class="tcard"><div class="tcard-head"><h4>Satin</h4><div class="aka">Warp satin · charmeuse/duchess (fabric names) · 5+ shafts</div></div><dl>
+    <dt class="k-what">What</dt><dd>Each warp floats over 4+ picks and is tied down by just one; the tie-down points are <b>scattered</b> (not in a line), so no diagonal shows.</dd>
+    <dt class="k-does">Does</dt><dd>Covers the face almost entirely with long, parallel, smooth warp floats.</dd>
+    <dt class="k-affects">Affects</dt><dd><b>Highest luster</b>, slippery, liquid drape, rich colour. But floats <b>snag</b>, and the cloth is less strong. Back side is dull.</dd>
+    <dt class="k-look">Look for</dt><dd>Mirror-smooth front, matte back. Satin grounds in Banarasi (e.g., Tanchoi) make colours glow.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Sateen</h4><div class="aka">Weft satin</div></div><dl>
+    <dt class="k-what">What</dt><dd>Satin "upside down": long <b>weft</b> floats on the face.</dd>
+    <dt class="k-does">Does</dt><dd>Makes the weft colour dominate with a satin glow.</dd>
+    <dt class="k-affects">Affects</dt><dd>Useful when the pattern colour is in the weft. Many figured silks have weft-faced areas.</dd>
+    <dt class="k-look">Look for</dt><dd>Smooth crosswise sheen.</dd></dl></div>
+</div>
+
+<div class="callout why"><span class="callout-title">Why longer floats = more shine (and more snags)</span><p>A float is a straight, flat stretch of thread with nothing crossing it. Long flat stretches of silk act like long smooth mirrors → shine. But nothing holds them down, so a ring or a nail can hook them, and they can shift. Every weave is a trade-off between <b>shine</b> (long floats) and <b>strength/stability</b> (many crossings).</p></div>
+
+<h2>5.7 The trade-off table</h2>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th></th><th>Plain</th><th>Basket</th><th>Twill</th><th>Satin</th></tr></thead>
+<tbody>
+<tr><td>Longest float</td><td>1</td><td>2</td><td>2–3</td><td>4–7+</td></tr>
+<tr><td>Crossings</td><td>Most</td><td>Half</td><td>Fewer</td><td>Fewest</td></tr>
+<tr><td>Strength / stability</td><td class="yes">Highest</td><td>Medium</td><td>High</td><td class="no">Lowest</td></tr>
+<tr><td>Shine</td><td class="no">Lowest</td><td>Low</td><td>Medium</td><td class="yes">Highest</td></tr>
+<tr><td>Drape</td><td>Crisp</td><td>Soft</td><td>Fluid</td><td>Liquid</td></tr>
+<tr><td>Snagging</td><td class="yes">Rare</td><td>Some</td><td>Some</td><td class="no">Easy</td></tr>
+<tr><td>Both sides same?</td><td>Yes</td><td>Yes</td><td>Balanced twill: yes; others no</td><td>No</td></tr>
+<tr><td>Minimum shafts</td><td>2</td><td>2</td><td>3</td><td>5</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>5.8 Silk fabric names, decoded</h2>
+<p>Most fabric names are a <b>combination</b> of yarn type (Ch 2), gum (Ch 3), density (Ch 4) and weave (this chapter). Here's what each one really is:</p>
+
+<div class="fabric-cards">
+  <div class="fabric-card"><div class="swatch-box" style="background:linear-gradient(135deg,#7b1e45,#3b1d5a 55%,#7b1e45)"></div><h4>Taffeta</h4><p class="small">Plain weave, tightly packed, smooth yarns. Crisp, rustles, often shot-coloured. Structured looks.</p>
+    <div class="mini-bars"><div class="mini-bar">Sheer<div class="bar-track"><div class="bar-fill" style="width:10%"></div></div></div><div class="mini-bar">Shine<div class="bar-track"><div class="bar-fill" style="width:60%;background:var(--gold)"></div></div></div><div class="mini-bar">Crisp<div class="bar-track"><div class="bar-fill" style="width:85%;background:var(--warp)"></div></div></div><div class="mini-bar">Drape<div class="bar-track"><div class="bar-fill" style="width:30%;background:var(--weft)"></div></div></div></div></div>
+  <div class="fabric-card"><div class="swatch-box" style="background:repeating-linear-gradient(0deg,rgba(255,255,255,.0) 0 3px,rgba(200,170,120,.35) 3px 4px),repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 3px,rgba(200,170,120,.35) 3px 4px),#fbf3e6"></div><h4><span class="t" data-t="organza">Organza</span> (Kora)</h4><p class="small">Plain weave, fine hard-twisted yarn, often un-degummed, low density. Sheer, stiff, airy; holds volume.</p>
+    <div class="mini-bars"><div class="mini-bar">Sheer<div class="bar-track"><div class="bar-fill" style="width:85%"></div></div></div><div class="mini-bar">Shine<div class="bar-track"><div class="bar-fill" style="width:50%;background:var(--gold)"></div></div></div><div class="mini-bar">Crisp<div class="bar-track"><div class="bar-fill" style="width:95%;background:var(--warp)"></div></div></div><div class="mini-bar">Drape<div class="bar-track"><div class="bar-fill" style="width:15%;background:var(--weft)"></div></div></div></div></div>
+  <div class="fabric-card"><div class="swatch-box" style="background:linear-gradient(160deg,rgba(233,180,200,.55),rgba(250,230,238,.8) 50%,rgba(233,180,200,.5)),#fff"></div><h4><span class="t" data-t="chiffon">Chiffon</span></h4><p class="small">Plain weave, very fine crepe (high-twist) yarns, low density. Lightest, most transparent, floaty.</p>
+    <div class="mini-bars"><div class="mini-bar">Sheer<div class="bar-track"><div class="bar-fill" style="width:95%"></div></div></div><div class="mini-bar">Shine<div class="bar-track"><div class="bar-fill" style="width:20%;background:var(--gold)"></div></div></div><div class="mini-bar">Crisp<div class="bar-track"><div class="bar-fill" style="width:10%;background:var(--warp)"></div></div></div><div class="mini-bar">Drape<div class="bar-track"><div class="bar-fill" style="width:95%;background:var(--weft)"></div></div></div></div></div>
+  <div class="fabric-card"><div class="swatch-box" style="background:radial-gradient(circle at 30% 30%,rgba(0,0,0,.12) 0 1px,transparent 1.5px),radial-gradient(circle at 70% 60%,rgba(255,255,255,.25) 0 1px,transparent 1.5px),#3d6b8f;background-size:5px 5px,6px 6px"></div><h4><span class="t" data-t="georgette">Georgette</span></h4><p class="small">Plain weave, crepe yarns alternating S and Z in warp and weft. Grainy, springy, semi-sheer, heavier than chiffon. Banarasi georgette.</p>
+    <div class="mini-bars"><div class="mini-bar">Sheer<div class="bar-track"><div class="bar-fill" style="width:60%"></div></div></div><div class="mini-bar">Shine<div class="bar-track"><div class="bar-fill" style="width:15%;background:var(--gold)"></div></div></div><div class="mini-bar">Crisp<div class="bar-track"><div class="bar-fill" style="width:25%;background:var(--warp)"></div></div></div><div class="mini-bar">Drape<div class="bar-track"><div class="bar-fill" style="width:90%;background:var(--weft)"></div></div></div></div></div>
+  <div class="fabric-card"><div class="swatch-box" style="background:radial-gradient(circle at 50% 50%,rgba(0,0,0,.15) 0 1.5px,transparent 2px),#9c2b4a;background-size:4px 4px"></div><h4><span class="t" data-t="crepe">Crepe</span> (e.g., Mysore crepe)</h4><p class="small">Crepe yarns, woven then degummed so they crinkle. Pebbly, matte, soft, drapes close, resists creases.</p>
+    <div class="mini-bars"><div class="mini-bar">Sheer<div class="bar-track"><div class="bar-fill" style="width:15%"></div></div></div><div class="mini-bar">Shine<div class="bar-track"><div class="bar-fill" style="width:30%;background:var(--gold)"></div></div></div><div class="mini-bar">Crisp<div class="bar-track"><div class="bar-fill" style="width:15%;background:var(--warp)"></div></div></div><div class="mini-bar">Drape<div class="bar-track"><div class="bar-fill" style="width:90%;background:var(--weft)"></div></div></div></div></div>
+  <div class="fabric-card"><div class="swatch-box" style="background:linear-gradient(115deg,#2d0f4e 0%,#6a2a9a 35%,#d7b8f0 48%,#6a2a9a 60%,#2d0f4e 100%)"></div><h4><span class="t" data-t="satin">Satin</span> / charmeuse</h4><p class="small">Satin weave with fine silk. Mirror-glossy front, matte back, liquid drape. Snags.</p>
+    <div class="mini-bars"><div class="mini-bar">Sheer<div class="bar-track"><div class="bar-fill" style="width:5%"></div></div></div><div class="mini-bar">Shine<div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--gold)"></div></div></div><div class="mini-bar">Crisp<div class="bar-track"><div class="bar-fill" style="width:20%;background:var(--warp)"></div></div></div><div class="mini-bar">Drape<div class="bar-track"><div class="bar-fill" style="width:95%;background:var(--weft)"></div></div></div></div></div>
+  <div class="fabric-card"><div class="swatch-box" style="background:repeating-linear-gradient(0deg,#c46a2a 0 3px,#d98a45 3px 4px,#b85f22 4px 6px,#e09a55 6px 7px)"></div><h4><span class="t" data-t="dupion">Dupion</span></h4><p class="small">Plain weave with slubby dupion weft. Crisp, textured, with sheen. Structured garments.</p>
+    <div class="mini-bars"><div class="mini-bar">Sheer<div class="bar-track"><div class="bar-fill" style="width:5%"></div></div></div><div class="mini-bar">Shine<div class="bar-track"><div class="bar-fill" style="width:55%;background:var(--gold)"></div></div></div><div class="mini-bar">Crisp<div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--warp)"></div></div></div><div class="mini-bar">Drape<div class="bar-track"><div class="bar-fill" style="width:25%;background:var(--weft)"></div></div></div></div></div>
+  <div class="fabric-card"><div class="swatch-box" style="background:linear-gradient(135deg,#f6efe4,#fffaf2 50%,#efe5d4)"></div><h4><span class="t" data-t="habotai">Habotai</span> / pongee</h4><p class="small">Light, smooth, soft plain weave. Linings, scarves, printing base.</p>
+    <div class="mini-bars"><div class="mini-bar">Sheer<div class="bar-track"><div class="bar-fill" style="width:40%"></div></div></div><div class="mini-bar">Shine<div class="bar-track"><div class="bar-fill" style="width:55%;background:var(--gold)"></div></div></div><div class="mini-bar">Crisp<div class="bar-track"><div class="bar-fill" style="width:20%;background:var(--warp)"></div></div></div><div class="mini-bar">Drape<div class="bar-track"><div class="bar-fill" style="width:75%;background:var(--weft)"></div></div></div></div></div>
+  <div class="fabric-card"><div class="swatch-box" style="background:linear-gradient(135deg,#6e0f2a,#a3224b 50%,#6e0f2a)"></div><h4><span class="t" data-t="katan">Katan</span> silk</h4><p class="small">Plain-weave pure silk with twisted mulberry yarn both ways. Smooth, substantial, lustrous; the Banarasi base cloth.</p>
+    <div class="mini-bars"><div class="mini-bar">Sheer<div class="bar-track"><div class="bar-fill" style="width:5%"></div></div></div><div class="mini-bar">Shine<div class="bar-track"><div class="bar-fill" style="width:70%;background:var(--gold)"></div></div></div><div class="mini-bar">Crisp<div class="bar-track"><div class="bar-fill" style="width:45%;background:var(--warp)"></div></div></div><div class="mini-bar">Drape<div class="bar-track"><div class="bar-fill" style="width:65%;background:var(--weft)"></div></div></div></div></div>
+  <div class="fabric-card"><div class="swatch-box" style="background:linear-gradient(120deg,#8a6414,#ffe08a 30%,#c9971c 50%,#fff2b8 65%,#8a6414)"></div><h4><span class="t" data-t="tissue">Tissue</span></h4><p class="small">Zari as weft with silk warp. Whole cloth glows metallic. Festive pallus and sarees.</p>
+    <div class="mini-bars"><div class="mini-bar">Sheer<div class="bar-track"><div class="bar-fill" style="width:25%"></div></div></div><div class="mini-bar">Shine<div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--gold)"></div></div></div><div class="mini-bar">Crisp<div class="bar-track"><div class="bar-fill" style="width:70%;background:var(--warp)"></div></div></div><div class="mini-bar">Drape<div class="bar-track"><div class="bar-fill" style="width:35%;background:var(--weft)"></div></div></div></div></div>
+</div>
+
+<div class="callout tip"><span class="callout-title">How to decode any new fabric name</span><p>Ask four questions: <b>1.</b> What yarn (twist: crepe or normal? fibre?) <b>2.</b> Gum on or off? <b>3.</b> How dense? <b>4.</b> What weave? Every fabric name is just a remembered answer to those four.</p></div>
+
+<div class="kpoints">
+  <h3>Remember these</h3>
+  <ul>
+    <li>A weave = the rule of which ends lift on each pick. It repeats.</li>
+    <li>Draft = <b>threading</b> (end → shaft) + <b>tie-up</b> (treadle → shafts) + <b>treadling</b> (pick → treadle) → <b>drawdown</b> (filled = warp up).</li>
+    <li><b>Plain</b>: strongest, crisp, least shine. <b>Twill</b>: diagonal, soft, dense. <b>Satin</b>: long floats, shiniest, snags.</li>
+    <li>Longer <b>floats</b> = more shine and softness, less strength and more snagging.</li>
+    <li>Organza = sheer + crisp (kora). Chiffon/georgette/crepe = crepe yarns. Satin = weave. Tissue = zari weft.</li>
+  </ul>
+</div>
+
+<h3>Check yourself</h3>
+<details class="quiz"><summary>In a draft, end 5 is on shaft 3. Pick 4 uses treadle 2, which lifts shafts 2 and 3. Is square (end 5, pick 4) filled?</summary><div class="ans">Yes — treadle 2 lifts shaft 3, so end 5 is up and the warp shows on top (filled).</div></details>
+<details class="quiz"><summary>Why can't plain weave be made shinier simply by adding more shafts?</summary><div class="ans">Shine comes from float length. Plain weave by definition has floats of 1. More shafts only help if you use them to make longer floats (twill, satin).</div></details>
+<details class="quiz"><summary>A fabric is glossy on one side and dull on the other. Which weave family is likely?</summary><div class="ans">Satin (or sateen) — the long floats are all on one face; the back shows only the short tie-down sides.</div></details>
+<details class="quiz"><summary>Georgette and chiffon both use crepe yarn. Why does georgette feel grainier?</summary><div class="ans">Georgette uses alternating S and Z crepe yarns in both warp and weft at a slightly heavier density, so the opposing twists crinkle against each other into a grainy, pebbly surface. Chiffon uses finer yarns at lower density.</div></details>
+
+<div id="page-end"></div>
+</main>
+</div>
+</div>
+<script src="js/chapters.js"></script>
+<script src="js/glossary-data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/weave.js"></script>
+<script>
+// Annotated plain-weave draft (static explainer)
+(function () {
+  var c = 26, W = 8, P = 8, S = 2, T = 2;
+  var x0 = 30, threadY = 60, gap = 16, tieX = x0 + W * c + gap, ddY = threadY + S * c + gap;
+  var w = tieX + T * c + 330, h = ddY + P * c + 40;
+  var hi = { i: 2, j: 1 };
+  var s = '<svg viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="Annotated plain weave draft" style="color:var(--ink)">';
+  s += '<rect width="' + w + '" height="' + h + '" class="svg-surface"/>';
+  function cell(x, y, fill, extra) { return '<rect x="' + (x + 2) + '" y="' + (y + 2) + '" width="' + (c - 3) + '" height="' + (c - 3) + '" fill="' + fill + '"' + (extra || "") + "/>"; }
+  function grid(x, y, cols, rows) {
+    var g = "";
+    for (var a = 0; a <= cols; a++) g += '<line x1="' + (x + a * c) + '" y1="' + y + '" x2="' + (x + a * c) + '" y2="' + (y + rows * c) + '" class="stroke-muted" stroke-width=".7" opacity=".7"/>';
+    for (var b = 0; b <= rows; b++) g += '<line x1="' + x + '" y1="' + (y + b * c) + '" x2="' + (x + cols * c) + '" y2="' + (y + b * c) + '" class="stroke-muted" stroke-width=".7" opacity=".7"/>';
+    return g;
+  }
+  // highlight bands
+  s += '<rect x="' + (x0 + hi.i * c) + '" y="' + threadY + '" width="' + c + '" height="' + (S * c) + '" fill="#d6a531" opacity=".25"/>';
+  s += '<rect x="' + tieX + '" y="' + (ddY + hi.j * c) + '" width="' + (T * c) + '" height="' + c + '" fill="#d6a531" opacity=".25"/>';
+  s += '<rect x="' + (tieX + 1 * c) + '" y="' + threadY + '" width="' + c + '" height="' + (S * c) + '" fill="#d6a531" opacity=".25"/>';
+  // threading
+  s += grid(x0, threadY, W, S);
+  for (var i = 0; i < W; i++) { var sh = i % 2; s += cell(x0 + i * c, threadY + (S - 1 - sh) * c, "currentColor"); }
+  // tie-up
+  s += grid(tieX, threadY, T, S);
+  s += cell(tieX + 0 * c, threadY + (S - 1 - 0) * c, "#8e1b3e");
+  s += cell(tieX + 1 * c, threadY + (S - 1 - 1) * c, "#8e1b3e");
+  // treadling
+  s += grid(tieX, ddY, T, P);
+  for (var j = 0; j < P; j++) s += cell(tieX + (j % 2) * c, ddY + j * c, "currentColor");
+  // drawdown
+  s += grid(x0, ddY, W, P);
+  for (j = 0; j < P; j++) for (i = 0; i < W; i++) if (i % 2 === j % 2) s += cell(x0 + i * c, ddY + j * c, "currentColor");
+  s += '<rect x="' + (x0 + hi.i * c + 1) + '" y="' + (ddY + hi.j * c + 1) + '" width="' + (c - 1) + '" height="' + (c - 1) + '" fill="none" stroke="#d6a531" stroke-width="3.5"/>';
+  // numbers
+  for (i = 0; i < W; i++) s += '<text x="' + (x0 + i * c + c / 2) + '" y="' + (threadY - 6) + '" text-anchor="middle" font-size="10" class="svg-muted">' + (i + 1) + "</text>";
+  for (j = 0; j < P; j++) s += '<text x="' + (x0 - 8) + '" y="' + (ddY + j * c + c * 0.68) + '" text-anchor="end" font-size="10" class="svg-muted">' + (j + 1) + "</text>";
+  s += '<text x="' + (x0 - 8) + '" y="' + (threadY + c * 0.68) + '" text-anchor="end" font-size="10" class="svg-muted">2</text><text x="' + (x0 - 8) + '" y="' + (threadY + c * 1.68) + '" text-anchor="end" font-size="10" class="svg-muted">1</text>';
+  s += '<text x="' + (tieX + c / 2) + '" y="' + (threadY - 6) + '" text-anchor="middle" font-size="10" class="svg-muted">T1</text><text x="' + (tieX + c * 1.5) + '" y="' + (threadY - 6) + '" text-anchor="middle" font-size="10" class="svg-muted">T2</text>';
+  // labels
+  var lx = tieX + T * c + 26;
+  function label(y, title, line1, line2, color) {
+    return '<text x="' + lx + '" y="' + y + '" font-size="13" font-weight="800" fill="' + color + '">' + title + '</text><text x="' + lx + '" y="' + (y + 16) + '" font-size="11.5" class="svg-ink2">' + line1 + '</text><text x="' + lx + '" y="' + (y + 31) + '" font-size="11.5" class="svg-ink2">' + line2 + "</text>";
+  }
+  s += '<text x="' + (x0 + W * c / 2) + '" y="' + (threadY - 24) + '" text-anchor="middle" font-size="12" font-weight="800" class="svg-ink">THREADING (warp ends 1–8 → shafts 1–2)</text>';
+  s += label(threadY + 10, "TIE-UP", "T1 lifts shaft 1, T2 lifts shaft 2", "(the red squares)", "#8e1b3e");
+  s += label(ddY + 12, "TREADLING (right of drawdown)", "pick 1 → T1, pick 2 → T2, pick 3 → T1…", "read from top to bottom", "#2b6cb0");
+  s += label(ddY + 70, "DRAWDOWN (big grid) = THE CLOTH", "■ filled = warp end lifted = warp on top", "□ empty = weft on top", "#0f6e6e");
+  s += '<rect x="' + (lx - 6) + '" y="' + (ddY + 120) + '" width="300" height="86" rx="8" fill="#fbf1dc" stroke="#c9971c"/>';
+  s += '<text x="' + lx + '" y="' + (ddY + 140) + '" font-size="12" font-weight="800" fill="#8a6414">Worked example (gold square): end 3, pick 2</text>';
+  s += '<text x="' + lx + '" y="' + (ddY + 158) + '" font-size="11.5" fill="#5a4320">End 3 is on shaft 1 (threading).</text>';
+  s += '<text x="' + lx + '" y="' + (ddY + 174) + '" font-size="11.5" fill="#5a4320">Pick 2 uses treadle T2 → lifts shaft 2 only.</text>';
+  s += '<text x="' + lx + '" y="' + (ddY + 190) + '" font-size="11.5" fill="#5a4320">Shaft 1 not lifted → EMPTY (weft on top).</text>';
+  s += "</svg>";
+  document.getElementById("draft-explainer").innerHTML = s;
+})();
+</script>
+</body>
+</html>

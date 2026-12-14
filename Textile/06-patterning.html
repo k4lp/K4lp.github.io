@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6 · Making Patterns: Extra Weft, Dobby, Jacquard — Silk Textile Design from Zero</title>
+<link rel="stylesheet" href="css/silk.css">
+<script>try{if(localStorage.getItem("silk-theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
+</head>
+<body data-page="06-patterning.html">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="shell">
+<aside id="sidebar" aria-label="Chapters"></aside>
+<div class="main-col">
+<header class="topbar" id="topbar"></header>
+<main class="content" id="main">
+
+<section class="chapter-hero">
+  <div class="eyebrow">Chapter 6 · Weaving</div>
+  <h1>Making Patterns: Extra Weft, Dobby &amp; Jacquard</h1>
+  <p class="lead">Plain, twill and satin make texture. But how does a <b>gold peacock</b> get into a silk pallu? This chapter answers that: extra threads that appear only where the motif is, machines that can lift any thread you want, and clever ways to join colours. It also explains kadhua, fekuwa, cutwork, korvai, tanchoi and the other words you've heard.</p>
+  <div class="hero-meta"><span class="chip">⏱ ~45 min</span><span class="chip">Needs: Chapters 4–5</span><span class="chip">Jacquard simulator</span></div>
+</section>
+
+<nav class="toc" data-auto></nav>
+
+<h2>6.1 The problem: shafts can't draw a peacock</h2>
+<p>With 4 shafts, all ends are split into just 4 groups, and every end in a group moves together. That's enough for twill, never for a peacock. To weave pictures, weavers have three kinds of tools:</p>
+<div class="grid-3">
+  <div class="card"><h4 style="color:var(--gold)">① Extra threads</h4><p>Add an <b>extra</b> weft (or warp) — often zari — that shows only where the motif is. The base cloth is woven normally underneath. (<span class="t" data-t="extra-weft">extra weft</span>, <span class="t" data-t="extra-warp">extra warp</span>)</p></div>
+  <div class="card"><h4 style="color:var(--warp)">② Smarter lifting</h4><p>Machines that lift many small groups — or <b>every end individually</b>: <span class="t" data-t="dobby">dobby</span> (up to ~24–32 shafts) and <span class="t" data-t="jacquard">jacquard</span> (thousands of hooks).</p></div>
+  <div class="card"><h4 style="color:var(--weft)">③ Colour joining</h4><p>Different weft colours in different zones, linked at the boundary: <span class="t" data-t="korvai">korvai</span>, <span class="t" data-t="kadiyal">kadiyal</span>, <span class="t" data-t="tapestry-weave">tapestry</span>, <span class="t" data-t="jamdani">inlay (jamdani)</span>.</p></div>
+</div>
+<p>Most rich silk sarees combine all three: jacquard lifting + zari extra weft + sometimes korvai borders.</p>
+
+<h2>6.2 Extra weft — the motif thread</h2>
+<div class="tcards">
+  <div class="tcard wide-card"><div class="tcard-head"><h4><span class="tcard-dot" style="background:var(--gold)"></span>Extra weft</h4><div class="aka">Supplementary weft · brocading weft · figure weft</div></div><dl>
+    <dt class="k-what">What</dt><dd>An <b>additional</b> weft thread (zari or coloured silk) woven in alongside the normal ground picks, used only to make motifs.</dd>
+    <dt class="k-does">Does</dt><dd>Where the motif is, it floats on the <b>front</b> (warp ends stay down so it passes over them). Elsewhere it hides on the <b>back</b> or isn't there at all.</dd>
+    <dt class="k-affects">Affects</dt><dd>Adds raised, glittering or colourful motifs without changing the ground cloth. Adds weight and cost. The ground would still be complete cloth if you pulled the extra weft out.</dd>
+    <dt class="k-look">Look for</dt><dd>Motifs that look slightly raised; on the back you see floats, cut ends, or a clean reverse — that tells you <i>how</i> the extra weft was carried (next section).</dd></dl></div>
+</div>
+
+<div class="fig">
+  <svg viewBox="0 0 860 250" role="img" aria-label="Cross-section: extra weft floats on the front in the motif and on the back elsewhere">
+    <rect width="860" height="250" class="svg-surface"/>
+    <text x="230" y="26" text-anchor="middle" font-size="13" font-weight="800" class="svg-ink">MOTIF AREA</text>
+    <text x="640" y="26" text-anchor="middle" font-size="13" font-weight="800" class="svg-ink">GROUND AREA</text>
+    <line x1="440" y1="36" x2="440" y2="200" class="stroke-muted" stroke-dasharray="4 4"/>
+    <text x="20" y="60" font-size="11" font-weight="700" class="svg-muted">FRONT ↑</text>
+    <text x="20" y="196" font-size="11" font-weight="700" class="svg-muted">BACK ↓</text>
+    <!-- extra weft (zari) -->
+    <path d="M40 72 L300 72 C330 72 330 72 345 118 L360 166 L420 166 C430 166 432 120 440 118 C448 116 450 166 460 166 L820 166" fill="none" stroke="#d6a531" stroke-width="9" stroke-linecap="round"/>
+    <!-- binding point in motif -->
+    <path d="M150 72 C160 72 162 98 175 98 C188 98 190 72 200 72" fill="none" stroke="#d6a531" stroke-width="9"/>
+    <circle cx="175" cy="82" r="13" fill="#17a2a2" stroke="#0d5f5f"/>
+    <text x="175" y="52" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f6e6e">binding point</text>
+    <text x="175" y="40" text-anchor="middle" font-size="10.5" class="svg-muted">(1 end lifted to tie zari down)</text>
+    <!-- ground weave: warp circles and weft wave -->
+    <g>
+      <path d="M40 112 C55 112 55 96 70 96 C85 96 85 128 100 128 C115 128 115 96 130 96 C145 96 145 128 160 128 C175 128 175 96 190 96 C205 96 205 128 220 128 C235 128 235 96 250 96 C265 96 265 128 280 128 C295 128 295 96 310 96 C325 96 325 128 340 128 C355 128 355 96 370 96 C385 96 385 128 400 128 C415 128 415 96 430 96 C445 96 445 128 460 128 C475 128 475 96 490 96 C505 96 505 128 520 128 C535 128 535 96 550 96 C565 96 565 128 580 128 C595 128 595 96 610 96 C625 96 625 128 640 128 C655 128 655 96 670 96 C685 96 685 128 700 128 C715 128 715 96 730 96 C745 96 745 128 760 128 C775 128 775 96 790 96 C805 96 805 112 820 112" fill="none" stroke="#e0457c" stroke-width="7"/>
+      <g fill="#17a2a2" stroke="#0d5f5f">
+        <circle cx="70" cy="112" r="11"/><circle cx="100" cy="112" r="11"/><circle cx="130" cy="112" r="11"/><circle cx="160" cy="112" r="11"/><circle cx="190" cy="112" r="11"/><circle cx="220" cy="112" r="11"/><circle cx="250" cy="112" r="11"/><circle cx="280" cy="112" r="11"/><circle cx="310" cy="112" r="11"/><circle cx="340" cy="112" r="11"/><circle cx="370" cy="112" r="11"/><circle cx="400" cy="112" r="11"/><circle cx="430" cy="112" r="11"/>
+        <circle cx="460" cy="112" r="11"/><circle cx="490" cy="112" r="11"/><circle cx="520" cy="112" r="11"/><circle cx="550" cy="112" r="11"/><circle cx="580" cy="112" r="11"/><circle cx="610" cy="112" r="11"/><circle cx="640" cy="112" r="11"/><circle cx="670" cy="112" r="11"/><circle cx="700" cy="112" r="11"/><circle cx="730" cy="112" r="11"/><circle cx="760" cy="112" r="11"/><circle cx="790" cy="112" r="11"/>
+      </g>
+    </g>
+    <text x="230" y="225" text-anchor="middle" font-size="12" class="svg-ink2"><tspan fill="#a87412" font-weight="800">zari</tspan> floats OVER the ground → shows on front</text>
+    <text x="640" y="225" text-anchor="middle" font-size="12" class="svg-ink2"><tspan fill="#a87412" font-weight="800">zari</tspan> passes UNDER → hidden on back (a "float")</text>
+    <text x="640" y="242" text-anchor="middle" font-size="11" class="svg-muted">ground = <tspan fill="#0f6e6e" font-weight="700">warp</tspan> (circles, cut ends) + <tspan fill="#c0275d" font-weight="700">ground weft</tspan> (wave)</text>
+  </svg>
+  <div class="fig-cap">A cut through one zari pick, magnified. The ground cloth (teal warp + pink weft) is complete everywhere. The zari only comes to the front where the motif is.</div>
+</div>
+
+<h2>6.3 Fekuwa, cutwork and kadhua — the three ways</h2>
+<p>These three words describe <b>how the extra weft travels</b>. They make a big difference in look, weight, durability and price — and you can tell them apart by turning the saree over.</p>
+
+<div class="tcards">
+  <div class="tcard"><div class="tcard-head"><h4>Fekuwa</h4><div class="aka">Phekuwa · continuous extra weft · "thrown"</div></div><dl>
+    <dt class="k-what">What</dt><dd>The extra weft is thrown with a shuttle <b>from selvedge to selvedge</b> on every motif row.</dd>
+    <dt class="k-does">Does</dt><dd>Shows on the front in the motif; floats loose on the back between motifs.</dd>
+    <dt class="k-affects">Affects</dt><dd>Faster to weave. Heavier (lots of hidden zari). Back floats can catch on jewellery.</dd>
+    <dt class="k-look">Look for</dt><dd>Back: long horizontal zari/silk floats running between motifs.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Cutwork</h4><div class="aka">Katwork · cut-dhaga · "cutwork Banarasi"</div></div><dl>
+    <dt class="k-what">What</dt><dd>Woven like fekuwa, then the back floats are <b>cut off</b> by hand or machine.</dd>
+    <dt class="k-does">Does</dt><dd>Removes the loose floats and their weight.</dd>
+    <dt class="k-affects">Affects</dt><dd>Lighter, cheaper, softer drape. Cut zari is wasted. Motif edges can loosen over time.</dd>
+    <dt class="k-look">Look for</dt><dd>Back: short cut tufts around each motif.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Kadhua</h4><div class="aka">Kadwa · discontinuous extra weft · "embroidery-like"</div></div><dl>
+    <dt class="k-what">What</dt><dd>Each motif is woven <b>separately</b> with its own small spool, going back and forth only within that motif.</dd>
+    <dt class="k-does">Does</dt><dd>Locks each motif into the ground with no floats outside it.</dd>
+    <dt class="k-affects">Affects</dt><dd>Very slow (the weaver hand-works every motif, every row), so expensive. Durable, clean, prestigious.</dd>
+    <dt class="k-look">Look for</dt><dd>Back: neat reverse of each motif, no floats, no cut ends.</dd></dl></div>
+</div>
+
+<h2>6.4 Jacquard + extra weft simulator</h2>
+<div class="widget wide">
+  <div class="widget-head"><h4>Paint a motif → punch the card → weave it (front &amp; back)</h4><span class="widget-tag">Interactive</span></div>
+  <div class="widget-body">
+    <div class="widget-how"><b>1.</b> Pick a starting motif or paint your own on the point paper (click and drag). <b>2.</b> Move the row slider to see the punched card the jacquard needs for that row's zari pick. <b>3.</b> Switch Fekuwa / Cutwork / Kadhua and compare the <b>back</b> of the cloth. <b>4.</b> Toggle binding points and notice the small teal ties inside the gold. The numbers show how much zari each technique uses.</div>
+    <div data-widget="jacquard"></div>
+  </div>
+</div>
+
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th></th><th>Fekuwa</th><th>Cutwork</th><th>Kadhua</th></tr></thead>
+<tbody>
+<tr><td>Extra weft travels</td><td>Selvedge to selvedge</td><td>Selvedge to selvedge, then cut</td><td>Only inside each motif</td></tr>
+<tr><td>Back of saree</td><td>Long floats</td><td>Short cut tufts</td><td>Clean</td></tr>
+<tr><td>Weight</td><td class="no">Heaviest</td><td class="yes">Lightest</td><td>Medium</td></tr>
+<tr><td>Weaving speed</td><td class="yes">Fast</td><td class="yes">Fast (+ cutting)</td><td class="no">Very slow</td></tr>
+<tr><td>Durability of motif</td><td>Good</td><td>Can loosen at edges</td><td class="yes">Best</td></tr>
+<tr><td>Price</td><td>Medium</td><td>Lower</td><td class="no">Highest</td></tr>
+</tbody>
+</table>
+</div>
+
+<h3>Other extra-weft words</h3>
+<div class="tcards">
+  <div class="tcard"><div class="tcard-head"><h4>Meenakari</h4><div class="aka">Meena work</div></div><dl>
+    <dt class="k-what">What</dt><dd>Coloured silk extra weft (pink, green, blue…) added inside or around zari motifs.</dd>
+    <dt class="k-does">Does</dt><dd>Makes motifs look like gold jewellery with coloured enamel.</dd>
+    <dt class="k-affects">Affects</dt><dd>More colours per row = more spools/shuttles = slower, costlier.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Tissue</h4><div class="aka">Zari as the weft</div></div><dl>
+    <dt class="k-what">What</dt><dd>Zari used as a (ground or extra) weft across the whole area.</dd>
+    <dt class="k-does">Does</dt><dd>Makes the entire surface glow metallic.</dd>
+    <dt class="k-affects">Affects</dt><dd>Festive glow; stiffer; heavy with real zari.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Self-woven motif</h4><div class="aka">Self design · thread work</div></div><dl>
+    <dt class="k-what">What</dt><dd>Motif made in silk of the same colour as the ground, by a change of weave or a same-colour extra weft.</dd>
+    <dt class="k-does">Does</dt><dd>Pattern seen only by shine and texture.</dd>
+    <dt class="k-affects">Affects</dt><dd>Elegant, understated, light.</dd></dl></div>
+</div>
+
+<h2>6.5 Extra warp</h2>
+<div class="tcards">
+  <div class="tcard wide-card"><div class="tcard-head"><h4>Extra warp</h4><div class="aka">Supplementary warp</div></div><dl>
+    <dt class="k-what">What</dt><dd>Additional warp ends (zari or coloured silk) set up in certain areas — usually the borders — that rise to the front to make a pattern.</dd>
+    <dt class="k-does">Does</dt><dd>Creates patterns running continuously along the <b>length</b> (perfect for borders), controlled by extra shafts, dobby or jacquard.</dd>
+    <dt class="k-affects">Affects</dt><dd>Neat continuous border motifs without extra weft passes; adds weight along the edges.</dd>
+    <dt class="k-look">Look for</dt><dd>Motif floats running lengthwise (along the warp) rather than crosswise.</dd></dl></div>
+</div>
+
+<h2>6.6 Dobby — more shafts, small patterns</h2>
+<div class="split-3-2">
+  <div class="tcard"><div class="tcard-head"><h4>Dobby</h4><div class="aka">Dobby loom · dobby attachment</div></div><dl>
+    <dt class="k-what">What</dt><dd>A device on top of the loom that controls many shafts (typically up to ~24–32) using a chain of pegged bars (lags) or, today, electronics.</dd>
+    <dt class="k-does">Does</dt><dd>Each lag = one pick; each peg = "lift this shaft". The chain advances one lag per pick.</dd>
+    <dt class="k-affects">Affects</dt><dd>Small geometric repeats: tiny diamonds, dots, checks, stripes, small border designs. Can't do free curves or big motifs.</dd>
+    <dt class="k-look">Look for</dt><dd>Small, crisp, all-over geometric texture (dobby bodies, buti grids, small borders).</dd></dl></div>
+  <div class="fig" style="margin:0">
+    <svg viewBox="0 0 320 250" role="img" aria-label="Dobby peg lag chain">
+      <rect width="320" height="250" class="svg-surface"/>
+      <text x="160" y="22" text-anchor="middle" font-size="12" font-weight="800" class="svg-ink">Lag chain (one bar = one pick)</text>
+      <g transform="translate(40 36)">
+        <g id="lag"><rect width="240" height="20" rx="4" fill="#b8916a" stroke="#6b4f37"/></g>
+        <use href="#lag" y="28"/><use href="#lag" y="56"/><use href="#lag" y="84"/><use href="#lag" y="112"/><use href="#lag" y="140"/>
+        <g fill="#2b1d17">
+          <circle cx="20" cy="10" r="6"/><circle cx="50" cy="10" r="6"/><circle cx="140" cy="10" r="6"/>
+          <circle cx="50" cy="38" r="6"/><circle cx="80" cy="38" r="6"/><circle cx="170" cy="38" r="6"/>
+          <circle cx="80" cy="66" r="6"/><circle cx="110" cy="66" r="6"/><circle cx="200" cy="66" r="6"/>
+          <circle cx="110" cy="94" r="6"/><circle cx="140" cy="94" r="6"/><circle cx="20" cy="94" r="6"/>
+          <circle cx="140" cy="122" r="6"/><circle cx="170" cy="122" r="6"/><circle cx="50" cy="122" r="6"/>
+          <circle cx="170" cy="150" r="6"/><circle cx="200" cy="150" r="6"/><circle cx="80" cy="150" r="6"/>
+        </g>
+      </g>
+      <text x="160" y="212" text-anchor="middle" font-size="11.5" class="svg-ink2">columns = shafts · peg = lift that shaft</text>
+      <text x="160" y="228" text-anchor="middle" font-size="11.5" class="svg-muted">(a "lifting plan" in wood)</text>
+    </svg>
+  </div>
+</div>
+
+<h2>6.7 Jacquard — control every thread</h2>
+<div class="tcards">
+  <div class="tcard wide-card"><div class="tcard-head"><h4><span class="tcard-dot" style="background:var(--accent)"></span>Jacquard</h4><div class="aka">Jacquard machine / attachment / loom · invented by Joseph-Marie Jacquard, France, 1804</div></div><dl>
+    <dt class="k-what">What</dt><dd>A mechanism mounted above the loom that can lift each warp end (or each small group) <b>independently</b>, using hooks. Which hooks lift on each pick is read from a <span class="t" data-t="punched-card">punched card</span> (or a computer file).</dd>
+    <dt class="k-does">Does</dt><dd>Removes the shaft limit. Any shape — peacock, paisley, scene — can be woven.</dd>
+    <dt class="k-affects">Affects</dt><dd>Makes Banarasi brocades, Kanjeevaram pallus, Baluchari scenes possible. The number of <span class="t" data-t="hook">hooks</span> limits how wide a unique design can be before it repeats.</dd>
+    <dt class="k-look">Look for</dt><dd>Large, curved, free-form motifs = jacquard (or hand-inlay). Small geometric = possibly dobby.</dd></dl></div>
+</div>
+
+<div class="fig">
+  <svg viewBox="0 0 860 430" role="img" aria-label="Jacquard mechanism: cards, needles, hooks, griffe, harness, mails, lingoes, warp">
+    <rect width="860" height="430" class="svg-surface"/>
+    <!-- griffe -->
+    <rect x="150" y="48" width="430" height="12" rx="3" fill="#8a6a4f"/>
+    <text x="365" y="40" text-anchor="middle" font-size="12" font-weight="800" class="svg-ink">GRIFFE (knife bar) — rises every pick ↑</text>
+    <!-- hooks -->
+    <g stroke-width="3" fill="none">
+      <path d="M200 30 q-8 0 -8 10 V200" stroke="#0f6e6e"/><path d="M270 70 q-8 0 -8 10 V200" stroke="#9b8b7a"/>
+      <path d="M340 30 q-8 0 -8 10 V200" stroke="#0f6e6e"/><path d="M410 30 q-8 0 -8 10 V200" stroke="#0f6e6e"/>
+      <path d="M480 70 q-8 0 -8 10 V200" stroke="#9b8b7a"/><path d="M550 70 q-8 0 -8 10 V200" stroke="#9b8b7a"/>
+    </g>
+    <text x="110" y="118" text-anchor="end" font-size="12" font-weight="800" class="svg-ink">HOOKS</text>
+    <text x="110" y="134" text-anchor="end" font-size="11" class="svg-muted">teal = caught by</text>
+    <text x="110" y="148" text-anchor="end" font-size="11" class="svg-muted">griffe → lifted</text>
+    <!-- needles -->
+    <g stroke="#555" stroke-width="2">
+      <line x1="192" y1="120" x2="640" y2="120" opacity=".0"/>
+      <line x1="192" y1="125" x2="660" y2="125"/><line x1="262" y1="133" x2="660" y2="133"/><line x1="332" y1="141" x2="660" y2="141"/><line x1="402" y1="149" x2="660" y2="149"/><line x1="472" y1="157" x2="660" y2="157"/><line x1="542" y1="165" x2="660" y2="165"/>
+    </g>
+    <text x="600" y="110" text-anchor="middle" font-size="12" font-weight="800" class="svg-ink">NEEDLES</text>
+    <!-- card cylinder + card -->
+    <rect x="662" y="112" width="18" height="62" fill="#e9d8b4" stroke="#a88a5a"/>
+    <g fill="#2b1d17"><circle cx="671" cy="125" r="3.5"/><circle cx="671" cy="141" r="3.5"/><circle cx="671" cy="149" r="3.5"/></g>
+    <rect x="684" y="100" width="60" height="86" fill="none" stroke="#8a6a4f" stroke-width="4"/>
+    <text x="714" y="210" text-anchor="middle" font-size="12" font-weight="800" class="svg-ink">CARD on</text>
+    <text x="714" y="224" text-anchor="middle" font-size="12" font-weight="800" class="svg-ink">CYLINDER</text>
+    <path d="M744 110 C800 110 800 60 830 60 M744 176 C800 176 800 240 830 240" stroke="#c9b48a" stroke-width="10" fill="none"/>
+    <text x="800" y="50" text-anchor="middle" font-size="11" class="svg-muted">chain of cards</text>
+    <text x="800" y="262" text-anchor="middle" font-size="11" class="svg-muted">(one per pick)</text>
+    <!-- neck cords to comber board -->
+    <g stroke="#9b8b7a" stroke-width="1.5">
+      <line x1="192" y1="200" x2="192" y2="240"/><line x1="262" y1="200" x2="262" y2="240"/><line x1="332" y1="200" x2="332" y2="240"/><line x1="402" y1="200" x2="402" y2="240"/><line x1="472" y1="200" x2="472" y2="240"/><line x1="542" y1="200" x2="542" y2="240"/>
+    </g>
+    <rect x="120" y="240" width="500" height="10" fill="#b8916a"/>
+    <text x="630" y="250" font-size="12" font-weight="800" class="svg-ink">COMBER BOARD</text>
+    <text x="630" y="264" font-size="11" class="svg-muted">spreads cords across the width</text>
+    <!-- harness cords: each hook to 2 mails (2 repeats) -->
+    <g stroke="#9b8b7a" stroke-width="1.2">
+      <line x1="192" y1="250" x2="150" y2="320"/><line x1="192" y1="250" x2="390" y2="320"/>
+      <line x1="262" y1="250" x2="190" y2="320"/><line x1="262" y1="250" x2="430" y2="320"/>
+      <line x1="332" y1="250" x2="230" y2="320"/><line x1="332" y1="250" x2="470" y2="320"/>
+      <line x1="402" y1="250" x2="270" y2="320"/><line x1="402" y1="250" x2="510" y2="320"/>
+      <line x1="472" y1="250" x2="310" y2="320"/><line x1="472" y1="250" x2="550" y2="320"/>
+      <line x1="542" y1="250" x2="350" y2="320"/><line x1="542" y1="250" x2="590" y2="320"/>
+    </g>
+    <text x="110" y="290" text-anchor="end" font-size="12" font-weight="800" class="svg-ink">HARNESS</text>
+    <text x="110" y="304" text-anchor="end" font-size="11" class="svg-muted">1 hook → 2 ends</text>
+    <text x="110" y="318" text-anchor="end" font-size="11" class="svg-muted">(design repeats ×2)</text>
+    <!-- mails with warp -->
+    <g>
+      <line x1="120" y1="335" x2="630" y2="335" stroke="#17a2a2" stroke-width="1" opacity=".3"/>
+    </g>
+    <g fill="#fff" stroke="#3a2a20" stroke-width="1.5">
+      <ellipse cx="150" cy="324" rx="4" ry="6"/><ellipse cx="190" cy="334" rx="4" ry="6"/><ellipse cx="230" cy="324" rx="4" ry="6"/><ellipse cx="270" cy="324" rx="4" ry="6"/><ellipse cx="310" cy="334" rx="4" ry="6"/><ellipse cx="350" cy="334" rx="4" ry="6"/>
+      <ellipse cx="390" cy="324" rx="4" ry="6"/><ellipse cx="430" cy="334" rx="4" ry="6"/><ellipse cx="470" cy="324" rx="4" ry="6"/><ellipse cx="510" cy="324" rx="4" ry="6"/><ellipse cx="550" cy="334" rx="4" ry="6"/><ellipse cx="590" cy="334" rx="4" ry="6"/>
+    </g>
+    <text x="630" y="330" font-size="12" font-weight="800" class="svg-ink">MAILS (eyes) — one warp end each</text>
+    <!-- lingoes -->
+    <g stroke="#9b8b7a" stroke-width="1"><line x1="150" y1="330" x2="150" y2="380"/><line x1="190" y1="340" x2="190" y2="390"/><line x1="230" y1="330" x2="230" y2="380"/><line x1="270" y1="330" x2="270" y2="380"/><line x1="310" y1="340" x2="310" y2="390"/><line x1="350" y1="340" x2="350" y2="390"/><line x1="390" y1="330" x2="390" y2="380"/><line x1="430" y1="340" x2="430" y2="390"/><line x1="470" y1="330" x2="470" y2="380"/><line x1="510" y1="330" x2="510" y2="380"/><line x1="550" y1="340" x2="550" y2="390"/><line x1="590" y1="340" x2="590" y2="390"/></g>
+    <g fill="#6b6f78"><rect x="147" y="380" width="6" height="18"/><rect x="187" y="390" width="6" height="18"/><rect x="227" y="380" width="6" height="18"/><rect x="267" y="380" width="6" height="18"/><rect x="307" y="390" width="6" height="18"/><rect x="347" y="390" width="6" height="18"/><rect x="387" y="380" width="6" height="18"/><rect x="427" y="390" width="6" height="18"/><rect x="467" y="380" width="6" height="18"/><rect x="507" y="380" width="6" height="18"/><rect x="547" y="390" width="6" height="18"/><rect x="587" y="390" width="6" height="18"/></g>
+    <text x="630" y="396" font-size="12" font-weight="800" class="svg-ink">LINGOES (weights)</text>
+    <text x="630" y="410" font-size="11" class="svg-muted">pull unlifted ends back down</text>
+  </svg>
+  <div class="fig-cap"><b>How one pick works:</b> the cylinder presses the next card against the needles. Where the card has a <b>hole</b>, the needle slides in and its hook stays upright — the rising griffe catches it and <b>lifts</b> it (teal). Where there's <b>no hole</b>, the needle is pushed back, tilting its hook away from the griffe — it stays down (grey). Each hook pulls its harness cords → mails → warp ends up. Here every hook is tied to 2 ends, so the design repeats twice across the width.</div>
+</div>
+
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th>Jacquard word</th><th>What it is</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td><span class="t" data-t="hook">Hooks</span> (e.g., 120, 240, 480, 600, 1200)</td><td>Number of independent lifting units</td><td>Unique design width = hooks ÷ EPI. Bigger designs need more hooks.</td></tr>
+<tr><td><span class="t" data-t="punched-card">Card</span></td><td>One punched card per pick (per weft pass)</td><td>A long pallu design can need thousands of cards.</td></tr>
+<tr><td><span class="t" data-t="jacquard-harness">Harness tie</span></td><td>How hooks connect to ends (straight repeat, mirror/point tie, border sections)</td><td>A mirror tie doubles design width for free (symmetric motifs).</td></tr>
+<tr><td>Electronic jacquard</td><td>Solenoids choose hooks; design loaded from a computer file</td><td>No card punching; instant design changes; now fitted even on many handlooms.</td></tr>
+<tr><td><span class="t" data-t="point-paper">Point paper</span> / graph</td><td>The squared design drawing used to punch cards</td><td>Each square = one end × one pick (Ch 10).</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="callout analogy"><span class="callout-title">Fun fact</span><p>Jacquard punched cards are one of the ancestors of computer programming — 19th-century computing pioneers borrowed the idea of storing instructions as holes in cards. A saree pallu on cards is literally a program.</p></div>
+
+<h2>6.8 Banarasi brocade family</h2>
+<p>All use jacquard + extra weft, but differ in material, density and pattern style:</p>
+<div class="tcards">
+  <div class="tcard"><div class="tcard-head"><h4>Kinkhab</h4><div class="aka">Kimkhwab · "little dream"</div></div><dl>
+    <dt class="k-what">What</dt><dd>The heaviest brocade — gold/silver zari covers almost all the silk.</dd>
+    <dt class="k-affects">Affects</dt><dd>Royal, stiff, very heavy; used more for garments and furnishings.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Amru</h4><div class="aka">Silk-thread brocade</div></div><dl>
+    <dt class="k-what">What</dt><dd>Brocade where the figures are woven in <b>silk</b>, not zari.</dd>
+    <dt class="k-affects">Affects</dt><dd>Rich pattern, softer and lighter, colourful without metallic glint.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Tanchoi</h4><div class="aka">Satin-ground multi-colour</div></div><dl>
+    <dt class="k-what">What</dt><dd>Tiny, dense all-over patterns in several coloured silk wefts on a <span class="t" data-t="satin">satin</span> ground; little or no zari.</dd>
+    <dt class="k-affects">Affects</dt><dd>Smooth, glowing, miniature-painting look; linked historically to Chinese weavers.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Jangla</h4><div class="aka">"Jungle"</div></div><dl>
+    <dt class="k-what">What</dt><dd>Dense creepers and flowers spreading all over the body.</dd>
+    <dt class="k-affects">Affects</dt><dd>Very rich and heavy; long weaving time.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Shikargah</h4><div class="aka">Hunting scenes</div></div><dl>
+    <dt class="k-what">What</dt><dd>Animals, riders and trees in repeated hunting scenes.</dd>
+    <dt class="k-affects">Affects</dt><dd>Storytelling design; rare, skilled.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Butidar</h4><div class="aka">Covered in butis</div></div><dl>
+    <dt class="k-what">What</dt><dd>Small motifs scattered over the body (often half-drop).</dd>
+    <dt class="k-affects">Affects</dt><dd>Classic, lighter than jaal/jangla, versatile.</dd></dl></div>
+</div>
+
+<h2>6.9 Joining colours: korvai, petni, kadiyal, tapestry</h2>
+<p>A contrast border needs a different <b>warp</b> colour in the border (easy — set at warping). But if the <b>weft</b> stays one colour all the way across, the border colour gets mixed with the body's weft colour. For a <i>pure</i> contrast border, the weft must change colour at the border edge too. These techniques do that:</p>
+
+<div class="fig">
+  <svg viewBox="0 0 860 290" role="img" aria-label="Korvai: body and border wefts interlock at the boundary">
+    <rect width="860" height="290" class="svg-surface"/>
+    <text x="430" y="24" text-anchor="middle" font-size="14" font-weight="800" class="svg-ink">KORVAI — 3 shuttles, wefts loop around each other at the join</text>
+    <!-- warp -->
+    <g stroke-width="5">
+      <g stroke="#1f6e46"><line x1="60" y1="40" x2="60" y2="250"/><line x1="90" y1="40" x2="90" y2="250"/><line x1="120" y1="40" x2="120" y2="250"/><line x1="150" y1="40" x2="150" y2="250"/><line x1="180" y1="40" x2="180" y2="250"/></g>
+      <g stroke="#8e1b3e"><line x1="230" y1="40" x2="230" y2="250"/><line x1="260" y1="40" x2="260" y2="250"/><line x1="290" y1="40" x2="290" y2="250"/><line x1="320" y1="40" x2="320" y2="250"/><line x1="350" y1="40" x2="350" y2="250"/><line x1="380" y1="40" x2="380" y2="250"/><line x1="410" y1="40" x2="410" y2="250"/><line x1="440" y1="40" x2="440" y2="250"/></g>
+    </g>
+    <!-- weft rows -->
+    <g fill="none" stroke-width="7" stroke-linecap="round">
+      <path d="M40 70 H196 q10 0 10 10 q0 10 10 10" stroke="#2ea36a"/>
+      <path d="M460 70 H222 q-10 0 -10 -2" stroke="#e0457c"/>
+      <path d="M40 120 H196 q10 0 10 10 q0 10 10 10" stroke="#2ea36a"/>
+      <path d="M460 120 H222 q-10 0 -10 -2" stroke="#e0457c"/>
+      <path d="M40 170 H196 q10 0 10 10 q0 10 10 10" stroke="#2ea36a"/>
+      <path d="M460 170 H222 q-10 0 -10 -2" stroke="#e0457c"/>
+      <path d="M40 220 H196 q10 0 10 10" stroke="#2ea36a"/>
+      <path d="M460 220 H222 q-10 0 -10 -2" stroke="#e0457c"/>
+    </g>
+    <circle cx="208" cy="80" r="16" fill="none" stroke="#d6a531" stroke-width="2.5" stroke-dasharray="4 3"/>
+    <text x="120" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#1f6e46">BORDER: green warp + green weft</text>
+    <text x="335" y="272" text-anchor="middle" font-size="12" font-weight="700" fill="#8e1b3e">BODY: maroon warp + pink weft</text>
+    <!-- explanation -->
+    <g transform="translate(500 50)">
+      <rect width="340" height="200" rx="10" fill="#fbf1dc" stroke="#c9971c"/>
+      <text x="16" y="26" font-size="13" font-weight="800" fill="#8a6414">What happens on every pick</text>
+      <text x="16" y="50" font-size="12" fill="#5a4320">1. Body shuttle carries pink weft across the body.</text>
+      <text x="16" y="72" font-size="12" fill="#5a4320">2. Border shuttles (one each side) carry</text>
+      <text x="30" y="88" font-size="12" fill="#5a4320">green weft across each border.</text>
+      <text x="16" y="110" font-size="12" fill="#5a4320">3. At the border edge the two wefts loop</text>
+      <text x="30" y="126" font-size="12" fill="#5a4320">around each other (gold circle) and turn back.</text>
+      <text x="16" y="150" font-size="12" fill="#5a4320">Result: pure-colour border, firmly joined.</text>
+      <text x="16" y="172" font-size="12" fill="#5a4320">Often two weavers sit side by side for this.</text>
+      <text x="16" y="190" font-size="11" font-weight="700" fill="#8a6414">Signature of genuine Kanjeevaram.</text>
+    </g>
+  </svg>
+</div>
+
+<div class="tcards">
+  <div class="tcard"><div class="tcard-head"><h4>Korvai</h4><div class="aka">Kanjeevaram · Tamil "to join/link"</div></div><dl>
+    <dt class="k-what">What</dt><dd>Body and border woven with different weft colours that interlock at the boundary, using three shuttles.</dd>
+    <dt class="k-does">Does</dt><dd>Gives a solid contrast border, integral to the cloth (not stitched).</dd>
+    <dt class="k-affects">Affects</dt><dd>Doubles weaving effort but makes the classic Kanjeevaram look. Powerloom "korvai-look" borders don't truly interlock.</dd>
+    <dt class="k-look">Look for</dt><dd>Along the border-body line: tiny regular loops/teeth where wefts turn; border weft colour pure on both sides.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Petni</h4><div class="aka">Kanjeevaram contrast pallu join</div></div><dl>
+    <dt class="k-what">What</dt><dd>For a pallu in a different colour from the body, the pallu warp is joined to the body warp, so the body and pallu are different colours in <b>both</b> directions.</dd>
+    <dt class="k-does">Does</dt><dd>Lets the pallu be a truly different colour, woven continuously with the saree.</dd>
+    <dt class="k-affects">Affects</dt><dd>Skilled, time-consuming; a mark of traditional work.</dd>
+    <dt class="k-look">Look for</dt><dd>A <b>zig-zag line</b> across the width where body meets pallu.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Kadiyal</h4><div class="aka">Paithani interlocked border</div></div><dl>
+    <dt class="k-what">What</dt><dd>Paithani's version of interlocked border weaving — border and body wefts in different colours locking at the edge.</dd>
+    <dt class="k-affects">Affects</dt><dd>Solid contrast borders in Paithani.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Tapestry (interlocking weft)</h4><div class="aka">Paithani pallu technique</div></div><dl>
+    <dt class="k-what">What</dt><dd>Every colour area of the design gets its own small weft bobbin. Each weft goes back and forth only in its area and links with its neighbours at the boundaries.</dd>
+    <dt class="k-does">Does</dt><dd>Builds a picture purely from weft colours — no floats on the back.</dd>
+    <dt class="k-affects">Affects</dt><dd>Extremely slow; pattern nearly identical on both sides. Paithani pallus with peacocks and parrots are woven like this.</dd>
+    <dt class="k-look">Look for</dt><dd>Back of the pallu looks almost the same as the front.</dd></dl></div>
+  <div class="tcard"><div class="tcard-head"><h4>Jamdani (inlay)</h4><div class="aka">Discontinuous extra weft by hand</div></div><dl>
+    <dt class="k-what">What</dt><dd>Motifs inlaid by hand between ground picks with small spools or bamboo slivers, motif by motif.</dd>
+    <dt class="k-affects">Affects</dt><dd>Motifs seem to float on sheer ground; no floats. In silk: <span class="t" data-t="uppada">Uppada</span>, Banarasi jamdani.</dd></dl></div>
+</div>
+
+<div class="fig">
+  <svg viewBox="0 0 860 170" role="img" aria-label="Petni zig-zag joint between body and pallu">
+    <rect width="860" height="170" class="svg-surface"/>
+    <path d="M40 20 H430 L420 35 L440 50 L420 65 L440 80 L420 95 L440 110 L420 125 L440 140 L430 150 H40 Z" fill="#7a1435"/>
+    <path d="M430 20 H820 V150 H430 L440 140 L420 125 L440 110 L420 95 L440 80 L420 65 L440 50 L420 35 Z" fill="#1f6e46"/>
+    <rect x="40" y="20" width="780" height="14" fill="#d6a531" opacity=".85"/><rect x="40" y="136" width="780" height="14" fill="#d6a531" opacity=".85"/>
+    <text x="230" y="92" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">BODY</text>
+    <text x="630" y="92" text-anchor="middle" font-size="14" font-weight="800" fill="#fff">CONTRAST PALLU</text>
+    <text x="430" y="166" text-anchor="middle" font-size="12" font-weight="700" class="svg-ink2">↑ the zig-zag "petni" join</text>
+  </svg>
+</div>
+
+<h2>6.10 All techniques side by side</h2>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th>Technique</th><th>Makes</th><th>Front</th><th>Back</th><th>Speed</th><th>Typical in</th></tr></thead>
+<tbody>
+<tr><td>Dobby</td><td>Small geometric texture</td><td>Crisp small pattern</td><td>Reverse pattern</td><td>Fast</td><td>Bodies, small borders</td></tr>
+<tr><td>Jacquard + fekuwa</td><td>Any motif</td><td>Motif</td><td>Long floats</td><td>Medium</td><td>Many Banarasi &amp; others</td></tr>
+<tr><td>Jacquard + cutwork</td><td>Any motif, lighter</td><td>Motif</td><td>Cut tufts</td><td>Medium</td><td>Cutwork Banarasi</td></tr>
+<tr><td>Kadhua</td><td>Any motif, locked</td><td>Motif</td><td>Clean reverse</td><td>Very slow</td><td>Premium Banarasi</td></tr>
+<tr><td>Extra warp</td><td>Lengthwise patterns</td><td>Border motifs</td><td>Floats lengthwise</td><td>Medium</td><td>Borders</td></tr>
+<tr><td>Korvai / kadiyal</td><td>Pure contrast border</td><td>Solid border</td><td>Same</td><td>Slow</td><td>Kanjeevaram, Paithani</td></tr>
+<tr><td>Petni</td><td>Contrast pallu</td><td>Zig-zag join</td><td>Same</td><td>Slow</td><td>Kanjeevaram</td></tr>
+<tr><td>Tapestry</td><td>Picture pallu</td><td>Picture</td><td>Almost same</td><td>Extremely slow</td><td>Paithani</td></tr>
+<tr><td>Jamdani inlay</td><td>Floating motifs</td><td>Motif</td><td>Clean</td><td>Very slow</td><td>Uppada, Banarasi jamdani</td></tr>
+<tr><td>Ikat (Ch 3)</td><td>Dyed-in pattern</td><td>Feathery motif</td><td>Same</td><td>Slow (prep)</td><td>Patola, Pochampally</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="kpoints">
+  <h3>Remember these</h3>
+  <ul>
+    <li><b>Extra weft</b> = motif thread on top of a complete ground. Carried 3 ways: <b>fekuwa</b> (floats on back), <b>cutwork</b> (floats cut), <b>kadhua</b> (motif-by-motif, clean back, costly).</li>
+    <li><b>Dobby</b> = many shafts → small geometric patterns. <b>Jacquard</b> = every end controllable → any motif.</li>
+    <li>Jacquard card: <b>hole = hook lifts</b>. One card per pick. Hooks ÷ EPI = unique design width.</li>
+    <li><b>Binding points</b> tie down long floats.</li>
+    <li><b>Korvai</b> (3 shuttles, interlocked) = true contrast border; <b>petni</b> = zig-zag contrast pallu join; <b>tapestry</b> = Paithani pallu.</li>
+    <li>Turn it over: the <b>back</b> tells you the technique.</li>
+  </ul>
+</div>
+
+<h3>Check yourself</h3>
+<details class="quiz"><summary>A Banarasi saree's back is clean except for neat outlines of each motif. Which technique?</summary><div class="ans">Kadhua (discontinuous extra weft) — each motif is woven separately, so there are no floats or cut ends.</div></details>
+<details class="quiz"><summary>For a zari pick, should the jacquard lift the ends in the motif area or the ground area?</summary><div class="ans">The ground area (plus binding points). Lifted ends cover the zari, hiding it on the back; ends left down in the motif let the zari float over them on the front.</div></details>
+<details class="quiz"><summary>Why can't a dobby weave a peacock pallu?</summary><div class="ans">A dobby still lifts whole shafts — at most a few dozen groups of ends. A peacock needs each end (or tiny group) to be controlled independently on each pick, which only a jacquard (or hand inlay) can do.</div></details>
+<details class="quiz"><summary>A 480-hook jacquard on a 120 EPI warp: how wide can one non-repeating design be?</summary><div class="ans">480 ÷ 120 = 4 inches (8 inches if the harness is mirror-tied and the motif is symmetric).</div></details>
+
+<div id="page-end"></div>
+</main>
+</div>
+</div>
+<script src="js/chapters.js"></script>
+<script src="js/glossary-data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/w-pattern.js"></script>
+</body>
+</html>
