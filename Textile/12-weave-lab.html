@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>12 · Weave Lab: Practise Everything — Silk Textile Design from Zero</title>
+<link rel="stylesheet" href="css/silk.css">
+<script>try{if(localStorage.getItem("silk-theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
+<style>
+  .tie-mini { display: inline-block; margin: 6px 0 2px; }
+  .tie-mini svg { display: block; }
+  .drill { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; margin: 16px 0; }
+  .drill figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px; text-align: center; }
+  .drill figcaption { font-weight: 800; margin-top: 6px; }
+  .drill svg { width: 100%; height: auto; display: block; }
+  .chal-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .chal-level { font-size: .66rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: 99px; color: #fff; background: var(--warp); }
+  .chal-level.mid { background: var(--gold); }
+  .chal-level.hard { background: var(--weft); }
+</style>
+</head>
+<body data-page="12-weave-lab.html">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="shell">
+<aside id="sidebar" aria-label="Chapters"></aside>
+<div class="main-col">
+<header class="topbar" id="topbar"></header>
+<main class="content" id="main">
+
+<section class="chapter-hero">
+  <div class="eyebrow">Chapter 12 · Judge &amp; practise</div>
+  <h1>Weave Lab: Practise Everything</h1>
+  <p class="lead">Reading about weaves isn't the same as building them. This is your practice room: a bigger weave simulator with two colours, adjustable shafts and treadles, plus a jacquard bench. Work through the challenges in order — each one has a hint and a full solution if you get stuck.</p>
+  <div class="hero-meta"><span class="chip">⏱ as long as you like</span><span class="chip">Needs: Chapters 4–6</span><span class="chip">10 weave challenges + drills</span></div>
+</section>
+
+<nav class="toc" data-auto></nav>
+
+<h2>12.1 The lab controls</h2>
+<div class="tbl-wrap">
+<table class="tbl">
+<thead><tr><th>Control</th><th>What it does</th><th>Ties back to</th></tr></thead>
+<tbody>
+<tr><td>Presets</td><td>Load a ready weave. "Blank" = straight threading and treadling, empty tie-up</td><td>Ch 5</td></tr>
+<tr><td>Threading grid (top)</td><td>Click to put an end on a different shaft. Shaft 1 = bottom row</td><td><span class="t" data-t="threading">Threading</span></td></tr>
+<tr><td>Tie-up grid (top right)</td><td>Click to make a treadle lift / stop lifting a shaft. Treadle 1 = left column</td><td><span class="t" data-t="tie-up">Tie-up</span></td></tr>
+<tr><td>Treadling grid (right)</td><td>Click to choose which treadle each pick uses</td><td><span class="t" data-t="treadling">Treadling</span></td></tr>
+<tr><td>Colour strips</td><td>Click a thread's colour square to switch between colour A and B</td><td>Stripes, checks, <span class="t" data-t="kattam">kattam</span></td></tr>
+<tr><td>Shafts / Treadles</td><td>2–8 of each. A straight threading stays straight when you change the number</td><td><span class="t" data-t="shaft">Shafts</span></td></tr>
+<tr><td>Flip face/back</td><td>Inverts the tie-up — shows the other side of the cloth</td><td>Warp-faced ↔ weft-faced</td></tr>
+<tr><td>Stats</td><td>Warp on face %, longest floats, crossings, predicted feel</td><td><span class="t" data-t="float">Floats</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="widget wide">
+  <div class="widget-head"><h4>Weave Lab</h4><span class="widget-tag">Interactive</span></div>
+  <div class="widget-body">
+    <div class="widget-how">Start each challenge below by loading the preset it names. Hover any square of the drawdown to see why it's up or down. Use "Zoomed out" to judge the overall texture.</div>
+    <div class="weave-widget" data-mode="lab" data-presets="random,plain,warprib,weftrib,basket,twill21,twill12,twill22,twill31,chevron,diamond,satin5,sateen5,satin8,checks" data-start="random"></div>
+  </div>
+</div>
+
+<h2>12.2 Weave challenges</h2>
+<p>In each solution, the small grid is the <b>tie-up</b>: columns = treadles (T1 on the left), rows = shafts (shaft 1 at the <b>bottom</b>). A filled square = that treadle lifts that shaft.</p>
+
+<div class="card">
+  <div class="chal-head"><h4>1 · Plain weave from nothing</h4><span class="chal-level">Easy</span></div>
+  <p>Load <b>Blank</b> (4 shafts, 4 treadles). Make plain weave using only the tie-up.</p>
+  <details class="quiz"><summary>Hint</summary><div class="ans">Plain weave lifts every other end. With a straight threading (1-2-3-4), ends on shafts 1 and 3 are the "odd" ends.</div></details>
+  <details class="quiz"><summary>Solution</summary><div class="ans">T1 lifts shafts 1+3, T2 lifts 2+4, T3 lifts 1+3, T4 lifts 2+4. Stats should show longest float = 1.<div class="tie-mini" data-tie="13|24|13|24" data-s="4"></div></div></details>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div class="chal-head"><h4>2 · Basket weave</h4><span class="chal-level">Easy</span></div>
+  <p>From Blank, make 2/2 basket (matt) weave — little squares of 2 × 2.</p>
+  <details class="quiz"><summary>Hint</summary><div class="ans">Ends work in pairs (1+2, 3+4) and picks work in pairs too. Two treadles in a row should do the same thing.</div></details>
+  <details class="quiz"><summary>Solution</summary><div class="ans">T1 = shafts 1+2, T2 = 1+2, T3 = 3+4, T4 = 3+4.<div class="tie-mini" data-tie="12|12|34|34" data-s="4"></div></div></details>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div class="chal-head"><h4>3 · Your first twill</h4><span class="chal-level">Easy</span></div>
+  <p>From Blank, make a 2/2 twill — the diagonal should appear.</p>
+  <details class="quiz"><summary>Hint</summary><div class="ans">Each treadle lifts 2 neighbouring shafts, and the pair moves up by one shaft for the next treadle.</div></details>
+  <details class="quiz"><summary>Solution</summary><div class="ans">T1 = 1+2, T2 = 2+3, T3 = 3+4, T4 = 4+1.<div class="tie-mini" data-tie="12|23|34|41" data-s="4"></div></div></details>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div class="chal-head"><h4>4 · Turn the diagonal the other way</h4><span class="chal-level">Medium</span></div>
+  <p>Take your 2/2 twill and make the diagonal run in the opposite direction (S-twill ↔ Z-twill). Find <b>two different ways</b>.</p>
+  <details class="quiz"><summary>Hint</summary><div class="ans">The diagonal comes from the order of lifting. You can change the order in the tie-up, or the order in the treadling.</div></details>
+  <details class="quiz"><summary>Solution</summary><div class="ans">Way 1: reverse the tie-up order: T1 = 1+2, T2 = 4+1, T3 = 3+4, T4 = 2+3. Way 2: keep the tie-up and click the treadling so the picks go T4, T3, T2, T1, T4, T3… (or reverse the threading to 4-3-2-1).<div class="tie-mini" data-tie="12|41|34|23" data-s="4"></div></div></details>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div class="chal-head"><h4>5 · Warp-faced vs weft-faced</h4><span class="chal-level">Medium</span></div>
+  <p>Make a 3/1 twill (warp shows on 3 of every 4 picks). Then press <b>Flip face/back</b>. Set warp colour A to deep red and weft colour A to gold and compare both sides.</p>
+  <details class="quiz"><summary>Hint</summary><div class="ans">Each treadle lifts 3 of the 4 shafts, moving by one each time.</div></details>
+  <details class="quiz"><summary>Solution</summary><div class="ans">T1 = 1+2+3, T2 = 2+3+4, T3 = 3+4+1, T4 = 4+1+2. Warp on face ≈ 75%. After flipping, each treadle lifts only one shaft → 1/3 twill, weft on face ≈ 75%: the gold side.<div class="tie-mini" data-tie="123|234|341|412" data-s="4"></div></div></details>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div class="chal-head"><h4>6 · Satin — hide the diagonal</h4><span class="chal-level">Hard</span></div>
+  <p>Load Blank, set Shafts = 5 and Treadles = 5. Build a 5-end warp satin: long warp floats of 4 with <b>no visible diagonal</b>.</p>
+  <details class="quiz"><summary>Hint</summary><div class="ans">Each treadle lifts every shaft except one. The "dropped" shaft must not move by 1 each time (that's a twill) — move it by 2 instead: drop 1, then 3, then 5, then 2, then 4.</div></details>
+  <details class="quiz"><summary>Solution</summary><div class="ans">T1 lifts 2+3+4+5, T2 lifts 1+2+4+5, T3 lifts 1+2+3+4, T4 lifts 1+3+4+5, T5 lifts 1+2+3+5. Longest warp float = 4. Press Flip to get the weft-faced <span class="t" data-t="sateen">sateen</span>.<div class="tie-mini" data-tie="2345|1245|1234|1345|1235" data-s="5"></div></div></details>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div class="chal-head"><h4>7 · Shot silk on the loom</h4><span class="chal-level">Easy</span></div>
+  <p>Load <b>Plain weave</b>. Set warp colour A = deep red and weft colour A = green. Switch to Zoomed out. Then load Twill 3/1 with the same colours.</p>
+  <details class="quiz"><summary>What should you notice?</summary><div class="ans">Plain weave shows warp and weft equally, so the colours mix into a <span class="t" data-t="shot-silk">shot</span> effect. In 3/1 twill the warp dominates the face, so the cloth looks mostly red — the shot effect weakens. That's why shot silks are almost always plain weave or taffeta.</div></details>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div class="chal-head"><h4>8 · Weave a kattam (checks)</h4><span class="chal-level">Medium</span></div>
+  <p>Load <b>Plain weave</b>. Using the colour strips, make bands of 4 threads in colour B every 8 threads — in the warp strip AND the weft strip.</p>
+  <details class="quiz"><summary>What should you notice?</summary><div class="ans">Where a colour-B warp crosses a colour-B weft you get solid colour-B squares; where only one is B you get a mixed half-tone; elsewhere ground colour. Those three tones are what make checks look woven, not printed. Compare with the "Kattam checks" preset.</div></details>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div class="chal-head"><h4>9 · Rib weaves with one change</h4><span class="chal-level">Medium</span></div>
+  <p>Load <b>Plain weave</b>. Without touching the tie-up, change only the <b>treadling</b> so you get a warp rib (each shed used for 2 picks).</p>
+  <details class="quiz"><summary>Solution</summary><div class="ans">Click the treadling so picks go T1, T1, T2, T2, T1, T1… The same plain tie-up now makes ribs. Lesson: the same loom setup can make different cloths just by changing the pedalling order.</div></details>
+</div>
+
+<div class="card" style="margin-top:12px">
+  <div class="chal-head"><h4>10 · Designer's trade-off</h4><span class="chal-level">Hard</span></div>
+  <p>Brief: "as much shine as possible, but no float may be longer than 3 threads, because the saree will be worn with jewellery." Which weave do you choose? Build it and check the stats.</p>
+  <details class="quiz"><summary>Solution</summary><div class="ans">A 3/1 warp-faced twill (challenge 5): longest float = 3 and about 75% warp on the face, which gives the most shine possible within the limit. Satin is shinier but has floats of 4+.</div></details>
+</div>
+
+<h2>12.3 Draft-reading drill</h2>
+<p>Name each weave just from its drawdown (dark = warp up). Answers below.</p>
+<div class="drill" id="drill"></div>
+<details class="quiz"><summary>Answers</summary><div class="ans"><b>A</b> plain weave (checkerboard). <b>B</b> 2/2 twill (diagonal steps of 2). <b>C</b> 5-end satin (scattered single white dots, no line). <b>D</b> 2/2 basket (2 × 2 blocks). <b>E</b> 3/1 twill (mostly dark with a thin diagonal). <b>F</b> warp rib (pairs of identical rows).</div></details>
+
+<h2>12.4 Jacquard bench</h2>
+<div class="widget wide">
+  <div class="widget-head"><h4>Jacquard + extra weft</h4><span class="widget-tag">Interactive</span></div>
+  <div class="widget-body">
+    <div class="widget-how">Same simulator as Chapter 6, here for practice. Try the challenges below.</div>
+    <div data-widget="jacquard"></div>
+  </div>
+</div>
+<ol class="steps">
+  <li><span class="step-title">Paint your initial</span><span class="step-body">Clear the grid and paint a letter. Step the row slider through it and say out loud which hooks lift on each zari pick (ground lifts, motif stays down).</span></li>
+  <li><span class="step-title">Find the float problem</span><span class="step-body">Paint a big solid block 15+ squares wide. Turn binding points off, then on. What did binding change on the front? Why would a weaver insist on it?</span></li>
+  <li><span class="step-title">Price three versions</span><span class="step-body">With the peacock loaded, note "zari thrown" and "zari left in cloth" for fekuwa, cutwork and kadhua. Which wastes most zari? Which takes the most hand spools?</span></li>
+  <li><span class="step-title">Small vs large motif</span><span class="step-body">Compare the zari numbers of the buti and the peacock. This is why body butis are small and pallus are rich (Ch 7–8).</span></li>
+</ol>
+
+<h2>12.5 Paper projects (no computer needed)</h2>
+<div class="grid-2">
+  <div class="card"><h4>Project A · Spec a Kanjeevaram</h4><p>Pick body and border colours, choose motifs for border (temple? rudraksham?), body (butis? kattam?), and pallu. Write a spec sheet like Ch 10.5: yarn, ply, EPI/PPI, zari type, korvai yes/no, petni yes/no. Then run the numbers in the Ch 10 calculator.</p></div>
+  <div class="card"><h4>Project B · Graph a buti</h4><p>Draw a 3 cm paisley on graph paper at 120 EPI × 100 PPI. How many ends wide and picks tall? (≈ 142 × 118.) Correct the aspect (Ch 10.2), then simplify the outline so no isolated single squares remain.</p></div>
+  <div class="card"><h4>Project C · Identify five sarees</h4><p>Find five silk sarees (family wardrobe, a shop, photos). For each, answer the 6 fingerprint questions from Ch 9.1 and guess the tradition. Check the back of each!</p></div>
+  <div class="card"><h4>Project D · Plan a colourway set</h4><p>Take one design and make 3 colourways: a classic contrast, a shot-silk body, a pastel modern. Count colours per row in the pallu for each. Which is fastest to weave?</p></div>
+</div>
+
+<div class="kpoints">
+  <h3>You can now…</h3>
+  <ul>
+    <li>Build plain, basket, twill and satin from an empty tie-up.</li>
+    <li>Explain why the face/back changes, and why shot silk needs plain weave.</li>
+    <li>Read a drawdown and name the weave.</li>
+    <li>Explain a jacquard card row and the zari cost of each extra-weft technique.</li>
+  </ul>
+</div>
+
+<div id="page-end"></div>
+</main>
+</div>
+</div>
+<script src="js/chapters.js"></script>
+<script src="js/glossary-data.js"></script>
+<script src="js/app.js"></script>
+<script src="js/weave.js"></script>
+<script src="js/w-pattern.js"></script>
+<script>
+(function () {
+  // Mini tie-up diagrams: data-tie="13|24|…" = shafts lifted by each treadle
+  document.querySelectorAll(".tie-mini[data-tie]").forEach(function (el) {
+    var cols = el.getAttribute("data-tie").split("|");
+    var S = +el.getAttribute("data-s"), T = cols.length, c = 20, ox = 26, oy = 18;
+    var w = ox + T * c + 4, h = oy + S * c + 4;
+    var s = '<svg viewBox="0 0 ' + w + " " + h + '" width="' + w + '" height="' + h + '" role="img" aria-label="Tie-up solution">';
+    for (var t = 0; t < T; t++) {
+      s += '<text x="' + (ox + t * c + c / 2) + '" y="12" text-anchor="middle" font-size="10" class="svg-muted">T' + (t + 1) + "</text>";
+      for (var k = 0; k < S; k++) {
+        var on = cols[t].indexOf(String(k + 1)) >= 0;
+        var y = oy + (S - 1 - k) * c;
+        s += '<rect x="' + (ox + t * c) + '" y="' + y + '" width="' + c + '" height="' + c + '" fill="' + (on ? "var(--accent)" : "var(--surface)") + '" stroke="var(--line-2)"/>';
+      }
+    }
+    for (var k2 = 0; k2 < S; k2++) s += '<text x="' + (ox - 6) + '" y="' + (oy + (S - 1 - k2) * c + c * 0.68) + '" text-anchor="end" font-size="10" class="svg-muted">' + (k2 + 1) + "</text>";
+    el.innerHTML = s + "</svg>";
+  });
+
+  // Drawdown drill
+  var drills = [
+    ["A", function (i, j) { return (i + j) % 2 === 0; }],
+    ["B", function (i, j) { return ((i - j) % 4 + 4) % 4 < 2; }],
+    ["C", function (i, j) { return (i % 5) !== ((2 * j) % 5); }],
+    ["D", function (i, j) { return ((i >> 1) + (j >> 1)) % 2 === 0; }],
+    ["E", function (i, j) { return ((i - j) % 4 + 4) % 4 !== 3; }],
+    ["F", function (i, j) { return (i + (j >> 1)) % 2 === 0; }]
+  ];
+  var N = 12, c = 12;
+  document.getElementById("drill").innerHTML = drills.map(function (d) {
+    var s = '<svg viewBox="0 0 ' + N * c + " " + N * c + '" role="img" aria-label="Drawdown ' + d[0] + '">';
+    for (var j = 0; j < N; j++) for (var i = 0; i < N; i++) {
+      s += '<rect x="' + i * c + '" y="' + j * c + '" width="' + c + '" height="' + c + '" fill="' + (d[1](i, j) ? "var(--ink)" : "var(--surface)") + '" stroke="var(--line-2)" stroke-width=".6"/>';
+    }
+    return "<figure>" + s + "</svg><figcaption>" + d[0] + "</figcaption></figure>";
+  }).join("");
+})();
+</script>
+</body>
+</html>

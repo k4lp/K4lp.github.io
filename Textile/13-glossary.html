@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary A–Z — Silk Textile Design from Zero</title>
+<link rel="stylesheet" href="css/silk.css">
+<script>try{if(localStorage.getItem("silk-theme")==="dark")document.documentElement.setAttribute("data-theme","dark");}catch(e){}</script>
+<style>
+  .gloss-cats { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+  .gloss-cats button { font-size: .8rem; height: 30px; padding: 0 10px; }
+  .gloss-cats button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .gloss-count { color: var(--muted); font-size: .86rem; }
+  .gloss-letters a.off { opacity: .3; pointer-events: none; }
+  .flash { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 18px; text-align: center; }
+  .flash-term { font-family: var(--font-serif); font-size: 1.8rem; margin: 6px 0; }
+  .flash-cat { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 800; }
+  .flash-back { text-align: left; max-width: 620px; margin: 12px auto 0; }
+  .flash-back p { margin: 0 0 8px; }
+  .flash-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }
+  .gloss-empty { padding: 24px; text-align: center; color: var(--muted); }
+  .gloss-letter-head { scroll-margin-top: 130px; }
+</style>
+</head>
+<body data-page="13-glossary.html">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="shell">
+<aside id="sidebar" aria-label="Chapters"></aside>
+<div class="main-col">
+<header class="topbar" id="topbar"></header>
+<main class="content" id="main">
+
+<section class="chapter-hero">
+  <div class="eyebrow">Reference</div>
+  <h1>Glossary A–Z</h1>
+  <p class="lead">Every word used on this site: what it means, why it matters, and which chapter teaches it. The dotted words in every chapter link here. Use the search, filter by topic, or test yourself with flashcards.</p>
+  <div class="hero-meta"><span class="chip" id="gloss-total">— terms</span><span class="chip">11 topics</span><span class="chip">Flashcards</span></div>
+</section>
+
+<div class="widget">
+  <div class="widget-head"><h4>Flashcards</h4><span class="widget-tag">Revise</span></div>
+  <div class="widget-body">
+    <div class="widget-how">Read the word, say what you think it means, then flip. Uses the topic filter below (e.g., choose "Pattern" to revise only patterning words).</div>
+    <div class="flash" id="flash"></div>
+  </div>
+</div>
+
+<div class="gloss-tools">
+  <input type="search" id="gloss-q" placeholder="Search words, other names or meanings… (e.g. pallu, twist, korvai)" aria-label="Search the glossary">
+  <span class="gloss-count" id="gloss-count"></span>
+</div>
+<div class="gloss-cats" id="gloss-cats"></div>
+<div class="gloss-letters" id="gloss-letters"></div>
+<div id="gloss-list"></div>
+
+<div id="page-end"></div>
+</main>
+</div>
+</div>
+<script src="js/chapters.js"></script>
+<script src="js/glossary-data.js"></script>
+<script src="js/app.js"></script>
+<script>
+(function () {
+  var G = (window.SILK_GLOSSARY || []).slice().sort(function (a, b) { return a.term.localeCompare(b.term); });
+  var chapters = {};
+  (window.SILK_CHAPTERS || []).forEach(function (c) { chapters[c.file] = c; });
+  var esc = (window.SilkUI && window.SilkUI.esc) || function (s) { return String(s).replace(/[&<>"]/g, function (m) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]; }); };
+  var CATS = ["All", "Fibre", "Yarn", "Dye", "Loom", "Weave", "Pattern", "Saree", "Motif", "Style", "Quality", "Design"];
+  var state = { q: "", cat: "All" };
+
+  var listEl = document.getElementById("gloss-list");
+  var lettersEl = document.getElementById("gloss-letters");
+  var countEl = document.getElementById("gloss-count");
+  var catsEl = document.getElementById("gloss-cats");
+  document.getElementById("gloss-total").textContent = G.length + " terms";
+
+  catsEl.innerHTML = CATS.map(function (c) {
+    var n = c === "All" ? G.length : G.filter(function (g) { return g.cat === c; }).length;
+    return '<button class="btn' + (c === "All" ? " on" : "") + '" type="button" data-cat="' + c + '">' + c + " <span class=\"muted\">" + n + "</span></button>";
+  }).join("");
+
+  function letterOf(t) { var ch = t.charAt(0).toUpperCase(); return /[A-Z]/.test(ch) ? ch : "#"; }
+
+  function matches(g) {
+    if (state.cat !== "All" && g.cat !== state.cat) return false;
+    if (!state.q) return true;
+    var hay = (g.term + " " + (g.aka || "") + " " + g.def + " " + (g.why || "")).toLowerCase();
+    return state.q.split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
+  }
+
+  function entry(g) {
+    var ch = chapters[g.ch];
+    var see = ch ? 'Learn it in: <a href="' + g.ch + '">' + (/^[0-9]+$/.test(ch.num) ? "Ch " + ch.num + " · " : "") + esc(ch.title) + "</a>" : "";
+    return '<div class="gloss-entry" id="g-' + g.id + '">' +
+      "<h4>" + esc(g.term) + ' <span class="ge-cat">' + esc(g.cat) + "</span></h4>" +
+      (g.aka ? '<div class="ge-aka">Also called: ' + esc(g.aka) + "</div>" : "") +
+      "<p>" + esc(g.def) + "</p>" +
+      (g.why ? '<p class="ge-why"><b>Why it matters:</b> ' + esc(g.why) + "</p>" : "") +
+      (see ? '<div class="ge-see">' + see + "</div>" : "") +
+      "</div>";
+  }
+
+  function render() {
+    var shown = G.filter(matches);
+    var groups = {}, order = [];
+    shown.forEach(function (g) { var L = letterOf(g.term); if (!groups[L]) { groups[L] = []; order.push(L); } groups[L].push(g); });
+    listEl.innerHTML = shown.length ? order.map(function (L) {
+      return '<div class="gloss-letter-head" id="L-' + L + '">' + L + "</div>" + groups[L].map(entry).join("");
+    }).join("") : '<div class="gloss-empty">No words match. Try a shorter search or another topic.</div>';
+    var all = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+    lettersEl.innerHTML = all.map(function (L) { return '<a href="#L-' + L + '"' + (groups[L] ? "" : ' class="off"') + ">" + L + "</a>"; }).join("");
+    countEl.textContent = shown.length === G.length ? "Showing all " + G.length : "Showing " + shown.length + " of " + G.length;
+    flash.reset();
+  }
+
+  // ---------- Flashcards ----------
+  var flashEl = document.getElementById("flash");
+  var flash = {
+    deck: [], i: 0, open: false,
+    reset: function () {
+      this.deck = G.filter(function (g) { return state.cat === "All" || g.cat === state.cat; });
+      for (var k = this.deck.length - 1; k > 0; k--) { var r = Math.floor(Math.random() * (k + 1)); var t = this.deck[k]; this.deck[k] = this.deck[r]; this.deck[r] = t; }
+      this.i = 0; this.open = false; this.draw();
+    },
+    draw: function () {
+      var g = this.deck[this.i];
+      if (!g) { flashEl.innerHTML = '<p class="muted">No cards in this topic.</p>'; return; }
+      var ch = chapters[g.ch];
+      flashEl.innerHTML = '<div class="flash-cat">' + esc(g.cat) + " · card " + (this.i + 1) + " of " + this.deck.length + "</div>" +
+        '<div class="flash-term">' + esc(g.term) + "</div>" +
+        (this.open ? '<div class="flash-back">' + (g.aka ? '<p class="muted small">Also called: ' + esc(g.aka) + "</p>" : "") + "<p>" + esc(g.def) + "</p>" +
+          (g.why ? '<p class="small"><b style="color:var(--gold)">Why it matters:</b> ' + esc(g.why) + "</p>" : "") +
+          (ch ? '<p class="small muted">From: <a href="' + g.ch + '">' + esc(ch.title) + "</a></p>" : "") + "</div>" : "") +
+        '<div class="flash-btns"><button class="btn" type="button" data-f="prev">← Back</button>' +
+        '<button class="btn primary" type="button" data-f="flip">' + (this.open ? "Hide meaning" : "Show meaning") + "</button>" +
+        '<button class="btn" type="button" data-f="next">Next →</button><button class="btn" type="button" data-f="shuffle">Shuffle</button></div>';
+    }
+  };
+  flashEl.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-f]"); if (!b) return;
+    var f = b.getAttribute("data-f");
+    if (f === "flip") flash.open = !flash.open;
+    if (f === "next") { flash.i = (flash.i + 1) % flash.deck.length; flash.open = false; }
+    if (f === "prev") { flash.i = (flash.i - 1 + flash.deck.length) % flash.deck.length; flash.open = false; }
+    if (f === "shuffle") { flash.reset(); return; }
+    flash.draw();
+  });
+
+  // ---------- Events ----------
+  var qEl = document.getElementById("gloss-q");
+  qEl.addEventListener("input", function () { state.q = qEl.value.trim().toLowerCase(); render(); });
+  catsEl.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-cat]"); if (!b) return;
+    state.cat = b.getAttribute("data-cat");
+    catsEl.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    render();
+  });
+
+  render();
+
+  // Entries are built by script, so jump to #g-… after rendering.
+  function jumpToHash() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    if (!id) return;
+    var el = document.getElementById(id);
+    if (!el && id.indexOf("g-") === 0) { // hidden by a filter: clear filters and retry
+      state.q = ""; qEl.value = ""; state.cat = "All";
+      catsEl.querySelectorAll("button").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-cat") === "All"); });
+      render(); el = document.getElementById(id);
+    }
+    if (el) el.scrollIntoView({ block: "start" });
+  }
+  window.addEventListener("hashchange", jumpToHash);
+  jumpToHash();
+})();
+</script>
+</body>
+</html>

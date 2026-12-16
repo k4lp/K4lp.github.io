@@ -186,7 +186,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 40px 0; }
 .search-empty { padding: 10px; color: var(--muted); font-size: .85rem; }
 
 .content { max-width: var(--content-w); margin: 0 auto; padding: 36px 26px 90px; }
-.wide { width: min(var(--wide-w), calc(100vw - var(--sidebar-w) - 40px)); margin-left: 50%; transform: translateX(-50%); }
+.content .wide { width: min(var(--wide-w), calc(100vw - var(--sidebar-w) - 40px)); margin-left: 50%; transform: translateX(-50%); }
 
 /* ---------- Type ---------- */
 h1, h2, h3, h4 { font-family: var(--font-serif); color: var(--ink); line-height: 1.22; }
@@ -508,7 +508,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .9rem; line-heigh
   body.nav-open #sidebar { transform: none; }
   body.nav-open::after { content: ""; position: fixed; inset: 0; background: rgba(0,0,0,.35); z-index: 110; }
   .menu-btn { display: inline-grid; }
-  .wide { width: min(var(--wide-w), calc(100vw - 30px)); }
+  .content .wide { width: min(var(--wide-w), calc(100vw - 30px)); }
 }
 @media (max-width: 760px) {
   body { font-size: 16px; }

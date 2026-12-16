@@ -103,7 +103,7 @@
     const bar = document.getElementById("topbar");
     if (!bar) return;
     const ch = chapters.find(function (c) { return c.file === here; });
-    const title = ch ? (ch.file === "index.html" ? "Start Here" : "Chapter " + ch.num + ": " + ch.title) : document.title;
+    const title = ch ? (ch.file === "index.html" ? "Start Here" : (/^[0-9]+$/.test(ch.num) ? "Chapter " + ch.num + ": " : "") + ch.title) : document.title;
     bar.innerHTML =
       '<button class="icon-btn menu-btn" type="button" aria-label="Open chapter menu">' +
       '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>' +

@@ -228,9 +228,12 @@
     const d = this.d;
     const tie = emptyTie(S, T);
     for (let s = 0; s < Math.min(S, d.shafts); s++) for (let t = 0; t < Math.min(T, d.treadles); t++) tie[s][t] = d.tieup[s][t];
+    // A straight threading/treadling stays straight (1-2-3-…-S) when the count changes.
+    const straightThread = d.threading.every(function (v, i) { return v === i % d.shafts; });
+    const straightTread = d.treadling.every(function (v, j) { return v === j % d.treadles; });
     d.shafts = S; d.treadles = T; d.tieup = tie;
-    for (let i = 0; i < d.threading.length; i++) if (d.threading[i] >= S) d.threading[i] = i % S;
-    for (let j = 0; j < d.treadling.length; j++) if (d.treadling[j] >= T) d.treadling[j] = j % T;
+    for (let i = 0; i < d.threading.length; i++) if (straightThread || d.threading[i] >= S) d.threading[i] = i % S;
+    for (let j = 0; j < d.treadling.length; j++) if (straightTread || d.treadling[j] >= T) d.treadling[j] = j % T;
     this.render();
   };
 
